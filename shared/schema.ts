@@ -8,6 +8,7 @@ export * from "./models/auth";
 
 export const TRADE_STATUSES = ["pending", "reviewing", "verified", "approved", "rejected", "completed"] as const;
 export const WITHDRAWAL_STATUSES = ["pending", "approved", "paid", "rejected"] as const;
+export const ASSET_CATEGORIES = ["crypto", "gift_card", "gadget"] as const;
 
 export const walletTransactions = pgTable("wallet_transactions", {
   id: serial("id").primaryKey(),

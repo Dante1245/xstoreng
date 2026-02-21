@@ -26,11 +26,13 @@ export async function registerRoutes(
     try {
       const rates = await storage.getRates();
       if (rates.length === 0) {
-        await storage.updateRate('BTC', '1500', '1550');
+        await storage.updateRate('BTC', '1500000', '1550000');
         await storage.updateRate('USDT', '1500', '1550');
         await storage.updateRate('Amazon', '1200', '1300');
         await storage.updateRate('iTunes', '1000', '1100');
-        console.log("Seeded platform rates");
+        await storage.updateRate('iPhone 15 Pro', '1200000', '1300000');
+        await storage.updateRate('MacBook Pro M3', '1800000', '1950000');
+        console.log("Seeded platform rates including gadgets");
       }
     } catch (e) { console.error("Seed error", e); }
   }, 1000);
