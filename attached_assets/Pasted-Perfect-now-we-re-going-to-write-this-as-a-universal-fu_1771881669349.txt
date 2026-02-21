@@ -1,0 +1,458 @@
+Perfect — now we’re going to write this as a universal full-stack build prompt, not tied to Firebase, so it can be built with:
+
+Node.js / Express
+
+NestJS
+
+Django
+
+Laravel
+
+Spring Boot
+
+PostgreSQL / MySQL / MongoDB
+
+AWS / GCP / Azure
+
+Or any professional stack
+
+This will describe a real production SaaS system, not a demo.
+
+🚀 FULL-STACK PRODUCTION BUILD PROMPT
+XexchangeNG – Nigeria-Based Global Crypto & Gift Card Trading Platform
+
+Build a fully functional, production-ready, secure, scalable full-stack web and mobile application named:
+
+XexchangeNG
+
+This must NOT be a prototype, mockup, UI demo, or placeholder project.
+
+It must be a real, deployable fintech system with complete backend logic, database architecture, authentication, wallet ledger system, role-based dashboards, audit logs, and production security standards.
+
+🌍 PLATFORM OVERVIEW
+
+XexchangeNG is:
+
+A Nigeria-based crypto & gift card trading platform
+
+Primary currency: NGN (Nigerian Naira)
+
+Accessible worldwide
+
+Secure and compliance-ready
+
+Designed for real users and real transactions
+
+The platform must support:
+
+Crypto trading (BTC, ETH, USDT)
+
+Gift card trading (Amazon, Steam, iTunes, Google Play)
+
+Wallet ledger system
+
+Admin-controlled withdrawals
+
+Sales rep workflow
+
+Real-time chat
+
+Analytics and audit logging
+
+🏗 SYSTEM ARCHITECTURE REQUIREMENTS
+
+The application must follow a clean architecture pattern:
+
+Frontend:
+
+Modern framework (Next.js, React, Vue, or similar)
+
+Fully responsive
+
+Production UI components
+
+Proper state management
+
+Secure API integration
+
+Backend:
+
+REST or GraphQL API
+
+Structured modular services
+
+Proper authentication middleware
+
+Secure database transactions
+
+Role-based access control
+
+Input validation
+
+Error handling
+
+Logging
+
+Database:
+
+Relational (PostgreSQL/MySQL) preferred for financial integrity
+
+Proper indexing
+
+Transaction-safe wallet updates
+
+Audit log tables
+
+Deployment:
+
+Production-ready configuration
+
+Environment variables
+
+HTTPS enforced
+
+Secure headers
+
+Rate limiting
+
+Logging & monitoring
+
+🔐 AUTHENTICATION & ROLE SYSTEM
+
+Implement secure authentication:
+
+Email + Password
+
+JWT or secure session-based auth
+
+Optional 2FA
+
+Roles:
+
+customer
+
+sales_rep
+
+admin
+
+Role-based access control must be enforced at backend level.
+
+🧱 CORE SYSTEM MODULES
+1️⃣ CUSTOMER PORTAL
+Dashboard Must Show:
+
+NGN Wallet Balance
+
+Pending Trades
+
+Completed Trades
+
+Live Rates
+
+Withdraw Button
+
+Trade Submission System
+
+User must be able to:
+
+Select asset type (crypto/gift card)
+
+Input amount
+
+See NGN conversion in real time
+
+Upload proof (image or transaction hash)
+
+Submit trade request
+
+Trade lifecycle:
+
+pending → reviewing → verified → approved → completed / rejected
+
+Real-Time Messaging
+
+Each trade must have a secure messaging thread:
+
+Customer ↔ Assigned Sales Rep
+
+Messages stored in database with timestamps.
+
+WebSocket or real-time solution required.
+
+💰 WALLET LEDGER SYSTEM (CRITICAL)
+
+This must be implemented as a proper financial ledger system.
+
+Do NOT store wallet as a simple editable balance field.
+
+Instead:
+
+Create a wallet_transactions table:
+
+Fields:
+
+id
+
+user_id
+
+type (credit/debit)
+
+amount
+
+reference_id
+
+description
+
+status
+
+created_at
+
+Wallet balance must be calculated from transactions or maintained via safe transactional updates.
+
+All credits and debits must occur inside database transactions.
+
+Frontend must NEVER modify wallet directly.
+
+🏦 WITHDRAWAL SYSTEM
+
+Withdrawal workflow:
+
+User submits withdrawal request:
+
+Amount (NGN)
+
+Bank details (Nigeria)
+
+OR USDT wallet address
+
+Status = pending
+
+Admin reviews
+
+If approved:
+
+Wallet debit executed in database transaction
+
+Status = paid
+
+Audit log created
+
+If rejected:
+
+Status updated
+
+Reason logged
+
+Include:
+
+Minimum withdrawal limit
+
+Insufficient balance check
+
+Rate limiting
+
+2️⃣ SALES REP DASHBOARD
+
+Sales reps must:
+
+View only assigned trades
+
+Chat with customers
+
+Verify proof
+
+Change trade status to:
+
+reviewing
+
+verified
+
+rejected
+
+Forward verified trade to Admin
+
+Include commission tracking:
+
+Commission calculated per approved trade
+
+Stored in database
+
+Viewable in dashboard
+
+3️⃣ ADMIN CONTROL PANEL
+
+Admin must have full control.
+
+Trade Management:
+
+View all trades
+
+Filter by status
+
+Approve / Reject
+
+Override rate if necessary
+
+When approving trade:
+
+Wallet credit executed securely
+
+Ledger record created
+
+Audit log recorded
+
+Withdrawal Management:
+
+View pending withdrawals
+
+Approve / Reject
+
+Mark paid
+
+Trigger wallet debit
+
+User Management:
+
+Change roles
+
+Suspend accounts
+
+View trade history
+
+View wallet history
+
+Rate Management:
+
+Admin sets:
+
+buy rate
+
+sell rate
+
+spread margin
+
+Rate changes reflect immediately on frontend.
+
+Analytics Dashboard:
+
+Total NGN trade volume
+
+Platform profit (spread-based)
+
+Pending withdrawals
+
+Active users
+
+Sales rep performance
+
+🔐 SECURITY REQUIREMENTS
+
+Mandatory:
+
+Backend role-based authorization
+
+Secure password hashing
+
+Input validation
+
+CSRF protection
+
+Rate limiting
+
+SQL injection protection
+
+XSS protection
+
+Secure file uploads
+
+Audit log table
+
+Server-side wallet enforcement
+
+HTTPS only
+
+Proper error handling (no sensitive leaks)
+
+🎨 DESIGN REQUIREMENTS
+
+Brand: XexchangeNG
+
+Visual Style:
+
+Professional Nigerian fintech aesthetic
+
+Dark theme
+
+Blue and silver accents
+
+Clean dashboard layout
+
+Institutional-grade look
+
+Trustworthy and premium
+
+No flashy scam-style UI
+
+📱 MOBILE APP
+
+Build companion mobile app connected to same backend.
+
+Must include:
+
+Login
+
+Wallet
+
+Submit trade
+
+Chat
+
+Withdraw
+
+Push notifications
+
+Biometric authentication
+
+🌍 GLOBAL ACCESS
+
+Platform accessible worldwide
+
+NGN primary display currency
+
+Crypto withdrawals international
+
+International phone number support
+
+Timezone-aware timestamps
+
+📦 FINAL EXPECTATION
+
+Deliver a complete, deployable SaaS-grade application:
+
+XexchangeNG
+
+With:
+
+Secure financial ledger
+
+Role-based dashboards
+
+Admin-controlled withdrawals
+
+Sales rep workflow
+
+Real-time chat
+
+Analytics
+
+Production security
+
+Clean scalable architecture
+
+No mock data
+
+No placeholders
+
+No dummy logic
+
+This must be ready for real users and real financial activity.
