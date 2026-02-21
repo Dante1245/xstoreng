@@ -1,16 +1,67 @@
-import { Switch, Route } from "wouter";
+import { Switch, Route, Redirect } from "wouter";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { useAuth } from "@/hooks/use-auth";
+import { Loader2 } from "lucide-react";
+
+import AuthPage from "@/pages/Auth";
+import Dashboard from "@/pages/Dashboard";
+import TradePage from "@/pages/Trade";
+import WalletPage from "@/pages/Wallet";
+import AdminPage from "@/pages/Admin";
 import NotFound from "@/pages/not-found";
+
+function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
+  const { isAuthenticated, isLoading } = useAuth();
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-background">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <Redirect to="/" />;
+  }
+
+  return <Component />;
+}
 
 function Router() {
   return (
     <Switch>
-      {/* Add pages below */}
-      {/* <Route path="/" component={Home}/> */}
-      {/* Fallback to 404 */}
+      <Route path="/" component={AuthPage} />
+      
+      {/* Protected Routes */}
+      <Route path="/dashboard">
+        <ProtectedRoute component={Dashboard} />
+      </Route>
+      <Route path="/trade">
+        <ProtectedRoute component={TradePage} />
+      </Route>
+      <Route path="/wallet">
+        <ProtectedRoute component={WalletPage} />
+      </Route>
+      <Route path="/history">
+        {/* Reusing Dashboard for now, ideally separate page */}
+        <ProtectedRoute component={Dashboard} />
+      </Route>
+
+      {/* Admin/Sales Routes */}
+      <Route path="/admin">
+        <ProtectedRoute component={AdminPage} />
+      </Route>
+      <Route path="/admin/trades">
+        <ProtectedRoute component={AdminPage} />
+      </Route>
+      <Route path="/sales">
+        <ProtectedRoute component={AdminPage} />
+      </Route>
+
       <Route component={NotFound} />
     </Switch>
   );
@@ -20,8 +71,8 @@ function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
-        <Toaster />
         <Router />
+        <Toaster />
       </TooltipProvider>
     </QueryClientProvider>
   );
