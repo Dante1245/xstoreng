@@ -1,38 +1,192 @@
-import { type User, type InsertUser } from "@shared/schema";
-import { randomUUID } from "crypto";
-
-// modify the interface with any CRUD methods
-// you might need
+import { db } from "./db";
+import {
+  users, trades, walletTransactions, withdrawals, chatMessages, auditLogs, platformRates,
+  Trade, InsertTrade, Withdrawal, InsertWithdrawal, ChatMessage, InsertChatMessage,
+  WalletTransaction, PlatformRate
+} from "@shared/schema";
+import { User } from "@shared/models/auth";
+import { eq, desc, and } from "drizzle-orm";
 
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  getUsers(): Promise<(User & { role?: string })[]>;
+  updateUserRole(id: string, role: string): Promise<User & { role?: string }>;
+  getWalletBalance(userId: string): Promise<number>;
+  getWalletTransactions(userId: string): Promise<WalletTransaction[]>;
+  getTrades(userId?: string): Promise<Trade[]>;
+  getTrade(id: number): Promise<Trade | undefined>;
+  createTrade(trade: InsertTrade & { userId: string }): Promise<Trade>;
+  updateTradeStatus(id: number, status: string, adminOrRepId?: string): Promise<Trade>;
+  getWithdrawals(userId?: string): Promise<Withdrawal[]>;
+  createWithdrawal(withdrawal: InsertWithdrawal & { userId: string }): Promise<Withdrawal>;
+  updateWithdrawalStatus(id: number, status: string, rejectionReason?: string, adminId?: string): Promise<Withdrawal>;
+  getTradeMessages(tradeId: number): Promise<ChatMessage[]>;
+  createMessage(message: InsertChatMessage & { tradeId: number, senderId: string }): Promise<ChatMessage>;
+  getRates(): Promise<PlatformRate[]>;
+  updateRate(assetName: string, buyRate: string, sellRate: string): Promise<PlatformRate>;
+  getAdminStats(): Promise<{ totalVolume: number, pendingWithdrawals: number, activeUsers: number, activeTrades: number }>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-
-  constructor() {
-    this.users = new Map();
+export class DatabaseStorage implements IStorage {
+  async getUsers() {
+    return await db.select().from(users).orderBy(desc(users.createdAt)) as (User & { role?: string })[];
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+  async updateUserRole(id: string, role: string) {
+    const [user] = await db.update(users as any).set({ role }).where(eq(users.id, id)).returning();
+    return user as (User & { role?: string });
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+  async getWalletBalance(userId: string) {
+    const txs = await db.select().from(walletTransactions).where(eq(walletTransactions.userId, userId));
+    return txs.reduce((acc, tx) => {
+      const amt = parseFloat(tx.amount || "0");
+      return tx.type === 'credit' ? acc + amt : acc - amt;
+    }, 0);
   }
 
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+  async getWalletTransactions(userId: string) {
+    return await db.select().from(walletTransactions)
+      .where(eq(walletTransactions.userId, userId))
+      .orderBy(desc(walletTransactions.createdAt));
+  }
+
+  async getTrades(userId?: string) {
+    if (userId) {
+      return await db.select().from(trades).where(eq(trades.userId, userId)).orderBy(desc(trades.createdAt));
+    }
+    return await db.select().from(trades).orderBy(desc(trades.createdAt));
+  }
+
+  async getTrade(id: number) {
+    const [trade] = await db.select().from(trades).where(eq(trades.id, id));
+    return trade;
+  }
+
+  async createTrade(trade: InsertTrade & { userId: string }) {
+    const [newTrade] = await db.insert(trades).values(trade).returning();
+    return newTrade;
+  }
+
+  async updateTradeStatus(id: number, status: string, adminOrRepId?: string) {
+    return await db.transaction(async (tx) => {
+      const [updated] = await tx.update(trades).set({ status, updatedAt: new Date() }).where(eq(trades.id, id)).returning();
+      
+      if (status === 'approved') {
+        await tx.insert(walletTransactions).values({
+          userId: updated.userId,
+          type: 'credit',
+          amount: updated.ngnAmount.toString(),
+          referenceId: `trade_${updated.id}`,
+          description: `Trade ${updated.id} approved for ${updated.assetName}`,
+          status: 'completed'
+        });
+      }
+      
+      if (adminOrRepId) {
+        await tx.insert(auditLogs).values({
+          adminId: adminOrRepId,
+          action: 'update_trade_status',
+          details: { tradeId: id, status }
+        });
+      }
+      
+      return updated;
+    });
+  }
+
+  async getWithdrawals(userId?: string) {
+    if (userId) {
+      return await db.select().from(withdrawals).where(eq(withdrawals.userId, userId)).orderBy(desc(withdrawals.createdAt));
+    }
+    return await db.select().from(withdrawals).orderBy(desc(withdrawals.createdAt));
+  }
+
+  async createWithdrawal(withdrawal: InsertWithdrawal & { userId: string }) {
+    return await db.transaction(async (tx) => {
+      const [newWithdrawal] = await tx.insert(withdrawals).values(withdrawal).returning();
+      
+      await tx.insert(walletTransactions).values({
+        userId: newWithdrawal.userId,
+        type: 'debit',
+        amount: newWithdrawal.amount.toString(),
+        referenceId: `with_${newWithdrawal.id}`,
+        description: `Withdrawal request ${newWithdrawal.id}`,
+        status: 'pending'
+      });
+      
+      return newWithdrawal;
+    });
+  }
+
+  async updateWithdrawalStatus(id: number, status: string, rejectionReason?: string, adminId?: string) {
+    return await db.transaction(async (tx) => {
+      const [updated] = await tx.update(withdrawals).set({ status, rejectionReason, updatedAt: new Date() }).where(eq(withdrawals.id, id)).returning();
+      
+      if (status === 'rejected') {
+        await tx.insert(walletTransactions).values({
+          userId: updated.userId,
+          type: 'credit',
+          amount: updated.amount.toString(),
+          referenceId: `with_refund_${updated.id}`,
+          description: `Refund for rejected withdrawal ${updated.id}`,
+          status: 'completed'
+        });
+      } else if (status === 'paid') {
+        await tx.update(walletTransactions).set({ status: 'completed' })
+          .where(and(eq(walletTransactions.referenceId, `with_${updated.id}`), eq(walletTransactions.type, 'debit')));
+      }
+      
+      if (adminId) {
+        await tx.insert(auditLogs).values({
+          adminId,
+          action: 'update_withdrawal_status',
+          details: { withdrawalId: id, status, rejectionReason }
+        });
+      }
+      
+      return updated;
+    });
+  }
+
+  async getTradeMessages(tradeId: number) {
+    return await db.select().from(chatMessages).where(eq(chatMessages.tradeId, tradeId)).orderBy(chatMessages.createdAt);
+  }
+
+  async createMessage(message: InsertChatMessage & { tradeId: number, senderId: string }) {
+    const [newMessage] = await db.insert(chatMessages).values(message).returning();
+    return newMessage;
+  }
+
+  async getRates() {
+    return await db.select().from(platformRates);
+  }
+
+  async updateRate(assetName: string, buyRate: string, sellRate: string) {
+    const [rate] = await db.insert(platformRates)
+      .values({ assetName, buyRate, sellRate })
+      .onConflictDoUpdate({
+        target: platformRates.assetName,
+        set: { buyRate, sellRate, updatedAt: new Date() }
+      })
+      .returning();
+    return rate;
+  }
+
+  async getAdminStats() {
+    const allTrades = await db.select().from(trades);
+    const totalVolume = allTrades.filter(t => t.status === 'completed' || t.status === 'approved')
+      .reduce((acc, t) => acc + parseFloat(t.ngnAmount?.toString() || "0"), 0);
+    
+    const allWithdrawals = await db.select().from(withdrawals).where(eq(withdrawals.status, 'pending'));
+    const pendingWithdrawals = allWithdrawals.length;
+    
+    const allUsers = await db.select().from(users);
+    const activeUsers = allUsers.length;
+    
+    const activeTrades = allTrades.filter(t => ['pending', 'reviewing', 'verified'].includes(t.status)).length;
+    
+    return { totalVolume, pendingWithdrawals, activeUsers, activeTrades };
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();

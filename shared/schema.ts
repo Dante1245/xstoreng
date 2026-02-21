@@ -1,18 +1,101 @@
-import { sql } from "drizzle-orm";
-import { pgTable, text, varchar } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, numeric, varchar, jsonb } from "drizzle-orm/pg-core";
+import { relations, sql } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+import { users } from "./models/auth";
 
-export const users = pgTable("users", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
+export * from "./models/auth";
+
+export const TRADE_STATUSES = ["pending", "reviewing", "verified", "approved", "rejected", "completed"] as const;
+export const WITHDRAWAL_STATUSES = ["pending", "approved", "paid", "rejected"] as const;
+
+export const walletTransactions = pgTable("wallet_transactions", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull(),
+  type: varchar("type", { length: 20 }).notNull(),
+  amount: numeric("amount").notNull(),
+  referenceId: varchar("reference_id"),
+  description: text("description").notNull(),
+  status: varchar("status", { length: 20 }).notNull().default("completed"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
+export const trades = pgTable("trades", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull(),
+  assetType: varchar("asset_type").notNull(),
+  assetName: varchar("asset_name").notNull(),
+  amount: numeric("amount").notNull(),
+  ngnAmount: numeric("ngn_amount").notNull(),
+  status: varchar("status", { length: 20 }).notNull().default("pending"),
+  proofUrl: text("proof_url").notNull(),
+  assignedTo: varchar("assigned_to"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
-export type InsertUser = z.infer<typeof insertUserSchema>;
-export type User = typeof users.$inferSelect;
+export const withdrawals = pgTable("withdrawals", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull(),
+  amount: numeric("amount").notNull(),
+  payoutMethod: varchar("payout_method").notNull(),
+  bankDetails: jsonb("bank_details"), 
+  cryptoAddress: varchar("crypto_address"),
+  status: varchar("status", { length: 20 }).notNull().default("pending"),
+  rejectionReason: text("rejection_reason"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const chatMessages = pgTable("chat_messages", {
+  id: serial("id").primaryKey(),
+  tradeId: integer("trade_id").notNull(),
+  senderId: varchar("sender_id").notNull(),
+  content: text("content").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const auditLogs = pgTable("audit_logs", {
+  id: serial("id").primaryKey(),
+  adminId: varchar("admin_id").notNull(),
+  action: text("action").notNull(),
+  details: jsonb("details").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const platformRates = pgTable("platform_rates", {
+  id: serial("id").primaryKey(),
+  assetName: varchar("asset_name").notNull().unique(),
+  buyRate: numeric("buy_rate").notNull(),
+  sellRate: numeric("sell_rate").notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const tradesRelations = relations(trades, ({ many }) => ({
+  messages: many(chatMessages),
+}));
+
+export const chatMessagesRelations = relations(chatMessages, ({ one }) => ({
+  trade: one(trades, {
+    fields: [chatMessages.tradeId],
+    references: [trades.id],
+  }),
+}));
+
+export const insertTradeSchema = createInsertSchema(trades).omit({ id: true, createdAt: true, updatedAt: true, assignedTo: true, status: true });
+export type Trade = typeof trades.$inferSelect;
+export type InsertTrade = z.infer<typeof insertTradeSchema>;
+export type UpdateTradeRequest = Partial<Trade>;
+
+export const insertWithdrawalSchema = createInsertSchema(withdrawals).omit({ id: true, createdAt: true, updatedAt: true, status: true, rejectionReason: true });
+export type Withdrawal = typeof withdrawals.$inferSelect;
+export type InsertWithdrawal = z.infer<typeof insertWithdrawalSchema>;
+export type UpdateWithdrawalRequest = Partial<Withdrawal>;
+
+export const insertChatMessageSchema = createInsertSchema(chatMessages).omit({ id: true, createdAt: true, senderId: true });
+export type ChatMessage = typeof chatMessages.$inferSelect;
+export type InsertChatMessage = z.infer<typeof insertChatMessageSchema>;
+
+export type WalletTransaction = typeof walletTransactions.$inferSelect;
+export type PlatformRate = typeof platformRates.$inferSelect;
+export const updatePlatformRateSchema = createInsertSchema(platformRates).omit({ id: true, updatedAt: true });

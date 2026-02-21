@@ -1,0 +1,145 @@
+import { z } from 'zod';
+import { 
+  insertTradeSchema, insertWithdrawalSchema, insertChatMessageSchema, updatePlatformRateSchema,
+  Trade, Withdrawal, ChatMessage, WalletTransaction, PlatformRate
+} from './schema';
+import { User } from './models/auth';
+
+export const errorSchemas = {
+  validation: z.object({ message: z.string(), field: z.string().optional() }),
+  notFound: z.object({ message: z.string() }),
+  unauthorized: z.object({ message: z.string() }),
+};
+
+export const api = {
+  auth: {
+    me: {
+      method: 'GET' as const,
+      path: '/api/auth/user' as const,
+      responses: {
+        200: z.custom<User & { role: string }>(),
+        401: errorSchemas.unauthorized
+      }
+    }
+  },
+  users: {
+    list: {
+      method: 'GET' as const,
+      path: '/api/users' as const,
+      responses: { 200: z.array(z.custom<User & { role: string }>()) }
+    },
+    updateRole: {
+      method: 'PATCH' as const,
+      path: '/api/users/:id/role' as const,
+      input: z.object({ role: z.enum(["customer", "sales_rep", "admin"]) }),
+      responses: { 200: z.custom<User & { role: string }>() }
+    }
+  },
+  wallet: {
+    balance: {
+      method: 'GET' as const,
+      path: '/api/wallet/balance' as const,
+      responses: { 200: z.object({ balance: z.number() }) }
+    },
+    transactions: {
+      method: 'GET' as const,
+      path: '/api/wallet/transactions' as const,
+      responses: { 200: z.array(z.custom<WalletTransaction>()) }
+    }
+  },
+  trades: {
+    list: {
+      method: 'GET' as const,
+      path: '/api/trades' as const,
+      responses: { 200: z.array(z.custom<Trade>()) }
+    },
+    get: {
+      method: 'GET' as const,
+      path: '/api/trades/:id' as const,
+      responses: { 200: z.custom<Trade>(), 404: errorSchemas.notFound }
+    },
+    create: {
+      method: 'POST' as const,
+      path: '/api/trades' as const,
+      input: insertTradeSchema,
+      responses: { 201: z.custom<Trade>(), 400: errorSchemas.validation }
+    },
+    updateStatus: {
+      method: 'PATCH' as const,
+      path: '/api/trades/:id/status' as const,
+      input: z.object({ status: z.string() }),
+      responses: { 200: z.custom<Trade>() }
+    }
+  },
+  withdrawals: {
+    list: {
+      method: 'GET' as const,
+      path: '/api/withdrawals' as const,
+      responses: { 200: z.array(z.custom<Withdrawal>()) }
+    },
+    create: {
+      method: 'POST' as const,
+      path: '/api/withdrawals' as const,
+      input: insertWithdrawalSchema,
+      responses: { 201: z.custom<Withdrawal>(), 400: errorSchemas.validation }
+    },
+    updateStatus: {
+      method: 'PATCH' as const,
+      path: '/api/withdrawals/:id/status' as const,
+      input: z.object({ status: z.string(), rejectionReason: z.string().optional() }),
+      responses: { 200: z.custom<Withdrawal>() }
+    }
+  },
+  chat: {
+    list: {
+      method: 'GET' as const,
+      path: '/api/trades/:id/messages' as const,
+      responses: { 200: z.array(z.custom<ChatMessage>()) }
+    },
+    send: {
+      method: 'POST' as const,
+      path: '/api/trades/:id/messages' as const,
+      input: z.object({ content: z.string() }),
+      responses: { 201: z.custom<ChatMessage>() }
+    }
+  },
+  rates: {
+    list: {
+      method: 'GET' as const,
+      path: '/api/rates' as const,
+      responses: { 200: z.array(z.custom<PlatformRate>()) }
+    },
+    update: {
+      method: 'PUT' as const,
+      path: '/api/rates/:assetName' as const,
+      input: updatePlatformRateSchema.omit({ assetName: true }),
+      responses: { 200: z.custom<PlatformRate>() }
+    }
+  },
+  admin: {
+    stats: {
+      method: 'GET' as const,
+      path: '/api/admin/stats' as const,
+      responses: { 
+        200: z.object({
+          totalVolume: z.number(),
+          pendingWithdrawals: z.number(),
+          activeUsers: z.number(),
+          activeTrades: z.number()
+        })
+      }
+    }
+  }
+};
+
+export function buildUrl(path: string, params?: Record<string, string | number>): string {
+  let url = path;
+  if (params) {
+    Object.entries(params).forEach(([key, value]) => {
+      if (url.includes(`:${key}`)) {
+        url = url.replace(`:${key}`, String(value));
+      }
+    });
+  }
+  return url;
+}
