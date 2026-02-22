@@ -54,7 +54,6 @@ export default function WalletPage() {
 
   function onSubmit(values: z.infer<typeof withdrawalSchema>) {
     createWithdrawal.mutate({
-      userId: "temp",
       amount: values.amount,
       payoutMethod: values.payoutMethod,
       bankDetails: values.payoutMethod === "bank" ? {

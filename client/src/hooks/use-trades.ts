@@ -35,7 +35,7 @@ export function useCreateTrade() {
   const { toast } = useToast();
 
   return useMutation({
-    mutationFn: async (data: InsertTrade) => {
+    mutationFn: async (data: Omit<InsertTrade, 'userId'>) => {
       const res = await fetch(api.trades.create.path, {
         method: api.trades.create.method,
         headers: { "Content-Type": "application/json" },

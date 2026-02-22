@@ -601,8 +601,11 @@ function WithdrawalsTab() {
                     </div>
                     <p className="text-sm text-muted-foreground">Method: {w.payoutMethod}</p>
                     <p className="text-sm text-muted-foreground">User: {w.userId.substring(0, 12)}...</p>
-                    {w.payoutMethod === 'bank' && w.bankDetails && (
-                      <p className="text-sm text-muted-foreground">Bank: {(w.bankDetails as any).bankName} - {(w.bankDetails as any).accountNumber}</p>
+                    {w.payoutMethod === 'bank' && w.bankDetails != null && (
+                      (() => {
+                        const bd = w.bankDetails as { bankName?: string; accountNumber?: string };
+                        return <p className="text-sm text-muted-foreground">Bank: {bd.bankName || 'N/A'} - {bd.accountNumber || 'N/A'}</p>;
+                      })()
                     )}
                     {w.payoutMethod === 'crypto' && w.cryptoAddress && (
                       <p className="text-sm text-muted-foreground">Address: {w.cryptoAddress.substring(0, 20)}...</p>

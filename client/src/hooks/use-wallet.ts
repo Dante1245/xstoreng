@@ -41,7 +41,7 @@ export function useCreateWithdrawal() {
   const { toast } = useToast();
 
   return useMutation({
-    mutationFn: async (data: InsertWithdrawal) => {
+    mutationFn: async (data: Omit<InsertWithdrawal, 'userId'>) => {
       const res = await fetch(api.withdrawals.create.path, {
         method: api.withdrawals.create.method,
         headers: { "Content-Type": "application/json" },

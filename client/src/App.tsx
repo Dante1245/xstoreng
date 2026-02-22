@@ -15,6 +15,7 @@ import GadgetsPage from "@/pages/Gadgets";
 import SellGadgetPage from "@/pages/SellGadget";
 import GadgetDetailPage from "@/pages/GadgetDetail";
 import NotificationsPage from "@/pages/Notifications";
+import HistoryPage from "@/pages/History";
 import NotFound from "@/pages/not-found";
 
 function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
@@ -65,7 +66,7 @@ function Router() {
         <ProtectedRoute component={GadgetDetailPage} />
       </Route>
       <Route path="/history">
-        <ProtectedRoute component={Dashboard} />
+        <ProtectedRoute component={HistoryPage} />
       </Route>
       <Route path="/notifications">
         <ProtectedRoute component={NotificationsPage} />
@@ -79,6 +80,9 @@ function Router() {
         <ProtectedRoute component={AdminPage} />
       </Route>
       <Route path="/sales">
+        <ProtectedRoute component={AdminPage} />
+      </Route>
+      <Route path="/sales/trades">
         <ProtectedRoute component={AdminPage} />
       </Route>
 

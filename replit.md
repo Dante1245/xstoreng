@@ -88,6 +88,10 @@ client/src/
 - Permissions-Policy header restricts camera, microphone, geolocation
 
 ## Recent Changes
+- 2026-02-22: Production polish — real file upload on Trade page, History page, Error Boundary, SEO meta tags
+- 2026-02-22: Fixed TypeScript errors (InsertTrade userId omit, bankDetails typing, withdrawal userId removal)
+- 2026-02-22: Added /sales/trades route for sales_rep Active Sales link
+- 2026-02-22: Trimmed Google Fonts to only Outfit + Space Grotesk (performance)
 - 2026-02-22: Comprehensive security hardening (helmet, rate limiting, input sanitization, auth fixes)
 - 2026-02-22: Platform crypto wallet management — admin can add/edit/delete/toggle wallet addresses
 - 2026-02-22: Crypto Wallets tab added to admin panel (7th tab)
