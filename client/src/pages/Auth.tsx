@@ -60,10 +60,10 @@ export default function AuthPage() {
             <a href="#rates" className="text-sm text-gray-500 hover:text-gray-900 transition-colors">Rates</a>
           </div>
           <div className="flex items-center gap-3">
-            <Button variant="ghost" onClick={handleLogin} className="text-sm text-gray-600" data-testid="button-sign-in-nav">
+            <Button variant="ghost" onClick={handleLogin} className="hidden sm:inline-flex text-sm text-gray-600" data-testid="button-sign-in-nav">
               Sign In
             </Button>
-            <Button onClick={handleLogin} className="bg-gradient-to-r from-blue-500 to-blue-600 text-white hover:from-blue-600 hover:to-blue-700 shadow-md shadow-blue-200/50 text-sm rounded-xl btn-3d" data-testid="button-get-started-nav">
+            <Button onClick={handleLogin} className="bg-gradient-to-r from-blue-500 to-blue-600 text-white hover:from-blue-600 hover:to-blue-700 shadow-md shadow-blue-200/50 text-xs sm:text-sm rounded-xl btn-3d" data-testid="button-get-started-nav">
               Get Started
             </Button>
           </div>
@@ -113,14 +113,14 @@ export default function AuthPage() {
                 <Sparkles className="w-4 h-4" />
                 Nigeria's Trusted Exchange Platform
               </motion.div>
-              <h1 className="text-5xl sm:text-6xl md:text-7xl font-extrabold font-display leading-tight mb-6 drop-shadow-sm">
+              <h1 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-extrabold font-display leading-tight mb-6 drop-shadow-sm">
                 <span className="text-gray-900">Sell Gift Cards &</span>{" "}
                 <span className="text-gradient drop-shadow-sm">Crypto</span>
                 <br />
                 <span className="text-gray-900">Buy Quality</span>{" "}
                 <span className="text-gradient drop-shadow-sm">Gadgets</span>
               </h1>
-              <p className="text-lg sm:text-xl text-gray-700 max-w-2xl mx-auto mb-10 leading-relaxed font-medium bg-white/60 backdrop-blur-sm rounded-2xl py-3 px-6">
+              <p className="text-base sm:text-lg md:text-xl text-gray-700 max-w-2xl mx-auto mb-10 leading-relaxed font-medium bg-white/60 backdrop-blur-sm rounded-2xl py-3 px-6">
                 Convert your gift cards and cryptocurrency to Naira instantly at the best rates, 
                 or shop for quality gadgets — all in one secure platform.
               </p>
@@ -135,7 +135,7 @@ export default function AuthPage() {
               <Button
                 onClick={handleLogin}
                 size="lg"
-                className="h-16 px-10 text-lg font-bold bg-gradient-to-r from-blue-600 to-blue-700 text-white hover:from-blue-700 hover:to-blue-800 shadow-2xl shadow-blue-300/60 rounded-2xl btn-3d shine-effect border-2 border-blue-400/30 transform hover:scale-105 transition-all duration-300"
+                className="h-12 sm:h-14 md:h-16 px-6 sm:px-8 md:px-10 text-base sm:text-lg font-bold bg-gradient-to-r from-blue-600 to-blue-700 text-white hover:from-blue-700 hover:to-blue-800 shadow-2xl shadow-blue-300/60 rounded-2xl btn-3d shine-effect border-2 border-blue-400/30 transform hover:scale-105 transition-all duration-300"
                 data-testid="button-get-started-hero"
               >
                 Get Started Free
@@ -145,7 +145,7 @@ export default function AuthPage() {
                 variant="outline"
                 size="lg"
                 onClick={scrollToAuth}
-                className="h-16 px-10 text-lg font-bold bg-white/90 backdrop-blur-sm border-2 border-gray-300 text-gray-800 hover:bg-white rounded-2xl btn-3d shadow-xl shadow-gray-200/50 transform hover:scale-105 transition-all duration-300"
+                className="h-12 sm:h-14 md:h-16 px-6 sm:px-8 md:px-10 text-base sm:text-lg font-bold bg-white/90 backdrop-blur-sm border-2 border-gray-300 text-gray-800 hover:bg-white rounded-2xl btn-3d shadow-xl shadow-gray-200/50 transform hover:scale-105 transition-all duration-300"
                 data-testid="button-learn-more"
               >
                 Learn More
@@ -157,7 +157,7 @@ export default function AuthPage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.7, delay: 0.4 }}
-              className="flex flex-wrap items-center justify-center gap-4 sm:gap-6"
+              className="flex flex-wrap items-center justify-center gap-2 sm:gap-4 md:gap-6"
             >
               <div className="flex items-center gap-2 bg-white/80 backdrop-blur-sm rounded-full px-4 py-2 shadow-md border border-gray-100">
                 <Users className="w-4 h-4 text-blue-600" />
@@ -182,22 +182,22 @@ export default function AuthPage() {
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.5 }}
-            className="mt-16 flex justify-center gap-6"
+            className="mt-16 flex justify-center gap-4 sm:gap-6"
           >
-            <TiltCard className="w-20 h-20 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-500 shadow-2xl shadow-purple-300/50 float-3d flex items-center justify-center shine-effect border border-purple-400/30" tiltAmount={20} glareEnabled={false} style={{ animationDelay: '0s' }}>
-              <CreditCard className="w-8 h-8 text-white drop-shadow-sm" />
+            <TiltCard className="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-500 shadow-2xl shadow-purple-300/50 float-3d flex items-center justify-center shine-effect border border-purple-400/30" tiltAmount={20} glareEnabled={false} style={{ animationDelay: '0s' }}>
+              <CreditCard className="w-6 h-6 sm:w-8 sm:h-8 text-white drop-shadow-sm" />
             </TiltCard>
-            <TiltCard className="w-20 h-20 rounded-2xl bg-gradient-to-br from-orange-400 to-yellow-500 shadow-2xl shadow-orange-300/50 float-3d flex items-center justify-center shine-effect border border-orange-400/30" tiltAmount={20} glareEnabled={false} style={{ animationDelay: '1s' }}>
-              <TrendingUp className="w-8 h-8 text-white drop-shadow-sm" />
+            <TiltCard className="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-orange-400 to-yellow-500 shadow-2xl shadow-orange-300/50 float-3d flex items-center justify-center shine-effect border border-orange-400/30" tiltAmount={20} glareEnabled={false} style={{ animationDelay: '1s' }}>
+              <TrendingUp className="w-6 h-6 sm:w-8 sm:h-8 text-white drop-shadow-sm" />
             </TiltCard>
-            <TiltCard className="w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-500 to-cyan-500 shadow-2xl shadow-blue-300/50 float-3d flex items-center justify-center shine-effect border border-blue-400/30" tiltAmount={20} glareEnabled={false} style={{ animationDelay: '2s' }}>
-              <Smartphone className="w-8 h-8 text-white drop-shadow-sm" />
+            <TiltCard className="w-14 h-14 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-blue-500 to-cyan-500 shadow-2xl shadow-blue-300/50 float-3d flex items-center justify-center shine-effect border border-blue-400/30" tiltAmount={20} glareEnabled={false} style={{ animationDelay: '2s' }}>
+              <Smartphone className="w-6 h-6 sm:w-8 sm:h-8 text-white drop-shadow-sm" />
             </TiltCard>
           </motion.div>
         </motion.div>
       </section>
 
-      <section id="features" className="py-24 relative">
+      <section id="features" className="py-12 sm:py-16 md:py-24 relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <motion.div
@@ -249,7 +249,7 @@ export default function AuthPage() {
         </div>
       </section>
 
-      <section id="how-it-works" className="py-24 bg-gradient-to-b from-gray-50 to-white relative overflow-hidden">
+      <section id="how-it-works" className="py-12 sm:py-16 md:py-24 bg-gradient-to-b from-gray-50 to-white relative overflow-hidden">
         <div className="absolute top-0 right-0 w-72 h-72 bg-blue-50/50 rounded-full blur-[120px] pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-72 h-72 bg-cyan-50/50 rounded-full blur-[120px] pointer-events-none" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -268,7 +268,7 @@ export default function AuthPage() {
             </motion.div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8 relative">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-8 relative">
             <div className="hidden md:block absolute top-7 left-[12.5%] right-[12.5%] h-0.5 bg-gradient-to-r from-blue-200 via-blue-300 to-blue-200 opacity-50" />
             <StepCard number={1} title="Create Account" description="Sign up with Google, Apple, or your email. It takes less than a minute." icon={Users} />
             <StepCard number={2} title="Choose Action" description="Select whether you want to sell gift cards, sell crypto, or shop for gadgets." icon={ArrowUpRight} />
@@ -278,7 +278,7 @@ export default function AuthPage() {
         </div>
       </section>
 
-      <section id="rates" className="py-24">
+      <section id="rates" className="py-12 sm:py-16 md:py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <motion.div
@@ -316,7 +316,7 @@ export default function AuthPage() {
         </div>
       </section>
 
-      <section className="py-24 bg-gradient-to-b from-gray-50 to-white">
+      <section className="py-12 sm:py-16 md:py-24 bg-gradient-to-b from-gray-50 to-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <motion.div
@@ -339,7 +339,7 @@ export default function AuthPage() {
         </div>
       </section>
 
-      <section ref={authRef} className="py-24 relative" id="auth">
+      <section ref={authRef} className="py-12 sm:py-16 md:py-24 relative" id="auth">
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute top-[20%] left-[10%] w-[30%] h-[30%] bg-blue-100/50 rounded-full blur-[120px] morph-blob" />
           <div className="absolute bottom-[20%] right-[10%] w-[30%] h-[30%] bg-cyan-100/50 rounded-full blur-[120px] morph-blob" style={{ animationDelay: '-4s' }} />
@@ -431,7 +431,7 @@ export default function AuthPage() {
 
       <footer className="py-12 border-t border-gray-100 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 mb-8">
             <div>
               <h3 className="text-xl font-bold font-display text-gradient mb-3">XspaceNG</h3>
               <p className="text-sm text-gray-500 leading-relaxed">
@@ -486,7 +486,7 @@ function FeatureCard({ icon: Icon, title, description, gradient, iconColor, icon
       data-testid={testId}
     >
       <TiltCard className="h-full rounded-2xl" tiltAmount={8} scale={1.03}>
-        <div className="h-full p-8 rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-xl transition-shadow duration-300 depth-shadow">
+        <div className="h-full p-5 sm:p-8 rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-xl transition-shadow duration-300 depth-shadow">
           <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${iconBg} flex items-center justify-center mb-6 shadow-lg shine-effect`}>
             <Icon className="w-7 h-7 text-white" />
           </div>

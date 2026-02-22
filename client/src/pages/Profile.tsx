@@ -125,7 +125,7 @@ export default function ProfilePage() {
     <DashboardLayout>
       <div className="space-y-6 max-w-2xl mx-auto">
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
-          <h1 className="text-3xl font-bold font-display text-gray-900 flex items-center gap-2">
+          <h1 className="text-2xl sm:text-3xl font-bold font-display text-gray-900 flex items-center gap-2">
             <Shield className="w-7 h-7 text-blue-500" />
             My Profile
           </h1>
@@ -139,7 +139,7 @@ export default function ProfilePage() {
               <CardContent className="p-6">
                 <div className="flex flex-col sm:flex-row items-center gap-6">
                   <div className="relative group">
-                    <div className="w-28 h-28 rounded-full overflow-hidden border-4 border-blue-100 shadow-lg bg-gradient-to-tr from-blue-500 to-cyan-400 flex items-center justify-center">
+                    <div className="w-20 h-20 sm:w-28 sm:h-28 rounded-full overflow-hidden border-4 border-blue-100 shadow-lg bg-gradient-to-tr from-blue-500 to-cyan-400 flex items-center justify-center">
                       {profilePhoto ? (
                         <img src={profilePhoto} alt="Profile" className="w-full h-full object-cover" data-testid="img-profile-photo" />
                       ) : (

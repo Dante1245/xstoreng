@@ -370,3 +370,15 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* Global responsive fixes */
+html, body {
+  overflow-x: hidden;
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (max-width: 640px) {
+  .btn-3d {
+    transform: none !important;
+  }
+}

@@ -33,7 +33,7 @@ export default function Dashboard() {
           className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4"
         >
           <div>
-            <h1 className="text-3xl font-bold font-display text-gray-900">Welcome, {user?.firstName}</h1>
+            <h1 className="text-2xl sm:text-3xl font-bold font-display text-gray-900">Welcome, {user?.firstName}</h1>
             <p className="text-gray-500">Sell gift cards & crypto, or shop for gadgets.</p>
           </div>
           <Link href="/trade">
@@ -58,14 +58,14 @@ export default function Dashboard() {
                 <div className="absolute bottom-0 left-0 w-48 h-48 bg-cyan-300/20 blur-[80px] rounded-full pointer-events-none" />
                 <div className="absolute top-6 right-6 w-20 h-20 border border-white/10 rounded-full pointer-events-none" />
                 <div className="absolute bottom-10 right-20 w-12 h-12 border border-white/10 rounded-full pointer-events-none" />
-                <div className="p-8 relative z-10">
+                <div className="p-4 sm:p-6 md:p-8 relative z-10">
                   <div className="flex justify-between items-start mb-8">
                     <div>
                       <p className="text-blue-100 text-sm font-medium mb-1 flex items-center gap-2">
                         <Sparkles className="w-3.5 h-3.5" />
                         Total Balance
                       </p>
-                      <h2 className="text-4xl font-bold text-white font-display" data-testid="text-total-balance">
+                      <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white font-display" data-testid="text-total-balance">
                         <AnimatedCounter 
                           value={Number(wallet?.balance || 0)} 
                           prefix="₦ " 

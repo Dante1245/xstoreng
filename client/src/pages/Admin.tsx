@@ -45,13 +45,13 @@ export default function AdminPage() {
 
         <Tabs defaultValue={isAdmin ? "overview" : "sales"} className="w-full">
           <TabsList className="w-full flex flex-wrap h-auto gap-1 bg-gray-100/80 p-1 rounded-xl" data-testid="admin-tabs">
-            {isAdmin && <TabsTrigger value="overview" className="flex-1 min-w-[100px]" data-testid="tab-overview">Overview</TabsTrigger>}
-            <TabsTrigger value="sales" className="flex-1 min-w-[100px]" data-testid="tab-sales">Sales</TabsTrigger>
-            {isAdmin && <TabsTrigger value="rates" className="flex-1 min-w-[100px]" data-testid="tab-rates">Rates</TabsTrigger>}
-            {isAdmin && <TabsTrigger value="gadgets" className="flex-1 min-w-[100px]" data-testid="tab-gadgets">Gadgets</TabsTrigger>}
-            {isAdmin && <TabsTrigger value="withdrawals" className="flex-1 min-w-[100px]" data-testid="tab-withdrawals">Withdrawals</TabsTrigger>}
-            {isAdmin && <TabsTrigger value="users" className="flex-1 min-w-[100px]" data-testid="tab-users">Users</TabsTrigger>}
-            {isAdmin && <TabsTrigger value="wallets" className="flex-1 min-w-[100px]" data-testid="tab-wallets">Crypto Wallets</TabsTrigger>}
+            {isAdmin && <TabsTrigger value="overview" className="flex-1 min-w-[70px] sm:min-w-[100px] text-xs sm:text-sm" data-testid="tab-overview">Overview</TabsTrigger>}
+            <TabsTrigger value="sales" className="flex-1 min-w-[70px] sm:min-w-[100px] text-xs sm:text-sm" data-testid="tab-sales">Sales</TabsTrigger>
+            {isAdmin && <TabsTrigger value="rates" className="flex-1 min-w-[70px] sm:min-w-[100px] text-xs sm:text-sm" data-testid="tab-rates">Rates</TabsTrigger>}
+            {isAdmin && <TabsTrigger value="gadgets" className="flex-1 min-w-[70px] sm:min-w-[100px] text-xs sm:text-sm" data-testid="tab-gadgets">Gadgets</TabsTrigger>}
+            {isAdmin && <TabsTrigger value="withdrawals" className="flex-1 min-w-[70px] sm:min-w-[100px] text-xs sm:text-sm" data-testid="tab-withdrawals">Withdrawals</TabsTrigger>}
+            {isAdmin && <TabsTrigger value="users" className="flex-1 min-w-[70px] sm:min-w-[100px] text-xs sm:text-sm" data-testid="tab-users">Users</TabsTrigger>}
+            {isAdmin && <TabsTrigger value="wallets" className="flex-1 min-w-[70px] sm:min-w-[100px] text-xs sm:text-sm" data-testid="tab-wallets">Crypto Wallets</TabsTrigger>}
           </TabsList>
 
           {isAdmin && <TabsContent value="overview"><OverviewTab /></TabsContent>}
