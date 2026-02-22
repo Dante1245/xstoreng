@@ -46,7 +46,7 @@ export default function GadgetDetailPage() {
         <div className="text-center py-20">
           <h2 className="text-2xl font-bold mb-4">Gadget not found</h2>
           <Link href="/gadgets">
-            <Button variant="outline"><ArrowLeft className="w-4 h-4 mr-2" /> Back to Marketplace</Button>
+            <Button variant="outline"><ArrowLeft className="w-4 h-4 mr-2" /> Back to Shop</Button>
           </Link>
         </div>
       </DashboardLayout>
@@ -60,7 +60,7 @@ export default function GadgetDetailPage() {
       <div className="max-w-4xl mx-auto space-y-6">
         <Link href="/gadgets">
           <Button variant="ghost" className="mb-2" data-testid="button-back">
-            <ArrowLeft className="w-4 h-4 mr-2" /> Back to Marketplace
+            <ArrowLeft className="w-4 h-4 mr-2" /> Back to Shop
           </Button>
         </Link>
 

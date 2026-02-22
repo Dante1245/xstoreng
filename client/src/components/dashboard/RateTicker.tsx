@@ -10,7 +10,7 @@ export function RateTicker() {
   return (
     <div className="w-full bg-card/40 backdrop-blur-sm border border-border/50 rounded-xl p-3 overflow-hidden">
       <div className="flex items-center gap-2 text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2">
-        <TrendingUp className="w-3 h-3 text-primary" /> Live Rates
+        <TrendingUp className="w-3 h-3 text-primary" /> Current Rates
       </div>
       <div className="flex gap-4 overflow-x-auto pb-2 scrollbar-hide">
         {rates?.map((rate) => (

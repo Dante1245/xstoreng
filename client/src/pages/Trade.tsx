@@ -84,16 +84,16 @@ export default function TradePage() {
     <DashboardLayout>
       <div className="space-y-6 max-w-2xl mx-auto">
         <div>
-          <h1 className="text-3xl font-bold font-display">Start a Trade</h1>
-          <p className="text-muted-foreground">Sell your crypto or gift cards instantly.</p>
+          <h1 className="text-3xl font-bold font-display">Sell Your Assets</h1>
+          <p className="text-muted-foreground">Sell your gift cards or cryptocurrency and get paid in Naira.</p>
         </div>
 
         <RateTicker />
 
         <Card className="border-primary/20 shadow-2xl bg-card/60 backdrop-blur-xl">
           <CardHeader>
-            <CardTitle>Trade Details</CardTitle>
-            <CardDescription>Enter the details of the asset you want to sell.</CardDescription>
+            <CardTitle>What are you selling?</CardTitle>
+            <CardDescription>Select your gift card or crypto, enter the amount, and upload proof.</CardDescription>
           </CardHeader>
           <CardContent>
             <Form {...form}>
@@ -195,7 +195,7 @@ export default function TradePage() {
                     <Loader2 className="w-5 h-5 animate-spin" />
                   ) : (
                     <>
-                      Submit Trade <ArrowRight className="ml-2 w-5 h-5" />
+                      Sell Now <ArrowRight className="ml-2 w-5 h-5" />
                     </>
                   )}
                 </Button>

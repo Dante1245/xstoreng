@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Search, Smartphone, Laptop, Tablet, Headphones, Monitor, MapPin, Star } from "lucide-react";
+import { ArrowLeftRight, Search, Smartphone, Laptop, Tablet, Headphones, Monitor, MapPin, Star } from "lucide-react";
 import { Link } from "wouter";
 import { format } from "date-fns";
 import type { GadgetListing } from "@shared/schema";
@@ -118,11 +118,11 @@ export default function GadgetsPage() {
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
             <h1 className="text-3xl font-bold font-display" data-testid="text-page-title">Buy Gadgets</h1>
-            <p className="text-muted-foreground">Browse and buy gadgets at the best prices in Nigeria.</p>
+            <p className="text-muted-foreground">Shop quality gadgets at the best prices in Nigeria.</p>
           </div>
-          <Link href="/gadgets/sell">
-            <Button className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/20" data-testid="button-list-gadget">
-              <Plus className="w-4 h-4 mr-2" /> List a Gadget
+          <Link href="/trade">
+            <Button className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/20" data-testid="button-sell-now">
+              <ArrowLeftRight className="w-4 h-4 mr-2" /> Sell Cards/Crypto
             </Button>
           </Link>
         </div>
@@ -176,10 +176,10 @@ export default function GadgetsPage() {
           <div className="text-center py-20">
             <Smartphone className="w-16 h-16 mx-auto text-muted-foreground/30 mb-4" />
             <h3 className="text-xl font-bold mb-2">No gadgets available yet</h3>
-            <p className="text-muted-foreground mb-6">Check back soon for new listings!</p>
-            <Link href="/gadgets/sell">
+            <p className="text-muted-foreground mb-6">Check back soon — new gadgets are added regularly!</p>
+            <Link href="/trade">
               <Button className="bg-primary text-primary-foreground hover:bg-primary/90">
-                <Plus className="w-4 h-4 mr-2" /> List a Gadget
+                <ArrowLeftRight className="w-4 h-4 mr-2" /> Sell Cards/Crypto Instead
               </Button>
             </Link>
           </div>

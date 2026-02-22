@@ -42,14 +42,14 @@ export default function AuthPage() {
               XspaceNG
             </h1>
             <p className="text-muted-foreground">
-              Sell Gift Cards, Trade Crypto & Buy Gadgets
+              Sell Gift Cards & Crypto, Buy Gadgets
             </p>
           </div>
 
           <div className="space-y-6 mb-8">
-            <FeatureItem icon={ShieldCheck} title="Secure & Verified" desc="Enterprise-grade security for your assets" />
-            <FeatureItem icon={Wallet} title="Instant Withdrawals" desc="Get paid directly to your bank account" />
-            <FeatureItem icon={RefreshCw} title="Best Rates" desc="Competitive exchange rates updated live" />
+            <FeatureItem icon={ShieldCheck} title="Sell Gift Cards Instantly" desc="Convert your gift cards to cash at the best rates" />
+            <FeatureItem icon={Wallet} title="Sell Crypto for Naira" desc="Sell your crypto and get paid to your bank" />
+            <FeatureItem icon={RefreshCw} title="Shop Gadgets" desc="Browse and purchase quality gadgets at great prices" />
           </div>
 
           <Button 

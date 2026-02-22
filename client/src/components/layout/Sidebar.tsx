@@ -22,7 +22,7 @@ export function Sidebar() {
 
   const customerLinks = [
     { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-    { href: "/trade", label: "Trade Now", icon: ArrowLeftRight },
+    { href: "/trade", label: "Sell Cards/Crypto", icon: ArrowLeftRight },
     { href: "/gadgets", label: "Buy Gadgets", icon: Smartphone },
     { href: "/wallet", label: "Wallet", icon: Wallet },
     { href: "/history", label: "History", icon: History },
@@ -30,14 +30,14 @@ export function Sidebar() {
 
   const adminLinks = [
     { href: "/admin", label: "Admin Overview", icon: ShieldCheck },
-    { href: "/admin/trades", label: "Manage Trades", icon: ArrowLeftRight },
+    { href: "/admin/trades", label: "Manage Sales", icon: ArrowLeftRight },
     { href: "/admin/users", label: "Manage Users", icon: Users },
     { href: "/admin/rates", label: "Exchange Rates", icon: Settings },
   ];
 
   const salesLinks = [
     { href: "/sales", label: "Sales Dashboard", icon: LayoutDashboard },
-    { href: "/sales/trades", label: "Active Trades", icon: MessageSquare },
+    { href: "/sales/trades", label: "Active Sales", icon: MessageSquare },
   ];
 
   const links = role === 'admin' ? adminLinks : role === 'sales_rep' ? salesLinks : customerLinks;
@@ -49,7 +49,7 @@ export function Sidebar() {
           XspaceNG
         </h1>
         <p className="text-xs text-muted-foreground mt-1 font-medium">
-          Trade & Shop
+          Sell & Shop
         </p>
       </div>
 

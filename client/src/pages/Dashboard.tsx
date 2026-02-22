@@ -26,11 +26,11 @@ export default function Dashboard() {
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
           <div>
             <h1 className="text-3xl font-bold font-display">Welcome, {user?.firstName}</h1>
-            <p className="text-muted-foreground">Here's your financial overview.</p>
+            <p className="text-muted-foreground">Sell gift cards & crypto, or shop for gadgets.</p>
           </div>
           <Link href="/trade">
             <Button className="bg-primary text-primary-foreground hover:bg-primary/90 shadow-lg shadow-primary/20">
-              <Plus className="w-4 h-4 mr-2" /> New Trade
+              <Plus className="w-4 h-4 mr-2" /> Sell Now
             </Button>
           </Link>
         </div>
@@ -86,7 +86,7 @@ export default function Dashboard() {
                 <Clock className="w-8 h-8 text-orange-500" />
               </div>
               <div>
-                <p className="text-muted-foreground text-sm">Pending Trades</p>
+                <p className="text-muted-foreground text-sm">Pending Sales</p>
                 <h3 className="text-3xl font-bold">{pendingTradesCount}</h3>
               </div>
             </div>
@@ -94,7 +94,7 @@ export default function Dashboard() {
               <div className="h-full bg-orange-500 w-1/3 rounded-full" />
             </div>
             <p className="text-xs text-muted-foreground mt-4">
-              Your recent trades are being processed by our team.
+              Your recent sales are being processed by our team.
             </p>
           </motion.div>
         </div>
@@ -103,12 +103,12 @@ export default function Dashboard() {
           {/* Recent Trades */}
           <Card>
             <CardHeader>
-              <CardTitle>Recent Trades</CardTitle>
+              <CardTitle>Recent Sales</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
                 {recentTrades.length === 0 ? (
-                  <p className="text-muted-foreground text-center py-8">No trades yet. Start trading now!</p>
+                  <p className="text-muted-foreground text-center py-8">No sales yet. Sell your gift cards or crypto now!</p>
                 ) : (
                   recentTrades.map((trade) => (
                     <div key={trade.id} className="flex items-center justify-between p-4 bg-muted/30 rounded-xl hover:bg-muted/50 transition-colors">

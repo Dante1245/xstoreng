@@ -95,10 +95,10 @@ export default function AdminPage() {
           </CardContent>
         </Card>
 
-        {/* Trade Management */}
+        {/* Sales Management */}
         <Card>
           <CardHeader>
-            <CardTitle>Recent Trades</CardTitle>
+            <CardTitle>Recent Sales</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-4">

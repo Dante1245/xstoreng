@@ -72,7 +72,7 @@ export default function WalletPage() {
       <div className="space-y-8">
         <div>
           <h1 className="text-3xl font-bold font-display">Wallet</h1>
-          <p className="text-muted-foreground">Manage your funds and withdrawals.</p>
+          <p className="text-muted-foreground">Your earnings from gift card and crypto sales.</p>
         </div>
 
         <div className="bg-gradient-to-r from-primary/20 to-blue-600/20 border border-primary/20 rounded-3xl p-8 flex flex-col md:flex-row items-center justify-between gap-6">
