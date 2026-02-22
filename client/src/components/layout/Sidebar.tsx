@@ -6,9 +6,7 @@ import {
   ArrowLeftRight, 
   History, 
   LogOut, 
-  Settings,
   ShieldCheck,
-  Users,
   MessageSquare,
   Smartphone,
   Bell
@@ -66,13 +64,16 @@ export function Sidebar() {
             <Link key={link.href} href={link.href}>
               <div 
                 className={cn(
-                  "flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 cursor-pointer group",
+                  "flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 cursor-pointer group relative overflow-hidden",
                   isActive 
                     ? "bg-primary/10 text-primary font-semibold shadow-sm shadow-primary/10" 
                     : "text-gray-500 hover:bg-gray-50 hover:text-gray-900"
                 )}
               >
-                <Icon className={cn("w-5 h-5 transition-colors", isActive ? "text-primary" : "text-gray-400 group-hover:text-gray-700")} />
+                {isActive && (
+                  <div className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-6 bg-primary rounded-r-full" />
+                )}
+                <Icon className={cn("w-5 h-5 transition-all duration-200", isActive ? "text-primary" : "text-gray-400 group-hover:text-gray-700 group-hover:scale-110")} />
                 <span className="text-sm">{link.label}</span>
               </div>
             </Link>
@@ -82,7 +83,7 @@ export function Sidebar() {
 
       <div className="p-4 border-t border-gray-100">
         <div className="flex items-center gap-3 px-4 py-3 mb-2">
-          <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-blue-500 to-cyan-400 flex items-center justify-center text-xs font-bold text-white shadow-md shadow-blue-200">
+          <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-blue-500 to-cyan-400 flex items-center justify-center text-xs font-bold text-white shadow-md shadow-blue-200 shine-effect">
             {user?.firstName?.[0] || 'U'}
           </div>
           <div className="overflow-hidden">
@@ -93,9 +94,9 @@ export function Sidebar() {
         
         <button 
           onClick={() => logout()}
-          className="w-full flex items-center gap-3 px-4 py-3 text-red-500 hover:bg-red-50 hover:text-red-600 rounded-xl transition-all duration-200 text-sm"
+          className="w-full flex items-center gap-3 px-4 py-3 text-red-500 hover:bg-red-50 hover:text-red-600 rounded-xl transition-all duration-200 text-sm group"
         >
-          <LogOut className="w-5 h-5" />
+          <LogOut className="w-5 h-5 group-hover:scale-110 transition-transform duration-200" />
           <span>Logout</span>
         </button>
       </div>

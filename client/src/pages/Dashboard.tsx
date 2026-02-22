@@ -4,9 +4,11 @@ import { useTrades } from "@/hooks/use-trades";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { RateTicker } from "@/components/dashboard/RateTicker";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { TiltCard } from "@/components/ui/TiltCard";
+import { AnimatedCounter } from "@/components/ui/AnimatedCounter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Plus, ArrowUpRight, ArrowDownLeft, Clock } from "lucide-react";
+import { Plus, ArrowUpRight, ArrowDownLeft, Clock, TrendingUp, Wallet, Sparkles } from "lucide-react";
 import { Link } from "wouter";
 import { format } from "date-fns";
 import { motion } from "framer-motion";
@@ -19,21 +21,27 @@ export default function Dashboard() {
 
   const recentTrades = trades?.slice(0, 5) || [];
   const pendingTradesCount = trades?.filter(t => t.status === 'pending').length || 0;
+  const completedTradesCount = trades?.filter(t => t.status === 'completed').length || 0;
 
   return (
     <DashboardLayout>
       <div className="space-y-6">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <motion.div 
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4 }}
+          className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4"
+        >
           <div>
             <h1 className="text-3xl font-bold font-display text-gray-900">Welcome, {user?.firstName}</h1>
             <p className="text-gray-500">Sell gift cards & crypto, or shop for gadgets.</p>
           </div>
           <Link href="/trade">
-            <Button className="bg-gradient-to-r from-blue-500 to-blue-600 text-white hover:from-blue-600 hover:to-blue-700 shadow-lg shadow-blue-200/50 rounded-xl">
+            <Button className="bg-gradient-to-r from-blue-500 to-blue-600 text-white hover:from-blue-600 hover:to-blue-700 shadow-lg shadow-blue-200/50 rounded-xl btn-3d shine-effect" data-testid="button-sell-now">
               <Plus className="w-4 h-4 mr-2" /> Sell Now
             </Button>
           </Link>
-        </div>
+        </motion.div>
 
         <RateTicker />
 
@@ -41,122 +49,215 @@ export default function Dashboard() {
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-            className="md:col-span-2 relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 via-blue-500 to-cyan-500 shadow-2xl shadow-blue-200/50 card-3d"
+            transition={{ delay: 0.1, duration: 0.5 }}
+            className="md:col-span-2"
           >
-            <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 blur-[100px] rounded-full pointer-events-none" />
-            <div className="absolute bottom-0 left-0 w-48 h-48 bg-cyan-300/20 blur-[80px] rounded-full pointer-events-none" />
-            <div className="p-8 relative z-10">
-              <div className="flex justify-between items-start mb-8">
-                <div>
-                  <p className="text-blue-100 text-sm font-medium mb-1">Total Balance</p>
-                  <h2 className="text-4xl font-bold text-white font-display">
-                    ₦ {Number(wallet?.balance || 0).toLocaleString()}
-                  </h2>
-                </div>
-                <div className="p-3 bg-white/20 backdrop-blur-md rounded-xl shadow-inner">
-                  <ArrowUpRight className="w-6 h-6 text-white" />
+            <TiltCard className="rounded-3xl" tiltAmount={5} scale={1.01}>
+              <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 via-blue-500 to-cyan-500 shadow-2xl shadow-blue-200/50 shine-effect">
+                <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 blur-[100px] rounded-full pointer-events-none" />
+                <div className="absolute bottom-0 left-0 w-48 h-48 bg-cyan-300/20 blur-[80px] rounded-full pointer-events-none" />
+                <div className="absolute top-6 right-6 w-20 h-20 border border-white/10 rounded-full pointer-events-none" />
+                <div className="absolute bottom-10 right-20 w-12 h-12 border border-white/10 rounded-full pointer-events-none" />
+                <div className="p-8 relative z-10">
+                  <div className="flex justify-between items-start mb-8">
+                    <div>
+                      <p className="text-blue-100 text-sm font-medium mb-1 flex items-center gap-2">
+                        <Sparkles className="w-3.5 h-3.5" />
+                        Total Balance
+                      </p>
+                      <h2 className="text-4xl font-bold text-white font-display" data-testid="text-total-balance">
+                        <AnimatedCounter 
+                          value={Number(wallet?.balance || 0)} 
+                          prefix="₦ " 
+                          duration={1500}
+                        />
+                      </h2>
+                    </div>
+                    <div className="p-3 bg-white/20 backdrop-blur-md rounded-xl shadow-inner">
+                      <Wallet className="w-6 h-6 text-white" />
+                    </div>
+                  </div>
+                  
+                  <div className="flex gap-4">
+                    <Link href="/wallet">
+                      <Button variant="secondary" className="bg-white/20 hover:bg-white/30 text-white border-0 backdrop-blur-md shadow-sm btn-3d" data-testid="button-withdraw">
+                        Withdraw Funds
+                      </Button>
+                    </Link>
+                    <Link href="/history">
+                      <Button variant="ghost" className="text-blue-100 hover:text-white hover:bg-white/10" data-testid="button-view-history">
+                        View History
+                      </Button>
+                    </Link>
+                  </div>
                 </div>
               </div>
-              
-              <div className="flex gap-4">
-                <Link href="/wallet">
-                  <Button variant="secondary" className="bg-white/20 hover:bg-white/30 text-white border-0 backdrop-blur-md shadow-sm">
-                    Withdraw Funds
-                  </Button>
-                </Link>
-                <Link href="/history">
-                  <Button variant="ghost" className="text-blue-100 hover:text-white hover:bg-white/10">
-                    View History
-                  </Button>
-                </Link>
-              </div>
-            </div>
+            </TiltCard>
           </motion.div>
 
           <motion.div 
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-            className="bg-white rounded-3xl p-6 border border-gray-100 shadow-lg flex flex-col justify-center card-3d"
+            transition={{ delay: 0.2, duration: 0.5 }}
           >
-            <div className="flex items-center gap-4 mb-6">
-              <div className="p-4 bg-orange-50 rounded-2xl">
-                <Clock className="w-8 h-8 text-orange-500" />
+            <TiltCard className="h-full rounded-3xl" tiltAmount={8}>
+              <div className="bg-white rounded-3xl p-6 border border-gray-100 shadow-lg flex flex-col justify-between h-full depth-shadow">
+                <div>
+                  <div className="flex items-center gap-4 mb-6">
+                    <div className="p-4 bg-orange-50 rounded-2xl">
+                      <Clock className="w-8 h-8 text-orange-500" />
+                    </div>
+                    <div>
+                      <p className="text-gray-500 text-sm">Pending Sales</p>
+                      <h3 className="text-3xl font-bold text-gray-900" data-testid="text-pending-count">
+                        <AnimatedCounter value={pendingTradesCount} duration={800} />
+                      </h3>
+                    </div>
+                  </div>
+                  <div className="h-2 w-full bg-gray-100 rounded-full overflow-hidden">
+                    <motion.div 
+                      initial={{ width: 0 }}
+                      animate={{ width: pendingTradesCount > 0 ? '33%' : '0%' }}
+                      transition={{ duration: 1, delay: 0.5 }}
+                      className="h-full bg-gradient-to-r from-orange-400 to-orange-500 rounded-full" 
+                    />
+                  </div>
+                </div>
+                <p className="text-xs text-gray-400 mt-4">
+                  Your recent sales are being processed by our team.
+                </p>
               </div>
-              <div>
-                <p className="text-gray-500 text-sm">Pending Sales</p>
-                <h3 className="text-3xl font-bold text-gray-900">{pendingTradesCount}</h3>
-              </div>
-            </div>
-            <div className="h-2 w-full bg-gray-100 rounded-full overflow-hidden">
-              <div className="h-full bg-gradient-to-r from-orange-400 to-orange-500 w-1/3 rounded-full" />
-            </div>
-            <p className="text-xs text-gray-400 mt-4">
-              Your recent sales are being processed by our team.
-            </p>
+            </TiltCard>
           </motion.div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <Card className="bg-white border-gray-100 shadow-sm card-lift">
-            <CardHeader>
-              <CardTitle className="text-gray-900">Recent Sales</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                {recentTrades.length === 0 ? (
-                  <p className="text-gray-400 text-center py-8">No sales yet. Sell your gift cards or crypto now!</p>
-                ) : (
-                  recentTrades.map((trade) => (
-                    <div key={trade.id} className="flex items-center justify-between p-4 bg-gray-50/80 rounded-xl hover:bg-gray-100/80 transition-colors border border-gray-100/50">
-                      <div className="flex items-center gap-4">
-                        <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 font-bold text-xs">
-                          {trade.assetName.substring(0, 2)}
-                        </div>
-                        <div>
-                          <p className="font-semibold text-gray-800 text-sm">{trade.assetName} ({trade.assetType})</p>
-                          <p className="text-xs text-gray-400">
-                            {format(new Date(trade.createdAt), 'MMM dd, HH:mm')}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <p className="font-mono font-bold text-gray-900 text-sm">₦{Number(trade.ngnAmount).toLocaleString()}</p>
-                        <StatusBadge status={trade.status} />
-                      </div>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {[
+            { label: "Total Sales", value: trades?.length || 0, icon: TrendingUp, color: "blue" },
+            { label: "Completed", value: completedTradesCount, icon: ArrowUpRight, color: "green" },
+            { label: "Pending", value: pendingTradesCount, icon: Clock, color: "orange" },
+            { label: "Balance", value: Number(wallet?.balance || 0), icon: Wallet, color: "purple", prefix: "₦" },
+          ].map((stat, i) => (
+            <motion.div
+              key={stat.label}
+              initial={{ opacity: 0, y: 15 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 + i * 0.08, duration: 0.4 }}
+            >
+              <TiltCard className="rounded-2xl" tiltAmount={10} glareEnabled={false}>
+                <div className="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm depth-shadow">
+                  <div className="flex items-center gap-2 mb-2">
+                    <div className={`p-1.5 rounded-lg ${stat.color === 'blue' ? 'bg-blue-50 text-blue-500' : stat.color === 'green' ? 'bg-green-50 text-green-500' : stat.color === 'orange' ? 'bg-orange-50 text-orange-500' : 'bg-purple-50 text-purple-500'}`}>
+                      <stat.icon className="w-3.5 h-3.5" />
                     </div>
-                  ))
-                )}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="bg-white border-gray-100 shadow-sm card-lift">
-            <CardHeader>
-              <CardTitle className="text-gray-900">Wallet History</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                {transactions?.slice(0, 5).map((tx) => (
-                  <div key={tx.id} className="flex items-center justify-between p-3 border-b border-gray-100 last:border-0">
-                    <div className="flex items-center gap-3">
-                      <div className={`p-2 rounded-lg ${tx.type === 'credit' ? 'bg-green-50 text-green-500' : 'bg-red-50 text-red-500'}`}>
-                        {tx.type === 'credit' ? <ArrowDownLeft className="w-4 h-4" /> : <ArrowUpRight className="w-4 h-4" />}
-                      </div>
-                      <div>
-                        <p className="text-sm font-medium text-gray-700">{tx.description}</p>
-                        <p className="text-xs text-gray-400">{format(new Date(tx.createdAt), 'MMM dd, HH:mm')}</p>
-                      </div>
-                    </div>
-                    <span className={`font-mono font-medium ${tx.type === 'credit' ? 'text-green-600' : 'text-gray-700'}`}>
-                      {tx.type === 'credit' ? '+' : '-'}₦{Number(tx.amount).toLocaleString()}
-                    </span>
+                    <span className="text-xs text-gray-400 font-medium">{stat.label}</span>
                   </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
+                  <p className="text-xl font-bold font-mono text-gray-900">
+                    <AnimatedCounter value={stat.value} prefix={stat.prefix || ""} duration={1000} />
+                  </p>
+                </div>
+              </TiltCard>
+            </motion.div>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.5, duration: 0.5 }}
+          >
+            <Card className="bg-white border-gray-100 shadow-sm depth-shadow rounded-2xl overflow-hidden">
+              <CardHeader>
+                <CardTitle className="text-gray-900">Recent Sales</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {recentTrades.length === 0 ? (
+                    <div className="text-center py-8">
+                      <div className="w-16 h-16 rounded-2xl bg-gray-50 flex items-center justify-center mx-auto mb-3">
+                        <TrendingUp className="w-8 h-8 text-gray-200" />
+                      </div>
+                      <p className="text-gray-400">No sales yet. Sell your gift cards or crypto now!</p>
+                    </div>
+                  ) : (
+                    recentTrades.map((trade, i) => (
+                      <motion.div 
+                        key={trade.id}
+                        initial={{ opacity: 0, x: -10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: 0.6 + i * 0.05 }}
+                        className="flex items-center justify-between p-4 bg-gray-50/80 rounded-xl hover:bg-gray-100/80 transition-all duration-200 border border-gray-100/50 hover:border-gray-200 hover:shadow-sm cursor-default"
+                      >
+                        <div className="flex items-center gap-4">
+                          <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 font-bold text-xs">
+                            {trade.assetName.substring(0, 2)}
+                          </div>
+                          <div>
+                            <p className="font-semibold text-gray-800 text-sm">{trade.assetName} ({trade.assetType})</p>
+                            <p className="text-xs text-gray-400">
+                              {format(new Date(trade.createdAt), 'MMM dd, HH:mm')}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <p className="font-mono font-bold text-gray-900 text-sm">₦{Number(trade.ngnAmount).toLocaleString()}</p>
+                          <StatusBadge status={trade.status} />
+                        </div>
+                      </motion.div>
+                    ))
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.6, duration: 0.5 }}
+          >
+            <Card className="bg-white border-gray-100 shadow-sm depth-shadow rounded-2xl overflow-hidden">
+              <CardHeader>
+                <CardTitle className="text-gray-900">Wallet History</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-3">
+                  {(!transactions || transactions.length === 0) ? (
+                    <div className="text-center py-8">
+                      <div className="w-16 h-16 rounded-2xl bg-gray-50 flex items-center justify-center mx-auto mb-3">
+                        <Wallet className="w-8 h-8 text-gray-200" />
+                      </div>
+                      <p className="text-gray-400">No transactions yet.</p>
+                    </div>
+                  ) : (
+                    transactions?.slice(0, 5).map((tx, i) => (
+                      <motion.div 
+                        key={tx.id}
+                        initial={{ opacity: 0, x: 10 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: 0.7 + i * 0.05 }}
+                        className="flex items-center justify-between p-3 border-b border-gray-100 last:border-0"
+                      >
+                        <div className="flex items-center gap-3">
+                          <div className={`p-2 rounded-lg ${tx.type === 'credit' ? 'bg-green-50 text-green-500' : 'bg-red-50 text-red-500'}`}>
+                            {tx.type === 'credit' ? <ArrowDownLeft className="w-4 h-4" /> : <ArrowUpRight className="w-4 h-4" />}
+                          </div>
+                          <div>
+                            <p className="text-sm font-medium text-gray-700">{tx.description}</p>
+                            <p className="text-xs text-gray-400">{format(new Date(tx.createdAt), 'MMM dd, HH:mm')}</p>
+                          </div>
+                        </div>
+                        <span className={`font-mono font-medium ${tx.type === 'credit' ? 'text-green-600' : 'text-gray-700'}`}>
+                          {tx.type === 'credit' ? '+' : '-'}₦{Number(tx.amount).toLocaleString()}
+                        </span>
+                      </motion.div>
+                    ))
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          </motion.div>
         </div>
       </div>
     </DashboardLayout>

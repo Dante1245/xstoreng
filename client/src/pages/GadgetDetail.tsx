@@ -2,11 +2,13 @@ import { useState } from "react";
 import { useGadgetListing } from "@/hooks/use-gadgets";
 import { useAuth } from "@/hooks/use-auth";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
+import { TiltCard } from "@/components/ui/TiltCard";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ArrowLeft, ShoppingCart, Check, Smartphone, ChevronLeft, ChevronRight } from "lucide-react";
 import { Link, useParams } from "wouter";
+import { motion } from "framer-motion";
 
 const CONDITION_LABELS: Record<string, string> = {
   brand_new: "Brand New",
@@ -65,41 +67,57 @@ export default function GadgetDetailPage() {
         </Link>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="space-y-3">
-            <div className="relative aspect-square rounded-2xl overflow-hidden bg-gray-50 border border-gray-100 shadow-sm">
-              {images.length > 0 ? (
-                <img src={images[currentImage]} alt={listing.title} className="w-full h-full object-cover" data-testid="img-main" />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center">
-                  <Smartphone className="w-24 h-24 text-gray-200" />
-                </div>
-              )}
-              {images.length > 1 && (
-                <>
-                  <button
-                    onClick={() => setCurrentImage(i => (i === 0 ? images.length - 1 : i - 1))}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 p-2 bg-white/80 backdrop-blur-sm rounded-full hover:bg-white shadow-md transition-colors"
-                    data-testid="button-prev-image"
-                  >
-                    <ChevronLeft className="w-5 h-5 text-gray-700" />
-                  </button>
-                  <button
-                    onClick={() => setCurrentImage(i => (i === images.length - 1 ? 0 : i + 1))}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-2 bg-white/80 backdrop-blur-sm rounded-full hover:bg-white shadow-md transition-colors"
-                    data-testid="button-next-image"
-                  >
-                    <ChevronRight className="w-5 h-5 text-gray-700" />
-                  </button>
-                </>
-              )}
-            </div>
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5 }}
+            className="space-y-3"
+          >
+            <TiltCard className="rounded-2xl" tiltAmount={5}>
+              <div className="relative aspect-square rounded-2xl overflow-hidden bg-gray-50 border border-gray-100 shadow-sm depth-shadow">
+                {images.length > 0 ? (
+                  <motion.img 
+                    key={currentImage}
+                    initial={{ opacity: 0, scale: 1.05 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.3 }}
+                    src={images[currentImage]} 
+                    alt={listing.title} 
+                    className="w-full h-full object-cover" 
+                    data-testid="img-main" 
+                  />
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center">
+                    <Smartphone className="w-24 h-24 text-gray-200" />
+                  </div>
+                )}
+                {images.length > 1 && (
+                  <>
+                    <button
+                      onClick={() => setCurrentImage(i => (i === 0 ? images.length - 1 : i - 1))}
+                      className="absolute left-3 top-1/2 -translate-y-1/2 p-2 bg-white/80 backdrop-blur-sm rounded-full hover:bg-white shadow-md transition-all duration-200 hover:scale-110"
+                      data-testid="button-prev-image"
+                    >
+                      <ChevronLeft className="w-5 h-5 text-gray-700" />
+                    </button>
+                    <button
+                      onClick={() => setCurrentImage(i => (i === images.length - 1 ? 0 : i + 1))}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 p-2 bg-white/80 backdrop-blur-sm rounded-full hover:bg-white shadow-md transition-all duration-200 hover:scale-110"
+                      data-testid="button-next-image"
+                    >
+                      <ChevronRight className="w-5 h-5 text-gray-700" />
+                    </button>
+                  </>
+                )}
+              </div>
+            </TiltCard>
             {images.length > 1 && (
               <div className="flex gap-2 overflow-x-auto pb-1">
                 {images.map((img, i) => (
                   <button
                     key={i}
                     onClick={() => setCurrentImage(i)}
-                    className={`w-16 h-16 rounded-lg overflow-hidden border-2 shrink-0 transition-colors ${i === currentImage ? "border-blue-500 shadow-md" : "border-gray-200"}`}
+                    className={`w-16 h-16 rounded-lg overflow-hidden border-2 shrink-0 transition-all duration-200 ${i === currentImage ? "border-blue-500 shadow-md scale-105" : "border-gray-200 hover:border-gray-300"}`}
                     data-testid={`button-thumbnail-${i}`}
                   >
                     <img src={img} alt="" className="w-full h-full object-cover" />
@@ -107,9 +125,14 @@ export default function GadgetDetailPage() {
                 ))}
               </div>
             )}
-          </div>
+          </motion.div>
 
-          <div className="space-y-4">
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            className="space-y-4"
+          >
             <div>
               <Badge className={`${CONDITION_COLORS[listing.condition] || ""} border mb-3`}>
                 {CONDITION_LABELS[listing.condition] || listing.condition}
@@ -118,11 +141,17 @@ export default function GadgetDetailPage() {
               <p className="text-gray-500 mt-1">{listing.brand} {listing.model}</p>
             </div>
 
-            <div className="text-3xl font-bold font-mono text-blue-600" data-testid="text-listing-price">
+            <motion.div 
+              className="text-3xl font-bold font-mono text-blue-600"
+              initial={{ opacity: 0, scale: 0.9 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ delay: 0.3, type: "spring" }}
+              data-testid="text-listing-price"
+            >
               ₦{Number(listing.price).toLocaleString()}
-            </div>
+            </motion.div>
 
-            <Card className="bg-gray-50 border-gray-100">
+            <Card className="bg-gray-50 border-gray-100 depth-shadow">
               <CardContent className="p-4 space-y-3">
                 <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wider">Specifications</h3>
                 <div className="grid grid-cols-2 gap-3 text-sm">
@@ -155,10 +184,16 @@ export default function GadgetDetailPage() {
                 <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wider">Key Features</h3>
                 <ul className="space-y-1.5">
                   {listing.features.map((feat, i) => (
-                    <li key={i} className="flex items-center gap-2 text-sm text-gray-700">
+                    <motion.li 
+                      key={i}
+                      initial={{ opacity: 0, x: -10 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      transition={{ delay: 0.4 + i * 0.05 }}
+                      className="flex items-center gap-2 text-sm text-gray-700"
+                    >
                       <Check className="w-4 h-4 text-green-500 shrink-0" />
                       <span>{feat}</span>
-                    </li>
+                    </motion.li>
                   ))}
                 </ul>
               </div>
@@ -171,10 +206,10 @@ export default function GadgetDetailPage() {
               </div>
             )}
 
-            <Button className="w-full h-12 text-lg font-bold bg-gradient-to-r from-blue-500 to-blue-600 text-white hover:from-blue-600 hover:to-blue-700 shadow-lg shadow-blue-200/50 rounded-xl" data-testid="button-add-to-cart">
+            <Button className="w-full h-12 text-lg font-bold bg-gradient-to-r from-blue-500 to-blue-600 text-white hover:from-blue-600 hover:to-blue-700 shadow-lg shadow-blue-200/50 rounded-xl btn-3d shine-effect" data-testid="button-add-to-cart">
               <ShoppingCart className="w-5 h-5 mr-2" /> Add to Cart
             </Button>
-          </div>
+          </motion.div>
         </div>
       </div>
     </DashboardLayout>
