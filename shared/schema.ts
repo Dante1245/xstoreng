@@ -21,11 +21,14 @@ export const walletTransactions = pgTable("wallet_transactions", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+export const CARD_FORMATS = ["ecode", "physical"] as const;
+
 export const trades = pgTable("trades", {
   id: serial("id").primaryKey(),
   userId: varchar("user_id").notNull(),
   assetType: varchar("asset_type").notNull(),
   assetName: varchar("asset_name").notNull(),
+  cardFormat: varchar("card_format", { length: 20 }),
   amount: numeric("amount").notNull(),
   ngnAmount: numeric("ngn_amount").notNull(),
   status: varchar("status", { length: 20 }).notNull().default("pending"),
