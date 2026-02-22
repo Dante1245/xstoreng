@@ -1,8 +1,8 @@
 import { z } from 'zod';
 import { 
   insertTradeSchema, insertWithdrawalSchema, insertChatMessageSchema, updatePlatformRateSchema,
-  insertGadgetListingSchema,
-  Trade, Withdrawal, ChatMessage, WalletTransaction, PlatformRate, GadgetListing
+  insertGadgetListingSchema, insertPlatformWalletSchema,
+  Trade, Withdrawal, ChatMessage, WalletTransaction, PlatformRate, GadgetListing, PlatformWallet
 } from './schema';
 import { User } from './models/auth';
 
@@ -192,6 +192,35 @@ export const api = {
         description: z.string()
       }),
       responses: { 200: z.custom<WalletTransaction>() }
+    }
+  },
+  platformWallets: {
+    list: {
+      method: 'GET' as const,
+      path: '/api/platform-wallets' as const,
+      responses: { 200: z.array(z.custom<PlatformWallet>()) }
+    },
+    create: {
+      method: 'POST' as const,
+      path: '/api/admin/platform-wallets' as const,
+      input: insertPlatformWalletSchema,
+      responses: { 201: z.custom<PlatformWallet>() }
+    },
+    update: {
+      method: 'PUT' as const,
+      path: '/api/admin/platform-wallets/:id' as const,
+      input: z.object({
+        network: z.string().optional(),
+        walletAddress: z.string().optional(),
+        label: z.string().optional(),
+        isActive: z.boolean().optional(),
+      }),
+      responses: { 200: z.custom<PlatformWallet>() }
+    },
+    delete: {
+      method: 'DELETE' as const,
+      path: '/api/admin/platform-wallets/:id' as const,
+      responses: { 200: z.object({ success: z.boolean() }) }
     }
   }
 };

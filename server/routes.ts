@@ -301,5 +301,33 @@ export async function registerRoutes(
     } catch (e: any) { res.status(400).json({ message: "Invalid input", error: e.errors }); }
   });
 
+  app.get(api.platformWallets.list.path, async (req, res) => {
+    const wallets = await storage.getPlatformWallets();
+    res.json(wallets.filter(w => w.isActive));
+  });
+
+  app.post(api.platformWallets.create.path, isAuthenticated, checkRole(['admin']), async (req: any, res) => {
+    try {
+      const input = api.platformWallets.create.input.parse(req.body);
+      const wallet = await storage.createPlatformWallet(input);
+      res.status(201).json(wallet);
+    } catch (e: any) { res.status(400).json({ message: "Invalid input", error: e.errors }); }
+  });
+
+  app.put(api.platformWallets.update.path, isAuthenticated, checkRole(['admin']), async (req: any, res) => {
+    try {
+      const input = api.platformWallets.update.input.parse(req.body);
+      const wallet = await storage.updatePlatformWallet(Number(req.params.id), input);
+      res.json(wallet);
+    } catch (e: any) { res.status(400).json({ message: "Invalid input", error: e.errors }); }
+  });
+
+  app.delete(api.platformWallets.delete.path, isAuthenticated, checkRole(['admin']), async (req: any, res) => {
+    try {
+      await storage.deletePlatformWallet(Number(req.params.id));
+      res.json({ success: true });
+    } catch (e: any) { res.status(400).json({ message: "Failed to delete" }); }
+  });
+
   return httpServer;
 }

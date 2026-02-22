@@ -1,8 +1,8 @@
 import { db } from "./db";
 import {
-  users, trades, walletTransactions, withdrawals, chatMessages, auditLogs, platformRates, gadgetListings,
+  users, trades, walletTransactions, withdrawals, chatMessages, auditLogs, platformRates, gadgetListings, platformWallets,
   Trade, InsertTrade, Withdrawal, InsertWithdrawal, ChatMessage, InsertChatMessage,
-  WalletTransaction, PlatformRate, GadgetListing, InsertGadgetListing
+  WalletTransaction, PlatformRate, GadgetListing, InsertGadgetListing, PlatformWallet, InsertPlatformWallet
 } from "@shared/schema";
 import { User } from "@shared/models/auth";
 import { eq, desc, and } from "drizzle-orm";
@@ -30,6 +30,10 @@ export interface IStorage {
   updateGadgetListingStatus(id: number, status: string): Promise<GadgetListing>;
   updateGadgetListing(id: number, data: Partial<InsertGadgetListing> & { status?: string }): Promise<GadgetListing>;
   adminCreditWallet(userId: string, amount: string, description: string, adminId: string): Promise<WalletTransaction>;
+  getPlatformWallets(): Promise<PlatformWallet[]>;
+  createPlatformWallet(wallet: InsertPlatformWallet): Promise<PlatformWallet>;
+  updatePlatformWallet(id: number, data: Partial<InsertPlatformWallet>): Promise<PlatformWallet>;
+  deletePlatformWallet(id: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -242,6 +246,23 @@ export class DatabaseStorage implements IStorage {
 
       return walletTx;
     });
+  }
+  async getPlatformWallets() {
+    return await db.select().from(platformWallets).orderBy(desc(platformWallets.createdAt));
+  }
+
+  async createPlatformWallet(wallet: InsertPlatformWallet) {
+    const [newWallet] = await db.insert(platformWallets).values(wallet).returning();
+    return newWallet;
+  }
+
+  async updatePlatformWallet(id: number, data: Partial<InsertPlatformWallet>) {
+    const [updated] = await db.update(platformWallets).set({ ...data, updatedAt: new Date() }).where(eq(platformWallets.id, id)).returning();
+    return updated;
+  }
+
+  async deletePlatformWallet(id: number) {
+    await db.delete(platformWallets).where(eq(platformWallets.id, id));
   }
 }
 

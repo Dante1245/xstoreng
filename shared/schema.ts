@@ -95,6 +95,20 @@ export const gadgetListings = pgTable("gadget_listings", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+export const platformWallets = pgTable("platform_wallets", {
+  id: serial("id").primaryKey(),
+  network: varchar("network", { length: 50 }).notNull(),
+  walletAddress: text("wallet_address").notNull(),
+  label: varchar("label", { length: 100 }).notNull(),
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertPlatformWalletSchema = createInsertSchema(platformWallets).omit({ id: true, createdAt: true, updatedAt: true });
+export type PlatformWallet = typeof platformWallets.$inferSelect;
+export type InsertPlatformWallet = z.infer<typeof insertPlatformWalletSchema>;
+
 export const tradesRelations = relations(trades, ({ many }) => ({
   messages: many(chatMessages),
 }));
