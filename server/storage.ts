@@ -28,6 +28,8 @@ export interface IStorage {
   getGadgetListing(id: number): Promise<GadgetListing | undefined>;
   createGadgetListing(listing: InsertGadgetListing & { userId: string }): Promise<GadgetListing>;
   updateGadgetListingStatus(id: number, status: string): Promise<GadgetListing>;
+  updateGadgetListing(id: number, data: Partial<InsertGadgetListing> & { status?: string }): Promise<GadgetListing>;
+  adminCreditWallet(userId: string, amount: string, description: string, adminId: string): Promise<WalletTransaction>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -214,6 +216,32 @@ export class DatabaseStorage implements IStorage {
   async updateGadgetListingStatus(id: number, status: string) {
     const [updated] = await db.update(gadgetListings).set({ status, updatedAt: new Date() }).where(eq(gadgetListings.id, id)).returning();
     return updated;
+  }
+
+  async updateGadgetListing(id: number, data: Partial<InsertGadgetListing> & { status?: string }) {
+    const [updated] = await db.update(gadgetListings).set({ ...data, updatedAt: new Date() }).where(eq(gadgetListings.id, id)).returning();
+    return updated;
+  }
+
+  async adminCreditWallet(userId: string, amount: string, description: string, adminId: string) {
+    return await db.transaction(async (tx) => {
+      const [walletTx] = await tx.insert(walletTransactions).values({
+        userId,
+        type: 'credit',
+        amount,
+        referenceId: `admin_credit_${Date.now()}`,
+        description,
+        status: 'completed'
+      }).returning();
+
+      await tx.insert(auditLogs).values({
+        adminId,
+        action: 'admin_credit_wallet',
+        details: { userId, amount, description }
+      });
+
+      return walletTx;
+    });
   }
 }
 

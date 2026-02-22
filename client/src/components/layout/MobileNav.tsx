@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
-import { Menu, X, LayoutDashboard, Wallet, ArrowLeftRight, History, ShieldCheck, Users, Settings, MessageSquare, LogOut, Smartphone } from "lucide-react";
+import { Menu, X, LayoutDashboard, Wallet, ArrowLeftRight, History, ShieldCheck, Users, Settings, MessageSquare, LogOut, Smartphone, Bell } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -19,13 +19,14 @@ export function MobileNav() {
     { href: "/gadgets", label: "Buy Gadgets", icon: Smartphone },
     { href: "/wallet", label: "Wallet", icon: Wallet },
     { href: "/history", label: "History", icon: History },
+    { href: "/notifications", label: "Notifications", icon: Bell },
   ];
 
   const adminLinks = [
-    { href: "/admin", label: "Overview", icon: ShieldCheck },
-    { href: "/admin/trades", label: "Sales", icon: ArrowLeftRight },
-    { href: "/admin/users", label: "Users", icon: Users },
-    { href: "/admin/rates", label: "Rates", icon: Settings },
+    { href: "/admin", label: "Admin Panel", icon: ShieldCheck },
+    { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+    { href: "/gadgets", label: "Buy Gadgets", icon: Smartphone },
+    { href: "/wallet", label: "Wallet", icon: Wallet },
   ];
 
   const salesLinks = [

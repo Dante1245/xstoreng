@@ -10,7 +10,8 @@ import {
   ShieldCheck,
   Users,
   MessageSquare,
-  Smartphone
+  Smartphone,
+  Bell
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -26,13 +27,14 @@ export function Sidebar() {
     { href: "/gadgets", label: "Buy Gadgets", icon: Smartphone },
     { href: "/wallet", label: "Wallet", icon: Wallet },
     { href: "/history", label: "History", icon: History },
+    { href: "/notifications", label: "Notifications", icon: Bell },
   ];
 
   const adminLinks = [
-    { href: "/admin", label: "Admin Overview", icon: ShieldCheck },
-    { href: "/admin/trades", label: "Manage Sales", icon: ArrowLeftRight },
-    { href: "/admin/users", label: "Manage Users", icon: Users },
-    { href: "/admin/rates", label: "Exchange Rates", icon: Settings },
+    { href: "/admin", label: "Admin Panel", icon: ShieldCheck },
+    { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+    { href: "/gadgets", label: "Buy Gadgets", icon: Smartphone },
+    { href: "/wallet", label: "Wallet", icon: Wallet },
   ];
 
   const salesLinks = [

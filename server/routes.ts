@@ -98,7 +98,7 @@ export async function registerRoutes(
   app.patch(api.users.updateRole.path, isAuthenticated, checkRole(['admin']), async (req, res) => {
     try {
       const { role } = api.users.updateRole.input.parse(req.body);
-      const user = await storage.updateUserRole(req.params.id, role);
+      const user = await storage.updateUserRole(req.params.id as string, role);
       res.json(user);
     } catch(e) { res.status(400).json({ message: "Invalid input" }); }
   });
@@ -276,6 +276,29 @@ export async function registerRoutes(
       const updated = await storage.updateGadgetListingStatus(Number(req.params.id), status);
       res.json(updated);
     } catch (e) { res.status(400).json({ message: "Invalid input" }); }
+  });
+
+  app.get(api.gadgets.adminList.path, isAuthenticated, checkRole(['admin']), async (req, res) => {
+    const listings = await storage.getGadgetListings();
+    res.json(listings);
+  });
+
+  app.put(api.gadgets.update.path, isAuthenticated, checkRole(['admin']), async (req: any, res) => {
+    try {
+      const input = api.gadgets.update.input.parse(req.body);
+      const listing = await storage.getGadgetListing(Number(req.params.id));
+      if (!listing) return res.status(404).json({ message: "Not found" });
+      const updated = await storage.updateGadgetListing(Number(req.params.id), input);
+      res.json(updated);
+    } catch (e: any) { res.status(400).json({ message: "Invalid input", error: e.errors }); }
+  });
+
+  app.post(api.admin.creditWallet.path, isAuthenticated, checkRole(['admin']), async (req: any, res) => {
+    try {
+      const input = api.admin.creditWallet.input.parse(req.body);
+      const tx = await storage.adminCreditWallet(input.userId, input.amount, input.description, req.user.claims.sub);
+      res.json(tx);
+    } catch (e: any) { res.status(400).json({ message: "Invalid input", error: e.errors }); }
   });
 
   return httpServer;

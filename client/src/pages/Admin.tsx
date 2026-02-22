@@ -1,154 +1,750 @@
+import { useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useTrades, useUpdateTradeStatus } from "@/hooks/use-trades";
 import { useRates, useUpdateRate } from "@/hooks/use-rates";
+import { useWithdrawals, useUpdateWithdrawalStatus } from "@/hooks/use-wallet";
+import { useAdminStats, useAdminGadgets, useUpdateGadget, useAdminCreditWallet, useUsers, useUpdateUserRole } from "@/hooks/use-admin";
+import { useCreateGadgetListing, useUploadImages } from "@/hooks/use-gadgets";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
 import { StatusBadge } from "@/components/ui/StatusBadge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { Redirect } from "wouter";
-import { useState } from "react";
+import { format } from "date-fns";
+import {
+  BarChart3, ShoppingBag, DollarSign, Users as UsersIcon,
+  Clock, TrendingUp, Edit, Plus, Wallet, X, Upload,
+  CheckCircle, XCircle, Eye, CreditCard, Smartphone
+} from "lucide-react";
+import type { GadgetListing, Trade } from "@shared/schema";
 
 export default function AdminPage() {
   const { user } = useAuth();
-  const { data: trades } = useTrades();
-  const { data: rates } = useRates();
-  const updateStatus = useUpdateTradeStatus();
-  const updateRate = useUpdateRate();
   const { toast } = useToast();
+  const role = user?.role || 'customer';
+  const isAdmin = role === 'admin';
 
+  if (user && role !== 'admin' && role !== 'sales_rep') {
+    return <Redirect to="/dashboard" />;
+  }
+
+  return (
+    <DashboardLayout>
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-3xl font-bold font-display" data-testid="text-admin-title">{isAdmin ? 'Admin Dashboard' : 'Sales Dashboard'}</h1>
+          <p className="text-muted-foreground">{isAdmin ? 'Manage platform operations, sales, rates, gadgets, and users.' : 'View and manage active sales.'}</p>
+        </div>
+
+        <Tabs defaultValue={isAdmin ? "overview" : "sales"} className="w-full">
+          <TabsList className="w-full flex flex-wrap h-auto gap-1 bg-muted/30 p-1 rounded-xl" data-testid="admin-tabs">
+            {isAdmin && <TabsTrigger value="overview" className="flex-1 min-w-[100px]" data-testid="tab-overview">Overview</TabsTrigger>}
+            <TabsTrigger value="sales" className="flex-1 min-w-[100px]" data-testid="tab-sales">Sales</TabsTrigger>
+            {isAdmin && <TabsTrigger value="rates" className="flex-1 min-w-[100px]" data-testid="tab-rates">Rates</TabsTrigger>}
+            {isAdmin && <TabsTrigger value="gadgets" className="flex-1 min-w-[100px]" data-testid="tab-gadgets">Gadgets</TabsTrigger>}
+            {isAdmin && <TabsTrigger value="withdrawals" className="flex-1 min-w-[100px]" data-testid="tab-withdrawals">Withdrawals</TabsTrigger>}
+            {isAdmin && <TabsTrigger value="users" className="flex-1 min-w-[100px]" data-testid="tab-users">Users</TabsTrigger>}
+          </TabsList>
+
+          {isAdmin && <TabsContent value="overview"><OverviewTab /></TabsContent>}
+          <TabsContent value="sales"><SalesTab /></TabsContent>
+          {isAdmin && <TabsContent value="rates"><RatesTab /></TabsContent>}
+          {isAdmin && <TabsContent value="gadgets"><GadgetsTab /></TabsContent>}
+          {isAdmin && <TabsContent value="withdrawals"><WithdrawalsTab /></TabsContent>}
+          {isAdmin && <TabsContent value="users"><UsersTab /></TabsContent>}
+        </Tabs>
+      </div>
+    </DashboardLayout>
+  );
+}
+
+function OverviewTab() {
+  const { data: stats } = useAdminStats();
+  const { data: trades } = useTrades();
+  const { data: withdrawals } = useWithdrawals();
+
+  const pendingSales = trades?.filter(t => t.status === 'pending' || t.status === 'reviewing').length || 0;
+  const pendingWithdrawals = withdrawals?.filter(w => w.status === 'pending').length || 0;
+
+  return (
+    <div className="space-y-6 mt-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <StatCard icon={DollarSign} label="Total Volume" value={`₦${Number(stats?.totalVolume || 0).toLocaleString()}`} color="text-green-400" bg="bg-green-500/10" />
+        <StatCard icon={ShoppingBag} label="Active Sales" value={String(stats?.activeTrades || 0)} color="text-blue-400" bg="bg-blue-500/10" />
+        <StatCard icon={Clock} label="Pending Withdrawals" value={String(stats?.pendingWithdrawals || 0)} color="text-orange-400" bg="bg-orange-500/10" />
+        <StatCard icon={UsersIcon} label="Total Users" value={String(stats?.activeUsers || 0)} color="text-purple-400" bg="bg-purple-500/10" />
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">Recent Pending Sales</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              {trades?.filter(t => t.status === 'pending').slice(0, 5).map(trade => (
+                <div key={trade.id} className="flex items-center justify-between p-3 bg-muted/20 rounded-lg">
+                  <div>
+                    <p className="font-medium text-sm">{trade.assetName}</p>
+                    <p className="text-xs text-muted-foreground">${trade.amount} → ₦{Number(trade.ngnAmount).toLocaleString()}</p>
+                  </div>
+                  <StatusBadge status={trade.status} />
+                </div>
+              )) || <p className="text-muted-foreground text-sm text-center py-4">No pending sales</p>}
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">Pending Withdrawals</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              {withdrawals?.filter(w => w.status === 'pending').slice(0, 5).map(w => (
+                <div key={w.id} className="flex items-center justify-between p-3 bg-muted/20 rounded-lg">
+                  <div>
+                    <p className="font-medium text-sm">₦{Number(w.amount).toLocaleString()}</p>
+                    <p className="text-xs text-muted-foreground">{w.payoutMethod} - User: {w.userId.substring(0, 8)}...</p>
+                  </div>
+                  <StatusBadge status={w.status} />
+                </div>
+              )) || <p className="text-muted-foreground text-sm text-center py-4">No pending withdrawals</p>}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+function SalesTab() {
+  const { data: trades } = useTrades();
+  const updateStatus = useUpdateTradeStatus();
+  const creditWallet = useAdminCreditWallet();
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [payDialog, setPayDialog] = useState<Trade | null>(null);
+  const [payAmount, setPayAmount] = useState("");
+
+  const filtered = trades?.filter(t => statusFilter === "all" || t.status === statusFilter) || [];
+
+  const handleApproveAndPay = (trade: Trade) => {
+    setPayDialog(trade);
+    setPayAmount(trade.ngnAmount?.toString() || "");
+  };
+
+  const confirmPay = () => {
+    if (!payDialog) return;
+    updateStatus.mutate({ id: payDialog.id, status: 'approved' }, {
+      onSuccess: () => {
+        creditWallet.mutate({
+          userId: payDialog.userId,
+          amount: payAmount || payDialog.ngnAmount?.toString() || "0",
+          description: `Payment for ${payDialog.assetName} sale #${payDialog.id}`
+        });
+        setPayDialog(null);
+      }
+    });
+  };
+
+  return (
+    <div className="space-y-4 mt-4">
+      <div className="flex items-center justify-between">
+        <h2 className="text-xl font-bold">Sale Requests</h2>
+        <Select value={statusFilter} onValueChange={setStatusFilter}>
+          <SelectTrigger className="w-[160px]" data-testid="select-sales-filter">
+            <SelectValue placeholder="Filter status" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All</SelectItem>
+            <SelectItem value="pending">Pending</SelectItem>
+            <SelectItem value="reviewing">Reviewing</SelectItem>
+            <SelectItem value="approved">Approved</SelectItem>
+            <SelectItem value="completed">Completed</SelectItem>
+            <SelectItem value="rejected">Rejected</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      {filtered.length === 0 ? (
+        <Card><CardContent className="py-10 text-center text-muted-foreground">No sales found</CardContent></Card>
+      ) : (
+        <div className="space-y-3">
+          {filtered.map(trade => (
+            <Card key={trade.id} data-testid={`card-sale-${trade.id}`}>
+              <CardContent className="p-4">
+                <div className="flex flex-col lg:flex-row justify-between gap-4">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="font-bold text-lg">{trade.assetName}</span>
+                      <Badge variant="outline" className="text-xs">{trade.assetType}</Badge>
+                      <StatusBadge status={trade.status} />
+                    </div>
+                    <div className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm">
+                      <p><span className="text-muted-foreground">Amount:</span> ${trade.amount}</p>
+                      <p><span className="text-muted-foreground">NGN Value:</span> ₦{Number(trade.ngnAmount).toLocaleString()}</p>
+                      <p><span className="text-muted-foreground">User:</span> {trade.userId.substring(0, 12)}...</p>
+                      <p><span className="text-muted-foreground">Date:</span> {format(new Date(trade.createdAt), 'MMM dd, yyyy HH:mm')}</p>
+                    </div>
+                    {trade.proofUrl && (
+                      <a href={trade.proofUrl} target="_blank" rel="noreferrer" className="text-xs text-primary inline-flex items-center gap-1 mt-1">
+                        <Eye className="w-3 h-3" /> View Proof
+                      </a>
+                    )}
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    {trade.status === 'pending' && (
+                      <>
+                        <Button size="sm" onClick={() => updateStatus.mutate({ id: trade.id, status: 'reviewing' })} data-testid={`button-review-${trade.id}`}>
+                          <Eye className="w-4 h-4 mr-1" /> Review
+                        </Button>
+                        <Button size="sm" variant="destructive" onClick={() => updateStatus.mutate({ id: trade.id, status: 'rejected' })} data-testid={`button-reject-${trade.id}`}>
+                          <XCircle className="w-4 h-4 mr-1" /> Reject
+                        </Button>
+                      </>
+                    )}
+                    {trade.status === 'reviewing' && (
+                      <>
+                        <Button size="sm" className="bg-green-600" onClick={() => handleApproveAndPay(trade)} data-testid={`button-approve-${trade.id}`}>
+                          <CheckCircle className="w-4 h-4 mr-1" /> Approve & Pay
+                        </Button>
+                        <Button size="sm" variant="destructive" onClick={() => updateStatus.mutate({ id: trade.id, status: 'rejected' })} data-testid={`button-reject-${trade.id}`}>
+                          <XCircle className="w-4 h-4 mr-1" /> Reject
+                        </Button>
+                      </>
+                    )}
+                    {trade.status === 'approved' && (
+                      <Button size="sm" onClick={() => updateStatus.mutate({ id: trade.id, status: 'completed' })} data-testid={`button-complete-${trade.id}`}>
+                        <CheckCircle className="w-4 h-4 mr-1" /> Mark Complete
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+
+      <Dialog open={!!payDialog} onOpenChange={(open) => !open && setPayDialog(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Approve & Pay User</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <p className="text-sm text-muted-foreground">
+              Approving this sale will credit <span className="font-bold text-foreground">₦{Number(payDialog?.ngnAmount || 0).toLocaleString()}</span> to the user's wallet.
+            </p>
+            <div>
+              <p className="text-sm font-medium mb-1">Sale: {payDialog?.assetName} ({payDialog?.assetType})</p>
+              <p className="text-sm text-muted-foreground">Amount: ${payDialog?.amount} → ₦{Number(payDialog?.ngnAmount || 0).toLocaleString()}</p>
+            </div>
+            <div className="flex gap-2">
+              <Button onClick={confirmPay} disabled={updateStatus.isPending} className="flex-1 bg-green-600">
+                {updateStatus.isPending ? "Processing..." : "Confirm & Pay"}
+              </Button>
+              <Button variant="outline" onClick={() => setPayDialog(null)} className="flex-1">Cancel</Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+function RatesTab() {
+  const { data: rates } = useRates();
+  const updateRate = useUpdateRate();
   const [editingRate, setEditingRate] = useState<string | null>(null);
   const [buyRate, setBuyRate] = useState("");
   const [sellRate, setSellRate] = useState("");
 
-  if (user && user.role !== 'admin' && user.role !== 'sales_rep') {
-    return <Redirect to="/dashboard" />;
-  }
-
-  const handleUpdateRate = (assetName: string) => {
+  const handleSave = (assetName: string) => {
     updateRate.mutate({ assetName, buyRate, sellRate }, {
       onSuccess: () => setEditingRate(null)
     });
   };
 
   return (
-    <DashboardLayout>
-      <div className="space-y-8">
-        <div>
-          <h1 className="text-3xl font-bold font-display">Admin Dashboard</h1>
-          <p className="text-muted-foreground">Manage platform operations.</p>
-        </div>
+    <div className="space-y-4 mt-4">
+      <div className="flex items-center justify-between">
+        <h2 className="text-xl font-bold">Exchange Rates</h2>
+        <p className="text-sm text-muted-foreground">Update buying rates for gift cards and crypto</p>
+      </div>
 
-        {/* Rate Management */}
-        <Card>
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {rates?.map(rate => (
+          <Card key={rate.id} data-testid={`card-rate-${rate.id}`}>
+            <CardContent className="p-4">
+              <div className="flex justify-between items-center mb-3">
+                <div>
+                  <span className="font-bold text-lg">{rate.assetName}</span>
+                  <Badge variant="outline" className="ml-2 text-xs">{(rate as any).category || 'crypto'}</Badge>
+                </div>
+                {editingRate !== rate.assetName && (
+                  <Button variant="outline" size="sm" onClick={() => { setEditingRate(rate.assetName); setBuyRate(rate.buyRate); setSellRate(rate.sellRate); }} data-testid={`button-edit-rate-${rate.id}`}>
+                    <Edit className="w-3 h-3 mr-1" /> Edit
+                  </Button>
+                )}
+              </div>
+
+              {editingRate === rate.assetName ? (
+                <div className="space-y-2">
+                  <div className="flex gap-2 items-center">
+                    <span className="text-xs w-16 text-muted-foreground">Buy Rate:</span>
+                    <Input value={buyRate} onChange={e => setBuyRate(e.target.value)} className="h-8" data-testid={`input-buy-rate-${rate.id}`} />
+                  </div>
+                  <div className="flex gap-2 items-center">
+                    <span className="text-xs w-16 text-muted-foreground">Sell Rate:</span>
+                    <Input value={sellRate} onChange={e => setSellRate(e.target.value)} className="h-8" data-testid={`input-sell-rate-${rate.id}`} />
+                  </div>
+                  <div className="flex gap-2 mt-3">
+                    <Button size="sm" onClick={() => handleSave(rate.assetName)} disabled={updateRate.isPending} data-testid={`button-save-rate-${rate.id}`}>Save</Button>
+                    <Button size="sm" variant="ghost" onClick={() => setEditingRate(null)}>Cancel</Button>
+                  </div>
+                </div>
+              ) : (
+                <div className="space-y-1">
+                  <p className="text-sm"><span className="text-muted-foreground">Buying Rate:</span> <span className="font-mono text-green-400">₦{Number(rate.buyRate).toLocaleString()}/$</span></p>
+                  <p className="text-sm"><span className="text-muted-foreground">Sell Rate:</span> <span className="font-mono text-blue-400">₦{Number(rate.sellRate).toLocaleString()}/$</span></p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function GadgetsTab() {
+  const { data: gadgets } = useAdminGadgets();
+  const updateGadget = useUpdateGadget();
+  const createGadget = useCreateGadgetListing();
+  const uploadImages = useUploadImages();
+  const { toast } = useToast();
+  const [editGadget, setEditGadget] = useState<GadgetListing | null>(null);
+  const [showCreate, setShowCreate] = useState(false);
+
+  const [title, setTitle] = useState("");
+  const [category, setCategory] = useState("Phone");
+  const [brand, setBrand] = useState("");
+  const [model, setModel] = useState("");
+  const [condition, setCondition] = useState("brand_new");
+  const [storage_, setStorage] = useState("");
+  const [color, setColor] = useState("");
+  const [price, setPrice] = useState("");
+  const [description, setDescription] = useState("");
+  const [features, setFeatures] = useState("");
+  const [images, setImages] = useState<string[]>([]);
+  const [uploading, setUploading] = useState(false);
+
+  const resetForm = () => {
+    setTitle(""); setBrand(""); setModel(""); setStorage(""); setColor("");
+    setPrice(""); setDescription(""); setFeatures(""); setImages([]);
+    setCategory("Phone"); setCondition("brand_new");
+  };
+
+  const loadGadget = (g: GadgetListing) => {
+    setEditGadget(g);
+    setTitle(g.title); setCategory(g.category); setBrand(g.brand);
+    setModel(g.model); setCondition(g.condition); setStorage(g.storage || "");
+    setColor(g.color || ""); setPrice(g.price?.toString() || "");
+    setDescription(g.description || ""); setFeatures(g.features?.join(", ") || "");
+    setImages(g.images || []);
+  };
+
+  const handleUpload = async (files: FileList) => {
+    setUploading(true);
+    try {
+      const result = await uploadImages.mutateAsync(Array.from(files));
+      setImages(prev => [...prev, ...result.urls]);
+    } catch (e) {
+      toast({ title: "Upload failed", variant: "destructive" });
+    }
+    setUploading(false);
+  };
+
+  const handleSaveGadget = () => {
+    const data = {
+      title, category, brand, model, condition,
+      storage: storage_ || undefined,
+      color: color || undefined,
+      price,
+      description: description || undefined,
+      features: features ? features.split(",").map(f => f.trim()).filter(Boolean) : [],
+      images,
+    };
+
+    if (editGadget) {
+      updateGadget.mutate({ id: editGadget.id, data }, {
+        onSuccess: () => { setEditGadget(null); resetForm(); }
+      });
+    } else {
+      createGadget.mutate({ ...data, userId: "admin" } as any, {
+        onSuccess: () => { setShowCreate(false); resetForm(); }
+      });
+    }
+  };
+
+  const handleStatusChange = (id: number, status: string) => {
+    updateGadget.mutate({ id, data: { status } });
+  };
+
+  const showForm = showCreate || editGadget;
+
+  return (
+    <div className="space-y-4 mt-4">
+      <div className="flex items-center justify-between">
+        <h2 className="text-xl font-bold">Gadget Listings</h2>
+        {!showForm && (
+          <Button onClick={() => { resetForm(); setShowCreate(true); }} data-testid="button-add-gadget">
+            <Plus className="w-4 h-4 mr-1" /> Add Gadget
+          </Button>
+        )}
+      </div>
+
+      {showForm && (
+        <Card className="border-primary/30">
           <CardHeader>
-            <CardTitle>Exchange Rates Management</CardTitle>
+            <CardTitle>{editGadget ? "Edit Gadget" : "Add New Gadget"}</CardTitle>
+            <CardDescription>{editGadget ? "Update gadget details, price, and features" : "Add a new gadget to the marketplace"}</CardDescription>
           </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {rates?.map((rate) => (
-                <div key={rate.id} className="p-4 border rounded-xl bg-card">
-                  <div className="flex justify-between items-center mb-4">
-                    <span className="font-bold text-lg">{rate.assetName}</span>
-                    <Button 
-                      variant="outline" 
-                      size="sm"
-                      onClick={() => {
-                        setEditingRate(rate.assetName);
-                        setBuyRate(rate.buyRate);
-                        setSellRate(rate.sellRate);
-                      }}
-                    >
-                      Edit
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label className="text-sm font-medium">Title</label>
+                <Input value={title} onChange={e => setTitle(e.target.value)} placeholder="e.g., iPhone 15 Pro Max" data-testid="input-gadget-title" />
+              </div>
+              <div>
+                <label className="text-sm font-medium">Category</label>
+                <Select value={category} onValueChange={setCategory}>
+                  <SelectTrigger data-testid="select-gadget-category"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Phone">Phone</SelectItem>
+                    <SelectItem value="Laptop">Laptop</SelectItem>
+                    <SelectItem value="Tablet">Tablet</SelectItem>
+                    <SelectItem value="Earbuds">Earbuds</SelectItem>
+                    <SelectItem value="Monitor">Monitor</SelectItem>
+                    <SelectItem value="Other">Other</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <label className="text-sm font-medium">Brand</label>
+                <Input value={brand} onChange={e => setBrand(e.target.value)} placeholder="e.g., Apple" data-testid="input-gadget-brand" />
+              </div>
+              <div>
+                <label className="text-sm font-medium">Model</label>
+                <Input value={model} onChange={e => setModel(e.target.value)} placeholder="e.g., Pro Max" data-testid="input-gadget-model" />
+              </div>
+              <div>
+                <label className="text-sm font-medium">Condition</label>
+                <Select value={condition} onValueChange={setCondition}>
+                  <SelectTrigger data-testid="select-gadget-condition"><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="brand_new">Brand New</SelectItem>
+                    <SelectItem value="like_new">Like New</SelectItem>
+                    <SelectItem value="good">Good</SelectItem>
+                    <SelectItem value="fair">Fair</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <label className="text-sm font-medium">Price (₦)</label>
+                <Input value={price} onChange={e => setPrice(e.target.value)} type="number" placeholder="e.g., 850000" data-testid="input-gadget-price" />
+              </div>
+              <div>
+                <label className="text-sm font-medium">Storage</label>
+                <Input value={storage_} onChange={e => setStorage(e.target.value)} placeholder="e.g., 256GB" />
+              </div>
+              <div>
+                <label className="text-sm font-medium">Color</label>
+                <Input value={color} onChange={e => setColor(e.target.value)} placeholder="e.g., Space Black" />
+              </div>
+            </div>
+
+            <div>
+              <label className="text-sm font-medium">Description</label>
+              <Textarea value={description} onChange={e => setDescription(e.target.value)} placeholder="Describe the gadget..." rows={3} />
+            </div>
+
+            <div>
+              <label className="text-sm font-medium">Features (comma-separated)</label>
+              <Input value={features} onChange={e => setFeatures(e.target.value)} placeholder="e.g., A17 Pro Chip, 48MP Camera, USB-C" data-testid="input-gadget-features" />
+            </div>
+
+            <div>
+              <label className="text-sm font-medium">Images</label>
+              <div className="flex flex-wrap gap-2 mt-2">
+                {images.map((img, i) => (
+                  <div key={i} className="relative w-20 h-20 rounded-lg overflow-hidden border border-border">
+                    <img src={img} alt="" className="w-full h-full object-cover" />
+                    <button onClick={() => setImages(prev => prev.filter((_, j) => j !== i))} className="absolute top-0.5 right-0.5 p-0.5 bg-black/60 rounded-full">
+                      <X className="w-3 h-3 text-white" />
+                    </button>
+                  </div>
+                ))}
+                <label className="w-20 h-20 rounded-lg border-2 border-dashed border-border flex items-center justify-center cursor-pointer hover:border-primary/50 transition-colors">
+                  <input type="file" multiple accept="image/*" className="hidden" onChange={e => e.target.files && handleUpload(e.target.files)} />
+                  {uploading ? <span className="text-xs">...</span> : <Upload className="w-5 h-5 text-muted-foreground" />}
+                </label>
+              </div>
+            </div>
+
+            <div className="flex gap-2">
+              <Button onClick={handleSaveGadget} disabled={updateGadget.isPending || createGadget.isPending || !title || !brand || !model || !price || images.length === 0} data-testid="button-save-gadget">
+                {editGadget ? "Update Gadget" : "Add Gadget"}
+              </Button>
+              <Button variant="outline" onClick={() => { setEditGadget(null); setShowCreate(false); resetForm(); }}>Cancel</Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      <div className="space-y-3">
+        {gadgets?.map(g => (
+          <Card key={g.id} data-testid={`card-gadget-admin-${g.id}`}>
+            <CardContent className="p-4">
+              <div className="flex flex-col md:flex-row gap-4">
+                <div className="w-20 h-20 shrink-0 rounded-lg overflow-hidden bg-muted">
+                  {g.images && g.images[0] ? (
+                    <img src={g.images[0]} alt={g.title} className="w-full h-full object-cover" />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center"><Smartphone className="w-8 h-8 text-muted-foreground/30" /></div>
+                  )}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap mb-1">
+                    <h3 className="font-bold">{g.title}</h3>
+                    <Badge variant={g.status === 'active' ? 'default' : 'secondary'} className="text-xs">{g.status}</Badge>
+                  </div>
+                  <p className="text-sm text-muted-foreground">{g.brand} {g.model} | {g.category} | {g.condition}</p>
+                  <p className="text-lg font-bold font-mono text-primary mt-1">₦{Number(g.price).toLocaleString()}</p>
+                  {g.features && g.features.length > 0 && (
+                    <div className="flex flex-wrap gap-1 mt-1">
+                      {g.features.slice(0, 4).map((f, i) => (
+                        <span key={i} className="text-xs bg-muted px-1.5 py-0.5 rounded">{f}</span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <Button variant="outline" size="sm" onClick={() => loadGadget(g)} data-testid={`button-edit-gadget-${g.id}`}>
+                    <Edit className="w-3 h-3 mr-1" /> Edit
+                  </Button>
+                  {g.status === 'active' ? (
+                    <Button variant="destructive" size="sm" onClick={() => handleStatusChange(g.id, 'sold')}>Mark Sold</Button>
+                  ) : (
+                    <Button size="sm" onClick={() => handleStatusChange(g.id, 'active')}>Reactivate</Button>
+                  )}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        ))}
+        {(!gadgets || gadgets.length === 0) && (
+          <Card><CardContent className="py-10 text-center text-muted-foreground">No gadgets listed yet. Click "Add Gadget" to get started.</CardContent></Card>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function WithdrawalsTab() {
+  const { data: withdrawals } = useWithdrawals();
+  const updateStatus = useUpdateWithdrawalStatus();
+  const [statusFilter, setStatusFilter] = useState("all");
+
+  const filtered = withdrawals?.filter(w => statusFilter === "all" || w.status === statusFilter) || [];
+
+  return (
+    <div className="space-y-4 mt-4">
+      <div className="flex items-center justify-between">
+        <h2 className="text-xl font-bold">Withdrawals</h2>
+        <Select value={statusFilter} onValueChange={setStatusFilter}>
+          <SelectTrigger className="w-[160px]" data-testid="select-withdrawal-filter">
+            <SelectValue placeholder="Filter" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All</SelectItem>
+            <SelectItem value="pending">Pending</SelectItem>
+            <SelectItem value="approved">Approved</SelectItem>
+            <SelectItem value="paid">Paid</SelectItem>
+            <SelectItem value="rejected">Rejected</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      {filtered.length === 0 ? (
+        <Card><CardContent className="py-10 text-center text-muted-foreground">No withdrawals found</CardContent></Card>
+      ) : (
+        <div className="space-y-3">
+          {filtered.map(w => (
+            <Card key={w.id} data-testid={`card-withdrawal-${w.id}`}>
+              <CardContent className="p-4">
+                <div className="flex flex-col md:flex-row justify-between gap-4">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2">
+                      <span className="font-bold text-lg">₦{Number(w.amount).toLocaleString()}</span>
+                      <StatusBadge status={w.status} />
+                    </div>
+                    <p className="text-sm text-muted-foreground">Method: {w.payoutMethod}</p>
+                    <p className="text-sm text-muted-foreground">User: {w.userId.substring(0, 12)}...</p>
+                    {w.payoutMethod === 'bank' && w.bankDetails && (
+                      <p className="text-sm text-muted-foreground">Bank: {(w.bankDetails as any).bankName} - {(w.bankDetails as any).accountNumber}</p>
+                    )}
+                    {w.payoutMethod === 'crypto' && w.cryptoAddress && (
+                      <p className="text-sm text-muted-foreground">Address: {w.cryptoAddress.substring(0, 20)}...</p>
+                    )}
+                    <p className="text-xs text-muted-foreground">{format(new Date(w.createdAt), 'MMM dd, yyyy HH:mm')}</p>
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    {w.status === 'pending' && (
+                      <>
+                        <Button size="sm" onClick={() => updateStatus.mutate({ id: w.id, status: 'approved' })} data-testid={`button-approve-withdrawal-${w.id}`}>
+                          <CheckCircle className="w-4 h-4 mr-1" /> Approve
+                        </Button>
+                        <Button size="sm" variant="destructive" onClick={() => updateStatus.mutate({ id: w.id, status: 'rejected', rejectionReason: 'Declined by admin' })} data-testid={`button-reject-withdrawal-${w.id}`}>
+                          <XCircle className="w-4 h-4 mr-1" /> Reject
+                        </Button>
+                      </>
+                    )}
+                    {w.status === 'approved' && (
+                      <Button size="sm" className="bg-green-600" onClick={() => updateStatus.mutate({ id: w.id, status: 'paid' })} data-testid={`button-pay-withdrawal-${w.id}`}>
+                        <Wallet className="w-4 h-4 mr-1" /> Mark Paid
+                      </Button>
+                    )}
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function UsersTab() {
+  const { data: users } = useUsers();
+  const updateRole = useUpdateUserRole();
+  const creditWallet = useAdminCreditWallet();
+  const [creditDialog, setCreditDialog] = useState<any>(null);
+  const [creditAmount, setCreditAmount] = useState("");
+  const [creditDesc, setCreditDesc] = useState("");
+
+  const handleCredit = () => {
+    if (!creditDialog || !creditAmount) return;
+    creditWallet.mutate({
+      userId: creditDialog.id,
+      amount: creditAmount,
+      description: creditDesc || `Admin credit for user ${creditDialog.id}`
+    }, {
+      onSuccess: () => {
+        setCreditDialog(null);
+        setCreditAmount("");
+        setCreditDesc("");
+      }
+    });
+  };
+
+  return (
+    <div className="space-y-4 mt-4">
+      <h2 className="text-xl font-bold">Users</h2>
+
+      {users?.length === 0 ? (
+        <Card><CardContent className="py-10 text-center text-muted-foreground">No users yet</CardContent></Card>
+      ) : (
+        <div className="space-y-3">
+          {users?.map((u: any) => (
+            <Card key={u.id} data-testid={`card-user-${u.id}`}>
+              <CardContent className="p-4">
+                <div className="flex flex-col md:flex-row justify-between gap-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-primary to-accent flex items-center justify-center text-sm font-bold text-white">
+                      {u.firstName?.[0] || u.email?.[0] || 'U'}
+                    </div>
+                    <div>
+                      <p className="font-bold">{u.firstName} {u.lastName}</p>
+                      <p className="text-sm text-muted-foreground">{u.email || u.id.substring(0, 12)}</p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <Select defaultValue={u.role || 'customer'} onValueChange={(role) => updateRole.mutate({ id: u.id, role })}>
+                      <SelectTrigger className="w-[130px] h-8 text-xs" data-testid={`select-role-${u.id}`}>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="customer">Customer</SelectItem>
+                        <SelectItem value="sales_rep">Sales Rep</SelectItem>
+                        <SelectItem value="admin">Admin</SelectItem>
+                      </SelectContent>
+                    </Select>
+
+                    <Button variant="outline" size="sm" onClick={() => setCreditDialog(u)} data-testid={`button-credit-${u.id}`}>
+                      <CreditCard className="w-3 h-3 mr-1" /> Credit Wallet
                     </Button>
                   </div>
-                  
-                  {editingRate === rate.assetName ? (
-                    <div className="space-y-2">
-                      <div className="flex gap-2 items-center">
-                        <span className="text-xs w-8">Buy:</span>
-                        <Input value={buyRate} onChange={e => setBuyRate(e.target.value)} className="h-8" />
-                      </div>
-                      <div className="flex gap-2 items-center">
-                        <span className="text-xs w-8">Sell:</span>
-                        <Input value={sellRate} onChange={e => setSellRate(e.target.value)} className="h-8" />
-                      </div>
-                      <div className="flex gap-2 mt-2">
-                        <Button size="sm" onClick={() => handleUpdateRate(rate.assetName)} disabled={updateRate.isPending}>
-                          Save
-                        </Button>
-                        <Button size="sm" variant="ghost" onClick={() => setEditingRate(null)}>
-                          Cancel
-                        </Button>
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="flex justify-between text-sm">
-                      <span className="text-green-500">Buy: {rate.buyRate}</span>
-                      <span className="text-blue-500">Sell: {rate.sellRate}</span>
-                    </div>
-                  )}
                 </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
 
-        {/* Sales Management */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Recent Sales</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              {trades?.map((trade) => (
-                <div key={trade.id} className="flex flex-col md:flex-row justify-between items-start md:items-center p-4 border rounded-xl gap-4">
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <p className="font-bold">{trade.assetName}</p>
-                      <StatusBadge status={trade.status} />
-                    </div>
-                    <p className="text-sm text-muted-foreground">Amount: ${trade.amount} → ₦{trade.ngnAmount}</p>
-                    <p className="text-xs text-muted-foreground">User: {trade.userId}</p>
-                  </div>
-                  
-                  {trade.status === 'pending' && (
-                    <div className="flex gap-2">
-                      <Button 
-                        size="sm" 
-                        className="bg-blue-600 hover:bg-blue-700"
-                        onClick={() => updateStatus.mutate({ id: trade.id, status: 'reviewing' })}
-                      >
-                        Review
-                      </Button>
-                    </div>
-                  )}
-
-                  {trade.status === 'reviewing' && (
-                    <div className="flex gap-2">
-                      <Button 
-                        size="sm" 
-                        className="bg-green-600 hover:bg-green-700"
-                        onClick={() => updateStatus.mutate({ id: trade.id, status: 'completed' })}
-                      >
-                        Approve & Pay
-                      </Button>
-                      <Button 
-                        size="sm" 
-                        variant="destructive"
-                        onClick={() => updateStatus.mutate({ id: trade.id, status: 'rejected' })}
-                      >
-                        Reject
-                      </Button>
-                    </div>
-                  )}
-                </div>
-              ))}
+      <Dialog open={!!creditDialog} onOpenChange={(open) => !open && setCreditDialog(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Credit User Wallet</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <p className="text-sm text-muted-foreground">
+              Credit wallet for: <span className="font-bold text-foreground">{creditDialog?.firstName} {creditDialog?.lastName}</span>
+            </p>
+            <div>
+              <label className="text-sm font-medium">Amount (₦)</label>
+              <Input value={creditAmount} onChange={e => setCreditAmount(e.target.value)} type="number" placeholder="5000" data-testid="input-credit-amount" />
             </div>
-          </CardContent>
-        </Card>
-      </div>
-    </DashboardLayout>
+            <div>
+              <label className="text-sm font-medium">Description</label>
+              <Input value={creditDesc} onChange={e => setCreditDesc(e.target.value)} placeholder="Reason for credit" data-testid="input-credit-description" />
+            </div>
+            <div className="flex gap-2">
+              <Button onClick={handleCredit} disabled={creditWallet.isPending || !creditAmount} className="flex-1" data-testid="button-confirm-credit">
+                {creditWallet.isPending ? "Processing..." : "Credit Wallet"}
+              </Button>
+              <Button variant="outline" onClick={() => setCreditDialog(null)} className="flex-1">Cancel</Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+
+function StatCard({ icon: Icon, label, value, color, bg }: { icon: any; label: string; value: string; color: string; bg: string }) {
+  return (
+    <Card>
+      <CardContent className="p-4 flex items-center gap-4">
+        <div className={`p-3 rounded-xl ${bg}`}>
+          <Icon className={`w-6 h-6 ${color}`} />
+        </div>
+        <div>
+          <p className="text-xs text-muted-foreground">{label}</p>
+          <p className="text-xl font-bold font-display">{value}</p>
+        </div>
+      </CardContent>
+    </Card>
   );
 }

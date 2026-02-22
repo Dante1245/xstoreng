@@ -123,6 +123,11 @@ export const api = {
       path: '/api/gadgets' as const,
       responses: { 200: z.array(z.custom<GadgetListing>()) }
     },
+    adminList: {
+      method: 'GET' as const,
+      path: '/api/admin/gadgets' as const,
+      responses: { 200: z.array(z.custom<GadgetListing>()) }
+    },
     myListings: {
       method: 'GET' as const,
       path: '/api/gadgets/mine' as const,
@@ -138,6 +143,25 @@ export const api = {
       path: '/api/gadgets' as const,
       input: insertGadgetListingSchema,
       responses: { 201: z.custom<GadgetListing>(), 400: errorSchemas.validation }
+    },
+    update: {
+      method: 'PUT' as const,
+      path: '/api/gadgets/:id' as const,
+      input: z.object({
+        title: z.string().optional(),
+        category: z.string().optional(),
+        brand: z.string().optional(),
+        model: z.string().optional(),
+        condition: z.string().optional(),
+        storage: z.string().optional(),
+        color: z.string().optional(),
+        price: z.string().optional(),
+        description: z.string().optional(),
+        features: z.array(z.string()).optional(),
+        images: z.array(z.string()).optional(),
+        status: z.string().optional(),
+      }),
+      responses: { 200: z.custom<GadgetListing>() }
     },
     updateStatus: {
       method: 'PATCH' as const,
@@ -158,6 +182,16 @@ export const api = {
           activeTrades: z.number()
         })
       }
+    },
+    creditWallet: {
+      method: 'POST' as const,
+      path: '/api/admin/credit-wallet' as const,
+      input: z.object({
+        userId: z.string(),
+        amount: z.string(),
+        description: z.string()
+      }),
+      responses: { 200: z.custom<WalletTransaction>() }
     }
   }
 };
