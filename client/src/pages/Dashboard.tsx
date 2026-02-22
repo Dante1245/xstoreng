@@ -37,7 +37,7 @@ export default function Dashboard() {
             <p className="text-gray-500">Sell gift cards & crypto, or shop for gadgets.</p>
           </div>
           <Link href="/trade">
-            <Button className="bg-gradient-to-r from-blue-500 to-blue-600 text-white hover:from-blue-600 hover:to-blue-700 shadow-lg shadow-blue-200/50 rounded-xl btn-3d shine-effect" data-testid="button-sell-now">
+            <Button className="bg-gradient-to-r from-red-500 to-red-600 text-white hover:from-red-600 hover:to-red-700 shadow-lg shadow-red-200/50 rounded-xl btn-3d shine-effect" data-testid="button-sell-now">
               <Plus className="w-4 h-4 mr-2" /> Sell Now
             </Button>
           </Link>
@@ -53,15 +53,15 @@ export default function Dashboard() {
             className="md:col-span-2"
           >
             <TiltCard className="rounded-3xl" tiltAmount={5} scale={1.01}>
-              <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-blue-600 via-blue-500 to-cyan-500 shadow-2xl shadow-blue-200/50 shine-effect">
+              <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-red-600 via-red-500 to-red-400 shadow-2xl shadow-red-200/50 shine-effect">
                 <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 blur-[100px] rounded-full pointer-events-none" />
-                <div className="absolute bottom-0 left-0 w-48 h-48 bg-cyan-300/20 blur-[80px] rounded-full pointer-events-none" />
+                <div className="absolute bottom-0 left-0 w-48 h-48 bg-red-300/20 blur-[80px] rounded-full pointer-events-none" />
                 <div className="absolute top-6 right-6 w-20 h-20 border border-white/10 rounded-full pointer-events-none" />
                 <div className="absolute bottom-10 right-20 w-12 h-12 border border-white/10 rounded-full pointer-events-none" />
                 <div className="p-4 sm:p-6 md:p-8 relative z-10">
                   <div className="flex justify-between items-start mb-8">
                     <div>
-                      <p className="text-blue-100 text-sm font-medium mb-1 flex items-center gap-2">
+                      <p className="text-red-100 text-sm font-medium mb-1 flex items-center gap-2">
                         <Sparkles className="w-3.5 h-3.5" />
                         Total Balance
                       </p>
@@ -85,7 +85,7 @@ export default function Dashboard() {
                       </Button>
                     </Link>
                     <Link href="/history">
-                      <Button variant="ghost" className="text-blue-100 hover:text-white hover:bg-white/10" data-testid="button-view-history">
+                      <Button variant="ghost" className="text-red-100 hover:text-white hover:bg-white/10" data-testid="button-view-history">
                         View History
                       </Button>
                     </Link>
@@ -133,7 +133,7 @@ export default function Dashboard() {
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { label: "Total Sales", value: trades?.length || 0, icon: TrendingUp, color: "blue" },
+            { label: "Total Sales", value: trades?.length || 0, icon: TrendingUp, color: "red" },
             { label: "Completed", value: completedTradesCount, icon: ArrowUpRight, color: "green" },
             { label: "Pending", value: pendingTradesCount, icon: Clock, color: "orange" },
             { label: "Balance", value: Number(wallet?.balance || 0), icon: Wallet, color: "purple", prefix: "₦" },
@@ -147,7 +147,7 @@ export default function Dashboard() {
               <TiltCard className="rounded-2xl" tiltAmount={10} glareEnabled={false}>
                 <div className="bg-white rounded-2xl p-4 border border-gray-100 shadow-sm depth-shadow">
                   <div className="flex items-center gap-2 mb-2">
-                    <div className={`p-1.5 rounded-lg ${stat.color === 'blue' ? 'bg-blue-50 text-blue-500' : stat.color === 'green' ? 'bg-green-50 text-green-500' : stat.color === 'orange' ? 'bg-orange-50 text-orange-500' : 'bg-purple-50 text-purple-500'}`}>
+                    <div className={`p-1.5 rounded-lg ${stat.color === 'red' ? 'bg-red-50 text-red-500' : stat.color === 'green' ? 'bg-green-50 text-green-500' : stat.color === 'orange' ? 'bg-orange-50 text-orange-500' : 'bg-purple-50 text-purple-500'}`}>
                       <stat.icon className="w-3.5 h-3.5" />
                     </div>
                     <span className="text-xs text-gray-400 font-medium">{stat.label}</span>
@@ -190,7 +190,7 @@ export default function Dashboard() {
                         className="flex items-center justify-between p-4 bg-gray-50/80 rounded-xl hover:bg-gray-100/80 transition-all duration-200 border border-gray-100/50 hover:border-gray-200 hover:shadow-sm cursor-default"
                       >
                         <div className="flex items-center gap-4">
-                          <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600 font-bold text-xs">
+                          <div className="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center text-red-600 font-bold text-xs">
                             {trade.assetName.substring(0, 2)}
                           </div>
                           <div>

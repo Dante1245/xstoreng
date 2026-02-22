@@ -19,7 +19,7 @@ const CONDITION_LABELS: Record<string, string> = {
 
 const CONDITION_COLORS: Record<string, string> = {
   brand_new: "bg-green-100 text-green-700 border-green-200",
-  like_new: "bg-blue-100 text-blue-700 border-blue-200",
+  like_new: "bg-red-100 text-red-700 border-red-200",
   good: "bg-yellow-100 text-yellow-700 border-yellow-200",
   fair: "bg-orange-100 text-orange-700 border-orange-200",
 };
@@ -117,7 +117,7 @@ export default function GadgetDetailPage() {
                   <button
                     key={i}
                     onClick={() => setCurrentImage(i)}
-                    className={`w-16 h-16 rounded-lg overflow-hidden border-2 shrink-0 transition-all duration-200 ${i === currentImage ? "border-blue-500 shadow-md scale-105" : "border-gray-200 hover:border-gray-300"}`}
+                    className={`w-16 h-16 rounded-lg overflow-hidden border-2 shrink-0 transition-all duration-200 ${i === currentImage ? "border-red-500 shadow-md scale-105" : "border-gray-200 hover:border-gray-300"}`}
                     data-testid={`button-thumbnail-${i}`}
                   >
                     <img src={img} alt="" className="w-full h-full object-cover" />
@@ -142,7 +142,7 @@ export default function GadgetDetailPage() {
             </div>
 
             <motion.div 
-              className="text-3xl font-bold font-mono text-blue-600"
+              className="text-3xl font-bold font-mono text-red-600"
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: 0.3, type: "spring" }}
@@ -206,7 +206,7 @@ export default function GadgetDetailPage() {
               </div>
             )}
 
-            <Button className="w-full h-12 text-lg font-bold bg-gradient-to-r from-blue-500 to-blue-600 text-white hover:from-blue-600 hover:to-blue-700 shadow-lg shadow-blue-200/50 rounded-xl btn-3d shine-effect" data-testid="button-add-to-cart">
+            <Button className="w-full h-12 text-lg font-bold bg-gradient-to-r from-red-500 to-red-600 text-white hover:from-red-600 hover:to-red-700 shadow-lg shadow-red-200/50 rounded-xl btn-3d shine-effect" data-testid="button-add-to-cart">
               <ShoppingCart className="w-5 h-5 mr-2" /> Add to Cart
             </Button>
           </motion.div>

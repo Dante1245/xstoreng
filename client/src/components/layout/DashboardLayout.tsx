@@ -8,7 +8,7 @@ interface DashboardLayoutProps {
 
 export function DashboardLayout({ children }: DashboardLayoutProps) {
   return (
-    <div className="flex min-h-screen bg-gradient-to-br from-gray-50 via-blue-50/30 to-gray-50">
+    <div className="flex min-h-screen bg-gradient-to-br from-gray-50 via-red-50/30 to-gray-50">
       <Sidebar />
       <div className="flex-1 flex flex-col min-w-0">
         <MobileNav />

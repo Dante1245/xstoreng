@@ -30,7 +30,7 @@ export default function HistoryPage() {
           transition={{ duration: 0.4 }}
         >
           <h1 className="text-3xl font-bold font-display text-gray-900 flex items-center gap-2">
-            <HistoryIcon className="w-7 h-7 text-blue-500" />
+            <HistoryIcon className="w-7 h-7 text-red-500" />
             Sale History
           </h1>
           <p className="text-gray-500 mt-1">Track all your gift card and crypto sales.</p>
@@ -67,7 +67,7 @@ export default function HistoryPage() {
 
         {isLoading ? (
           <div className="flex justify-center py-12">
-            <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
+            <Loader2 className="w-8 h-8 animate-spin text-red-500" />
           </div>
         ) : sortedTrades.length === 0 ? (
           <motion.div 
@@ -81,7 +81,7 @@ export default function HistoryPage() {
                 <h3 className="text-lg font-semibold text-gray-500">No sales yet</h3>
                 <p className="text-sm text-gray-400 mt-1 mb-4">Start selling your gift cards or crypto to see your history here.</p>
                 <Link href="/trade">
-                  <Button className="bg-gradient-to-r from-blue-500 to-blue-600 text-white" data-testid="button-start-selling">
+                  <Button className="bg-gradient-to-r from-red-500 to-red-600 text-white" data-testid="button-start-selling">
                     Start Selling <ArrowRight className="ml-2 w-4 h-4" />
                   </Button>
                 </Link>
@@ -98,7 +98,7 @@ export default function HistoryPage() {
                 transition={{ delay: 0.05 * i, duration: 0.3 }}
               >
                 <TiltCard tiltAmount={2} scale={1.003}>
-                  <Card className="border-gray-100 hover:border-blue-200 transition-colors shadow-sm hover:shadow-md" data-testid={`card-trade-${trade.id}`}>
+                  <Card className="border-gray-100 hover:border-red-200 transition-colors shadow-sm hover:shadow-md" data-testid={`card-trade-${trade.id}`}>
                     <CardContent className="p-4">
                       <div className="flex items-center justify-between">
                         <div className="space-y-1">
@@ -107,7 +107,7 @@ export default function HistoryPage() {
                             <Badge variant="outline" className="text-xs capitalize">{trade.assetType}</Badge>
                           </div>
                           <p className="text-sm text-gray-500">
-                            ${Number(trade.amount).toLocaleString()} → <span className="font-semibold text-blue-600">₦{Number(trade.ngnAmount).toLocaleString()}</span>
+                            ${Number(trade.amount).toLocaleString()} → <span className="font-semibold text-red-600">₦{Number(trade.ngnAmount).toLocaleString()}</span>
                           </p>
                           <p className="text-xs text-gray-400">{format(new Date(trade.createdAt), 'MMM dd, yyyy HH:mm')}</p>
                         </div>

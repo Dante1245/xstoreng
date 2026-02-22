@@ -86,11 +86,11 @@ export default function WalletPage() {
           transition={{ delay: 0.1 }}
         >
           <TiltCard className="rounded-3xl" tiltAmount={4} scale={1.01}>
-            <div className="bg-gradient-to-r from-blue-600 via-blue-500 to-cyan-500 rounded-3xl p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-2xl shadow-blue-200/40 shine-effect relative overflow-hidden">
+            <div className="bg-gradient-to-r from-red-600 via-red-500 to-red-500 rounded-3xl p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-2xl shadow-red-200/40 shine-effect relative overflow-hidden">
               <div className="absolute top-0 right-0 w-48 h-48 bg-white/10 blur-[80px] rounded-full pointer-events-none" />
-              <div className="absolute bottom-0 left-0 w-36 h-36 bg-cyan-300/15 blur-[60px] rounded-full pointer-events-none" />
+              <div className="absolute bottom-0 left-0 w-36 h-36 bg-red-300/15 blur-[60px] rounded-full pointer-events-none" />
               <div className="relative z-10">
-                <p className="text-blue-100 font-medium mb-1 flex items-center gap-2">
+                <p className="text-red-100 font-medium mb-1 flex items-center gap-2">
                   <Sparkles className="w-3.5 h-3.5" />
                   Available Balance
                 </p>
@@ -105,7 +105,7 @@ export default function WalletPage() {
               
               <Dialog open={open} onOpenChange={setOpen}>
                 <DialogTrigger asChild>
-                  <Button size="lg" className="h-12 px-8 text-lg bg-white text-blue-600 hover:bg-blue-50 shadow-lg font-semibold rounded-xl btn-3d relative z-10" data-testid="button-withdraw-funds">
+                  <Button size="lg" className="h-12 px-8 text-lg bg-white text-red-600 hover:bg-red-50 shadow-lg font-semibold rounded-xl btn-3d relative z-10" data-testid="button-withdraw-funds">
                     Withdraw Funds
                   </Button>
                 </DialogTrigger>
@@ -198,7 +198,7 @@ export default function WalletPage() {
                         />
                       )}
 
-                      <Button type="submit" className="w-full btn-3d shine-effect bg-gradient-to-r from-blue-500 to-blue-600 text-white hover:from-blue-600 hover:to-blue-700" disabled={createWithdrawal.isPending} data-testid="button-submit-withdrawal">
+                      <Button type="submit" className="w-full btn-3d shine-effect bg-gradient-to-r from-red-500 to-red-600 text-white hover:from-red-600 hover:to-red-700" disabled={createWithdrawal.isPending} data-testid="button-submit-withdrawal">
                         {createWithdrawal.isPending ? <Loader2 className="animate-spin" /> : "Request Withdrawal"}
                       </Button>
                     </form>
@@ -237,7 +237,7 @@ export default function WalletPage() {
                       className="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-100 hover:border-gray-200 hover:shadow-sm transition-all duration-200 cursor-default"
                     >
                       <div className="flex items-center gap-4">
-                        <div className="p-3 bg-blue-50 rounded-xl text-blue-500">
+                        <div className="p-3 bg-red-50 rounded-xl text-red-500">
                           {w.payoutMethod === 'bank' ? <Landmark className="w-5 h-5" /> : <WalletIcon className="w-5 h-5" />}
                         </div>
                         <div>

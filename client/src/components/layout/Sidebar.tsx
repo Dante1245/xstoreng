@@ -91,7 +91,7 @@ export function Sidebar() {
         <Link href="/profile">
           <div className="flex items-center gap-3 px-4 py-3 mb-2 rounded-xl hover:bg-gray-50 cursor-pointer transition-colors">
             <div className="relative">
-              <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-blue-500 to-cyan-400 flex items-center justify-center text-xs font-bold text-white shadow-md shadow-blue-200 shine-effect overflow-hidden">
+              <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-red-500 to-red-400 flex items-center justify-center text-xs font-bold text-white shadow-md shadow-red-200 shine-effect overflow-hidden">
                 {(user as any)?.profilePhoto ? (
                   <img src={(user as any).profilePhoto} alt="" className="w-full h-full object-cover" />
                 ) : user?.profileImageUrl ? (
@@ -101,7 +101,7 @@ export function Sidebar() {
                 )}
               </div>
               {(user as any)?.emailVerified && (user as any)?.phoneVerified && (
-                <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center border border-white">
+                <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-red-500 rounded-full flex items-center justify-center border border-white">
                   <BadgeCheck className="w-3.5 h-3.5 text-white" />
                 </div>
               )}

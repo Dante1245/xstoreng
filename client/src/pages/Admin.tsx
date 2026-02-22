@@ -79,7 +79,7 @@ function OverviewTab() {
     <div className="space-y-6 mt-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard icon={DollarSign} label="Total Volume" value={`₦${Number(stats?.totalVolume || 0).toLocaleString()}`} color="text-green-600" bg="bg-green-50" />
-        <StatCard icon={ShoppingBag} label="Active Sales" value={String(stats?.activeTrades || 0)} color="text-blue-600" bg="bg-blue-50" />
+        <StatCard icon={ShoppingBag} label="Active Sales" value={String(stats?.activeTrades || 0)} color="text-red-600" bg="bg-red-50" />
         <StatCard icon={Clock} label="Pending Withdrawals" value={String(stats?.pendingWithdrawals || 0)} color="text-orange-600" bg="bg-orange-50" />
         <StatCard icon={UsersIcon} label="Total Users" value={String(stats?.activeUsers || 0)} color="text-purple-600" bg="bg-purple-50" />
       </div>
@@ -316,7 +316,7 @@ function RatesTab() {
               ) : (
                 <div className="space-y-1">
                   <p className="text-sm"><span className="text-muted-foreground">Buying Rate:</span> <span className="font-mono text-green-400">₦{Number(rate.buyRate).toLocaleString()}/$</span></p>
-                  <p className="text-sm"><span className="text-muted-foreground">Sell Rate:</span> <span className="font-mono text-blue-400">₦{Number(rate.sellRate).toLocaleString()}/$</span></p>
+                  <p className="text-sm"><span className="text-muted-foreground">Sell Rate:</span> <span className="font-mono text-red-400">₦{Number(rate.sellRate).toLocaleString()}/$</span></p>
                 </div>
               )}
             </CardContent>
@@ -678,7 +678,7 @@ function UsersTab() {
                 <div className="flex flex-col md:flex-row justify-between gap-4">
                   <div className="flex items-center gap-3">
                     <div className="relative">
-                      <div className="w-11 h-11 rounded-full bg-gradient-to-tr from-blue-500 to-cyan-400 flex items-center justify-center text-sm font-bold text-white overflow-hidden">
+                      <div className="w-11 h-11 rounded-full bg-gradient-to-tr from-red-500 to-red-400 flex items-center justify-center text-sm font-bold text-white overflow-hidden">
                         {u.profilePhoto ? (
                           <img src={u.profilePhoto} alt="" className="w-full h-full object-cover" />
                         ) : u.profileImageUrl ? (
@@ -688,7 +688,7 @@ function UsersTab() {
                         )}
                       </div>
                       {u.emailVerified && u.phoneVerified && (
-                        <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center border-2 border-white">
+                        <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-red-500 rounded-full flex items-center justify-center border-2 border-white">
                           <BadgeCheck className="w-3 h-3 text-white" />
                         </div>
                       )}
@@ -697,10 +697,10 @@ function UsersTab() {
                       <div className="flex items-center gap-1.5">
                         <p className="font-bold">{u.firstName} {u.lastName}</p>
                         {u.emailVerified && u.phoneVerified && (
-                          <BadgeCheck className="w-4 h-4 text-blue-500" />
+                          <BadgeCheck className="w-4 h-4 text-red-500" />
                         )}
                       </div>
-                      {u.username && <p className="text-xs text-blue-500 font-medium">@{u.username}</p>}
+                      {u.username && <p className="text-xs text-red-500 font-medium">@{u.username}</p>}
                       <p className="text-sm text-muted-foreground">{u.email || u.id.substring(0, 12)}</p>
                     </div>
                   </div>

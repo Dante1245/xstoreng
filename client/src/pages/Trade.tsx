@@ -143,11 +143,11 @@ export default function TradePage() {
           transition={{ delay: 0.15, duration: 0.5 }}
         >
           <TiltCard className="rounded-2xl" tiltAmount={3} scale={1.005}>
-            <Card className="border-blue-100 shadow-xl bg-white depth-shadow rounded-2xl overflow-hidden">
+            <Card className="border-red-100 shadow-xl bg-white depth-shadow rounded-2xl overflow-hidden">
               <CardHeader className="relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-blue-50/50 rounded-full blur-[60px] pointer-events-none" />
+                <div className="absolute top-0 right-0 w-32 h-32 bg-red-50/50 rounded-full blur-[60px] pointer-events-none" />
                 <CardTitle className="text-gray-900 flex items-center gap-2">
-                  <Sparkles className="w-5 h-5 text-blue-500" />
+                  <Sparkles className="w-5 h-5 text-red-500" />
                   What are you selling?
                 </CardTitle>
                 <CardDescription>Select your gift card or crypto, enter the amount, and upload proof.</CardDescription>
@@ -222,7 +222,7 @@ export default function TradePage() {
                     />
 
                     <motion.div 
-                      className="bg-gradient-to-r from-blue-50 to-cyan-50 p-4 rounded-xl border border-blue-100 flex items-center justify-between"
+                      className="bg-gradient-to-r from-red-50 to-red-50 p-4 rounded-xl border border-red-100 flex items-center justify-between"
                       animate={{ scale: calculatedAmount > 0 ? [1, 1.02, 1] : 1 }}
                       transition={{ duration: 0.3 }}
                       key={calculatedAmount}
@@ -231,7 +231,7 @@ export default function TradePage() {
                         <Calculator className="w-4 h-4" />
                         <span className="text-sm">You Receive:</span>
                       </div>
-                      <span className="text-2xl font-bold font-mono text-blue-600" data-testid="text-calculated-amount">
+                      <span className="text-2xl font-bold font-mono text-red-600" data-testid="text-calculated-amount">
                         ₦ {calculatedAmount.toLocaleString()}
                       </span>
                     </motion.div>
@@ -291,7 +291,7 @@ export default function TradePage() {
                       />
 
                       {proofPreview ? (
-                        <div className="relative rounded-xl overflow-hidden border border-blue-200 bg-blue-50/30">
+                        <div className="relative rounded-xl overflow-hidden border border-red-200 bg-red-50/30">
                           <img src={proofPreview} alt="Proof" className="w-full max-h-48 object-contain" data-testid="img-proof-preview" />
                           <div className="absolute top-2 right-2 flex gap-2">
                             <button
@@ -311,11 +311,11 @@ export default function TradePage() {
                       ) : (
                         <div 
                           onClick={() => fileInputRef.current?.click()}
-                          className="border-2 border-dashed border-gray-200 hover:border-blue-300 transition-all duration-300 rounded-xl p-8 flex flex-col items-center justify-center cursor-pointer bg-gray-50/50 hover:bg-blue-50/30 group"
+                          className="border-2 border-dashed border-gray-200 hover:border-red-300 transition-all duration-300 rounded-xl p-8 flex flex-col items-center justify-center cursor-pointer bg-gray-50/50 hover:bg-red-50/30 group"
                           data-testid="button-upload-proof"
                         >
-                          <div className="w-14 h-14 rounded-2xl bg-gray-100 group-hover:bg-blue-100 flex items-center justify-center mb-3 transition-colors duration-300">
-                            <Upload className="w-6 h-6 text-gray-400 group-hover:text-blue-500 transition-colors duration-300" />
+                          <div className="w-14 h-14 rounded-2xl bg-gray-100 group-hover:bg-red-100 flex items-center justify-center mb-3 transition-colors duration-300">
+                            <Upload className="w-6 h-6 text-gray-400 group-hover:text-red-500 transition-colors duration-300" />
                           </div>
                           <p className="text-sm text-gray-500 font-medium">Click to upload screenshot</p>
                           <p className="text-xs text-gray-400 mt-1">Supports JPG, PNG, WebP (Max 5MB)</p>
@@ -326,7 +326,7 @@ export default function TradePage() {
                     <Button 
                       type="submit" 
                       disabled={isSubmitting}
-                      className="w-full h-12 text-lg font-bold bg-gradient-to-r from-blue-500 to-blue-600 text-white hover:from-blue-600 hover:to-blue-700 shadow-lg shadow-blue-200/50 rounded-xl btn-3d shine-effect"
+                      className="w-full h-12 text-lg font-bold bg-gradient-to-r from-red-500 to-red-600 text-white hover:from-red-600 hover:to-red-700 shadow-lg shadow-red-200/50 rounded-xl btn-3d shine-effect"
                       data-testid="button-sell-submit"
                     >
                       {isSubmitting ? (

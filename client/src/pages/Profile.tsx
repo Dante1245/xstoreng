@@ -115,7 +115,7 @@ export default function ProfilePage() {
     return (
       <DashboardLayout>
         <div className="flex justify-center items-center py-20">
-          <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
+          <Loader2 className="w-8 h-8 animate-spin text-red-500" />
         </div>
       </DashboardLayout>
     );
@@ -126,7 +126,7 @@ export default function ProfilePage() {
       <div className="space-y-6 max-w-2xl mx-auto">
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
           <h1 className="text-2xl sm:text-3xl font-bold font-display text-gray-900 flex items-center gap-2">
-            <Shield className="w-7 h-7 text-blue-500" />
+            <Shield className="w-7 h-7 text-red-500" />
             My Profile
           </h1>
           <p className="text-gray-500 mt-1">Manage your personal information and verify your identity.</p>
@@ -135,11 +135,11 @@ export default function ProfilePage() {
         {/* Profile Photo + Verification Status */}
         <motion.div initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
           <TiltCard tiltAmount={3} scale={1.005}>
-            <Card className="border-blue-100 shadow-lg bg-white overflow-hidden">
+            <Card className="border-red-100 shadow-lg bg-white overflow-hidden">
               <CardContent className="p-6">
                 <div className="flex flex-col sm:flex-row items-center gap-6">
                   <div className="relative group">
-                    <div className="w-20 h-20 sm:w-28 sm:h-28 rounded-full overflow-hidden border-4 border-blue-100 shadow-lg bg-gradient-to-tr from-blue-500 to-cyan-400 flex items-center justify-center">
+                    <div className="w-20 h-20 sm:w-28 sm:h-28 rounded-full overflow-hidden border-4 border-red-100 shadow-lg bg-gradient-to-tr from-red-500 to-red-400 flex items-center justify-center">
                       {profilePhoto ? (
                         <img src={profilePhoto} alt="Profile" className="w-full h-full object-cover" data-testid="img-profile-photo" />
                       ) : (
@@ -149,7 +149,7 @@ export default function ProfilePage() {
                       )}
                     </div>
                     {isFullyVerified && (
-                      <div className="absolute -bottom-1 -right-1 w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center border-2 border-white shadow-md" data-testid="badge-verified">
+                      <div className="absolute -bottom-1 -right-1 w-8 h-8 bg-red-500 rounded-full flex items-center justify-center border-2 border-white shadow-md" data-testid="badge-verified">
                         <BadgeCheck className="w-5 h-5 text-white" />
                       </div>
                     )}
@@ -173,7 +173,7 @@ export default function ProfilePage() {
                       {profile?.firstName || "Your"} {profile?.lastName || "Name"}
                     </h2>
                     {(profile as any)?.username && (
-                      <p className="text-sm text-blue-500 font-medium" data-testid="text-profile-username">@{(profile as any).username}</p>
+                      <p className="text-sm text-red-500 font-medium" data-testid="text-profile-username">@{(profile as any).username}</p>
                     )}
                     <p className="text-sm text-gray-500 capitalize mt-0.5">{(profile as any)?.role || "Customer"}</p>
 
@@ -210,7 +210,7 @@ export default function ProfilePage() {
             <Card className="border-gray-100 shadow-md">
               <CardHeader>
                 <CardTitle className="text-gray-900 flex items-center gap-2">
-                  <UserIcon className="w-5 h-5 text-blue-500" />
+                  <UserIcon className="w-5 h-5 text-red-500" />
                   Personal Information
                 </CardTitle>
                 <CardDescription>Update your profile details. All fields marked are required.</CardDescription>
@@ -296,7 +296,7 @@ export default function ProfilePage() {
                     <Button
                       type="submit"
                       disabled={updateProfile.isPending}
-                      className="w-full h-11 bg-gradient-to-r from-blue-500 to-blue-600 text-white hover:from-blue-600 hover:to-blue-700 shadow-lg shadow-blue-200/50 rounded-xl btn-3d"
+                      className="w-full h-11 bg-gradient-to-r from-red-500 to-red-600 text-white hover:from-red-600 hover:to-red-700 shadow-lg shadow-red-200/50 rounded-xl btn-3d"
                       data-testid="button-save-profile"
                     >
                       {updateProfile.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "Save Profile"}
@@ -314,7 +314,7 @@ export default function ProfilePage() {
             <Card className="border-gray-100 shadow-md">
               <CardHeader>
                 <CardTitle className="text-gray-900 flex items-center gap-2">
-                  <Lock className="w-5 h-5 text-blue-500" />
+                  <Lock className="w-5 h-5 text-red-500" />
                   Identity Verification
                 </CardTitle>
                 <CardDescription>Verify your email and phone number to get the verified badge on your profile.</CardDescription>
@@ -324,7 +324,7 @@ export default function ProfilePage() {
                 <div className="p-4 rounded-xl border border-gray-100 bg-gray-50/50 space-y-3" data-testid="section-email-verify">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <Mail className="w-5 h-5 text-blue-500" />
+                      <Mail className="w-5 h-5 text-red-500" />
                       <div>
                         <p className="font-semibold text-gray-900 text-sm">Email Verification</p>
                         <p className="text-xs text-gray-500">{profile?.email || "No email set"}</p>

@@ -21,7 +21,7 @@ const CONDITION_LABELS: Record<string, string> = {
 
 const CONDITION_COLORS: Record<string, string> = {
   brand_new: "bg-green-100 text-green-700 border-green-200",
-  like_new: "bg-blue-100 text-blue-700 border-blue-200",
+  like_new: "bg-red-100 text-red-700 border-red-200",
   good: "bg-yellow-100 text-yellow-700 border-yellow-200",
   fair: "bg-orange-100 text-orange-700 border-orange-200",
 };
@@ -84,7 +84,7 @@ function GadgetCard({ listing, index }: { listing: GadgetListing; index: number 
                 <Icon className="w-4 h-4 text-gray-300 shrink-0 mt-0.5" />
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-lg font-bold font-mono text-blue-600" data-testid={`text-gadget-price-${listing.id}`}>
+                <span className="text-lg font-bold font-mono text-red-600" data-testid={`text-gadget-price-${listing.id}`}>
                   ₦{Number(listing.price).toLocaleString()}
                 </span>
                 {listing.storage && (
@@ -135,7 +135,7 @@ export default function GadgetsPage() {
             <p className="text-gray-500">Shop quality gadgets at the best prices in Nigeria.</p>
           </div>
           <Link href="/trade">
-            <Button className="bg-gradient-to-r from-blue-500 to-blue-600 text-white hover:from-blue-600 hover:to-blue-700 shadow-lg shadow-blue-200/50 rounded-xl btn-3d shine-effect" data-testid="button-sell-now">
+            <Button className="bg-gradient-to-r from-red-500 to-red-600 text-white hover:from-red-600 hover:to-red-700 shadow-lg shadow-red-200/50 rounded-xl btn-3d shine-effect" data-testid="button-sell-now">
               <ArrowLeftRight className="w-4 h-4 mr-2" /> Sell Cards/Crypto
             </Button>
           </Link>
@@ -210,7 +210,7 @@ export default function GadgetsPage() {
             <h3 className="text-xl font-bold text-gray-700 mb-2">No gadgets available yet</h3>
             <p className="text-gray-400 mb-6">Check back soon — new gadgets are added regularly!</p>
             <Link href="/trade">
-              <Button className="bg-gradient-to-r from-blue-500 to-blue-600 text-white hover:from-blue-600 hover:to-blue-700 shadow-lg shadow-blue-200/50 btn-3d">
+              <Button className="bg-gradient-to-r from-red-500 to-red-600 text-white hover:from-red-600 hover:to-red-700 shadow-lg shadow-red-200/50 btn-3d">
                 <ArrowLeftRight className="w-4 h-4 mr-2" /> Sell Cards/Crypto Instead
               </Button>
             </Link>

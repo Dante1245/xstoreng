@@ -5,50 +5,50 @@
 @tailwind utilities;
 
 :root {
-  --background: 220 20% 97%;
-  --foreground: 222 47% 11%;
+  --background: 0 10% 97%;
+  --foreground: 0 5% 10%;
 
   --card: 0 0% 100%;
-  --card-foreground: 222 47% 11%;
+  --card-foreground: 0 5% 10%;
 
   --popover: 0 0% 100%;
-  --popover-foreground: 222 47% 11%;
+  --popover-foreground: 0 5% 10%;
 
-  --primary: 217 91% 60%;
+  --primary: 0 84% 50%;
   --primary-foreground: 0 0% 100%;
 
-  --secondary: 220 14% 92%;
-  --secondary-foreground: 222 47% 11%;
+  --secondary: 0 10% 92%;
+  --secondary-foreground: 0 5% 10%;
 
-  --muted: 220 14% 95%;
-  --muted-foreground: 220 9% 46%;
+  --muted: 0 10% 95%;
+  --muted-foreground: 0 5% 46%;
 
-  --accent: 199 89% 48%;
+  --accent: 0 72% 45%;
   --accent-foreground: 0 0% 100%;
 
   --destructive: 0 72% 51%;
   --destructive-foreground: 0 0% 100%;
 
-  --border: 220 13% 89%;
-  --input: 220 13% 91%;
-  --ring: 217 91% 60%;
+  --border: 0 8% 89%;
+  --input: 0 8% 91%;
+  --ring: 0 84% 50%;
 
   --radius: 0.75rem;
 
   --font-sans: 'Outfit', sans-serif;
   --font-display: 'Space Grotesk', sans-serif;
 
-  --sidebar: 220 16% 96%;
-  --sidebar-foreground: 222 47% 11%;
-  --sidebar-border: 220 13% 89%;
-  --sidebar-ring: 217 91% 60%;
-  --sidebar-primary: 217 91% 60%;
+  --sidebar: 0 12% 96%;
+  --sidebar-foreground: 0 5% 10%;
+  --sidebar-border: 0 8% 89%;
+  --sidebar-ring: 0 84% 50%;
+  --sidebar-primary: 0 84% 50%;
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 220 14% 92%;
-  --sidebar-accent-foreground: 222 47% 11%;
+  --sidebar-accent: 0 10% 92%;
+  --sidebar-accent-foreground: 0 5% 10%;
 
-  --chart-1: 217 91% 60%;
-  --chart-2: 199 89% 48%;
+  --chart-1: 0 84% 50%;
+  --chart-2: 0 72% 45%;
   --chart-3: 142 71% 45%;
   --chart-4: 38 92% 50%;
   --chart-5: 0 72% 51%;
@@ -82,7 +82,7 @@
   }
   
   .text-gradient {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-blue-600 via-blue-500 to-cyan-500;
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-red-600 via-red-500 to-red-400;
   }
 
   .text-gradient-silver {
@@ -106,7 +106,7 @@
   }
   .card-3d:hover {
     transform: perspective(1000px) rotateX(2deg) rotateY(-2deg) translateY(-4px);
-    box-shadow: 0 20px 40px rgba(0,0,0,0.08), 0 8px 16px rgba(0,0,0,0.04);
+    box-shadow: 0 20px 40px rgba(220, 38, 38, 0.08), 0 8px 16px rgba(220, 38, 38, 0.04);
   }
 
   .card-lift {
@@ -114,7 +114,7 @@
   }
   .card-lift:hover {
     transform: translateY(-6px);
-    box-shadow: 0 24px 48px rgba(0,0,0,0.08), 0 12px 24px rgba(0,0,0,0.04);
+    box-shadow: 0 24px 48px rgba(220, 38, 38, 0.08), 0 12px 24px rgba(220, 38, 38, 0.04);
   }
 
   .float-3d {
@@ -124,9 +124,9 @@
   .shimmer-loading {
     background: linear-gradient(
       90deg,
-      hsl(220 14% 95%) 0%,
-      hsl(220 14% 90%) 40%,
-      hsl(220 14% 95%) 80%
+      hsl(0 10% 95%) 0%,
+      hsl(0 10% 90%) 40%,
+      hsl(0 10% 95%) 80%
     );
     background-size: 200% 100%;
     animation: shimmer 1.5s ease-in-out infinite;
@@ -165,22 +165,22 @@
 
   .loader-3d-cube .face-front {
     transform: translateZ(24px);
-    background: linear-gradient(135deg, #3b82f6, #06b6d4);
+    background: linear-gradient(135deg, #dc2626, #ef4444);
   }
 
   .loader-3d-cube .face-back {
     transform: rotateY(180deg) translateZ(24px);
-    background: linear-gradient(135deg, #06b6d4, #8b5cf6);
+    background: linear-gradient(135deg, #ef4444, #b91c1c);
   }
 
   .loader-3d-cube .face-left {
     transform: rotateY(-90deg) translateZ(24px);
-    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+    background: linear-gradient(135deg, #dc2626, #b91c1c);
   }
 
   .loader-3d-cube .face-right {
     transform: rotateY(90deg) translateZ(24px);
-    background: linear-gradient(135deg, #06b6d4, #3b82f6);
+    background: linear-gradient(135deg, #ef4444, #dc2626);
   }
 
   .loader-3d-dots {
@@ -192,18 +192,18 @@
     width: 10px;
     height: 10px;
     border-radius: 50%;
-    background: linear-gradient(135deg, #3b82f6, #06b6d4);
+    background: linear-gradient(135deg, #dc2626, #ef4444);
     animation: dotBounce3d 1.4s ease-in-out infinite;
   }
 
   .loader-3d-dots span:nth-child(2) {
     animation-delay: 0.16s;
-    background: linear-gradient(135deg, #06b6d4, #8b5cf6);
+    background: linear-gradient(135deg, #ef4444, #b91c1c);
   }
 
   .loader-3d-dots span:nth-child(3) {
     animation-delay: 0.32s;
-    background: linear-gradient(135deg, #8b5cf6, #3b82f6);
+    background: linear-gradient(135deg, #b91c1c, #dc2626);
   }
 
   .page-enter {
@@ -220,7 +220,7 @@
   }
   .btn-3d:active {
     transform: translateY(1px) scale(0.98);
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1) !important;
+    box-shadow: 0 2px 8px rgba(220, 38, 38, 0.15) !important;
   }
 
   .gradient-border {
@@ -233,7 +233,7 @@
     position: absolute;
     inset: -2px;
     border-radius: calc(1rem + 2px);
-    background: linear-gradient(135deg, #3b82f6, #06b6d4, #8b5cf6, #3b82f6);
+    background: linear-gradient(135deg, #dc2626, #ef4444, #b91c1c, #dc2626);
     background-size: 300% 300%;
     animation: gradientShift 4s ease infinite;
     z-index: -1;
@@ -271,12 +271,13 @@
     transform: rotate(25deg) translateX(150%);
   }
 
-  .glow-blue {
-    box-shadow: 0 0 20px rgba(59, 130, 246, 0.15), 0 0 60px rgba(59, 130, 246, 0.05);
+  .glow-red {
+    box-shadow: 0 0 20px rgba(220, 38, 38, 0.15), 0 0 60px rgba(220, 38, 38, 0.05);
   }
-  .glow-blue:hover {
-    box-shadow: 0 0 30px rgba(59, 130, 246, 0.25), 0 0 80px rgba(59, 130, 246, 0.1);
+  .glow-red:hover {
+    box-shadow: 0 0 30px rgba(220, 38, 38, 0.25), 0 0 80px rgba(220, 38, 38, 0.1);
   }
+
 
   .depth-shadow {
     box-shadow:

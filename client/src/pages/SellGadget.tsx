@@ -147,7 +147,7 @@ export default function SellGadgetPage() {
           <p className="text-muted-foreground">Add your device with photos, price, and details for buyers to see.</p>
         </div>
 
-        <Card className="border-blue-100 shadow-xl bg-white card-3d">
+        <Card className="border-red-100 shadow-xl bg-white card-3d">
           <CardHeader>
             <CardTitle>Gadget Details</CardTitle>
             <CardDescription>Fill in the details about your gadget. Add clear photos to attract buyers.</CardDescription>

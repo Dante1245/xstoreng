@@ -24,7 +24,7 @@ export class ErrorBoundary extends Component<Props, State> {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50/30 to-gray-50 flex items-center justify-center p-6">
+        <div className="min-h-screen bg-gradient-to-br from-gray-50 via-red-50/30 to-gray-50 flex items-center justify-center p-6">
           <div className="max-w-md w-full text-center space-y-6">
             <div className="w-16 h-16 rounded-2xl bg-red-100 flex items-center justify-center mx-auto">
               <AlertTriangle className="w-8 h-8 text-red-500" />
@@ -35,7 +35,7 @@ export class ErrorBoundary extends Component<Props, State> {
             </div>
             <Button
               onClick={() => window.location.reload()}
-              className="bg-gradient-to-r from-blue-500 to-blue-600 text-white"
+              className="bg-gradient-to-r from-red-500 to-red-600 text-white"
               data-testid="button-error-refresh"
             >
               <RefreshCw className="w-4 h-4 mr-2" />

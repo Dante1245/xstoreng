@@ -32,14 +32,14 @@ export default function NotificationsPage() {
   const getIcon = (type: string, status: string) => {
     if (status === 'completed' || status === 'paid' || status === 'approved') return <CheckCircle className="w-5 h-5 text-green-500" />;
     if (status === 'rejected') return <AlertCircle className="w-5 h-5 text-red-500" />;
-    if (type === 'sale') return <DollarSign className="w-5 h-5 text-blue-500" />;
+    if (type === 'sale') return <DollarSign className="w-5 h-5 text-red-500" />;
     return <ShoppingBag className="w-5 h-5 text-orange-500" />;
   };
 
   const getIconBg = (type: string, status: string) => {
     if (status === 'completed' || status === 'paid' || status === 'approved') return 'bg-green-50';
     if (status === 'rejected') return 'bg-red-50';
-    if (type === 'sale') return 'bg-blue-50';
+    if (type === 'sale') return 'bg-red-50';
     return 'bg-orange-50';
   };
 
@@ -51,7 +51,7 @@ export default function NotificationsPage() {
           animate={{ opacity: 1, y: 0 }}
           className="flex items-center gap-3"
         >
-          <div className="p-2 bg-blue-50 rounded-xl">
+          <div className="p-2 bg-red-50 rounded-xl">
             <Bell className="w-6 h-6 text-primary" />
           </div>
           <h1 className="text-3xl font-bold font-display text-gray-900" data-testid="text-notifications-title">Notifications</h1>
