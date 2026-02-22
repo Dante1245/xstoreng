@@ -306,6 +306,11 @@ export async function registerRoutes(
     res.json(wallets.filter(w => w.isActive));
   });
 
+  app.get(api.platformWallets.adminList.path, isAuthenticated, checkRole(['admin']), async (req, res) => {
+    const wallets = await storage.getPlatformWallets();
+    res.json(wallets);
+  });
+
   app.post(api.platformWallets.create.path, isAuthenticated, checkRole(['admin']), async (req: any, res) => {
     try {
       const input = api.platformWallets.create.input.parse(req.body);

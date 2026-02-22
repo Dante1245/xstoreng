@@ -11,9 +11,11 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
-import { Upload, Calculator, ArrowRight, Loader2 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Upload, Calculator, ArrowRight, Loader2, Copy, Coins } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
+import { usePlatformWallets } from "@/hooks/use-admin";
 
 // Extended schema for form validation
 const tradeFormSchema = z.object({
@@ -25,6 +27,7 @@ const tradeFormSchema = z.object({
 
 export default function TradePage() {
   const { data: rates } = useRates();
+  const { data: platformWallets } = usePlatformWallets();
   const createTrade = useCreateTrade();
   const { toast } = useToast();
   const [, setLocation] = useLocation();
@@ -173,6 +176,43 @@ export default function TradePage() {
                     ₦ {calculatedAmount.toLocaleString()}
                   </span>
                 </div>
+
+                {assetType === "crypto" && platformWallets && platformWallets.length > 0 && (
+                  <Card className="border-amber-500/30 bg-amber-500/5">
+                    <CardContent className="p-4 space-y-3">
+                      <div className="flex items-center gap-2">
+                        <Coins className="w-4 h-4 text-amber-400" />
+                        <span className="font-bold text-sm text-amber-400">Send Crypto to Our Wallet</span>
+                      </div>
+                      <p className="text-xs text-muted-foreground">Transfer your crypto to the appropriate wallet address below, then upload proof of payment.</p>
+                      <div className="space-y-2">
+                        {platformWallets.map(w => (
+                          <div key={w.id} className="flex items-center justify-between gap-2 bg-background/50 rounded-lg p-2.5 border border-border/50" data-testid={`platform-wallet-${w.id}`}>
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-2">
+                                <Badge variant="outline" className="text-xs shrink-0">{w.network}</Badge>
+                                <span className="text-xs text-muted-foreground">{w.label}</span>
+                              </div>
+                              <p className="text-xs font-mono text-foreground/80 truncate mt-0.5">{w.walletAddress}</p>
+                            </div>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              type="button"
+                              onClick={() => {
+                                navigator.clipboard.writeText(w.walletAddress);
+                                toast({ title: "Copied", description: `${w.network} wallet address copied.` });
+                              }}
+                              data-testid={`button-copy-platform-wallet-${w.id}`}
+                            >
+                              <Copy className="w-3 h-3" />
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
 
                 <div className="space-y-2">
                   <FormLabel>Upload Proof</FormLabel>

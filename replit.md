@@ -50,6 +50,7 @@ client/src/
 - audit_logs
 - platform_rates (with category: crypto/gift_card)
 - gadget_listings (marketplace items with images, specs, features)
+- platform_wallets (crypto wallet addresses for receiving trader payments)
 
 ## Platform Terminology
 - "Sell" — users sell their gift cards and crypto (not "trade")
@@ -58,17 +59,23 @@ client/src/
 - Admin/Sales labels: "Manage Sales", "Active Sales"
 
 ## Admin Panel
-- Comprehensive tabbed admin dashboard at /admin with: Overview, Sales, Rates, Gadgets, Withdrawals, Users
+- Comprehensive tabbed admin dashboard at /admin with: Overview, Sales, Rates, Gadgets, Withdrawals, Users, Crypto Wallets
 - Sales tab: view/filter sales, review/approve/reject, approve & pay (credits user wallet)
 - Rates tab: inline edit buy/sell rates for all assets
 - Gadgets tab: add/edit/delete gadget listings with image upload, pricing, features
 - Withdrawals tab: approve/reject/mark paid with bank/crypto details
 - Users tab: view all users, change roles, credit wallets
+- Crypto Wallets tab: add/edit/delete/toggle platform crypto receive addresses (network, address, label, active status)
 - Sales reps only see the Sales tab; admin sees all tabs
-- Admin APIs: GET /api/admin/gadgets, PUT /api/gadgets/:id, POST /api/admin/credit-wallet
+- Admin APIs: GET /api/admin/gadgets, PUT /api/gadgets/:id, POST /api/admin/credit-wallet, CRUD /api/admin/platform-wallets
+- Public API: GET /api/platform-wallets (returns only active wallets, shown on Trade page for crypto sales)
 
 ## Recent Changes
-- 2026-02-22: Comprehensive admin panel with 6 tabs (Overview, Sales, Rates, Gadgets, Withdrawals, Users)
+- 2026-02-22: Platform crypto wallet management — admin can add/edit/delete/toggle wallet addresses
+- 2026-02-22: Crypto Wallets tab added to admin panel (7th tab)
+- 2026-02-22: Trade/Sell page shows platform wallet addresses when selling crypto
+- 2026-02-22: platform_wallets table for storing receive addresses (network, address, label, isActive)
+- 2026-02-22: Comprehensive admin panel with 7 tabs (Overview, Sales, Rates, Gadgets, Withdrawals, Users, Crypto Wallets)
 - 2026-02-22: Admin credit wallet endpoint for paying users directly
 - 2026-02-22: Notifications page with activity feed from trades/withdrawals
 - 2026-02-22: Notification bell in sidebar for all roles

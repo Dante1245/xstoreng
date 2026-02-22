@@ -200,6 +200,11 @@ export const api = {
       path: '/api/platform-wallets' as const,
       responses: { 200: z.array(z.custom<PlatformWallet>()) }
     },
+    adminList: {
+      method: 'GET' as const,
+      path: '/api/admin/platform-wallets' as const,
+      responses: { 200: z.array(z.custom<PlatformWallet>()) }
+    },
     create: {
       method: 'POST' as const,
       path: '/api/admin/platform-wallets' as const,

@@ -3,7 +3,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { useTrades, useUpdateTradeStatus } from "@/hooks/use-trades";
 import { useRates, useUpdateRate } from "@/hooks/use-rates";
 import { useWithdrawals, useUpdateWithdrawalStatus } from "@/hooks/use-wallet";
-import { useAdminStats, useAdminGadgets, useUpdateGadget, useAdminCreditWallet, useUsers, useUpdateUserRole } from "@/hooks/use-admin";
+import { useAdminStats, useAdminGadgets, useUpdateGadget, useAdminCreditWallet, useUsers, useUpdateUserRole, useAdminPlatformWallets, useCreatePlatformWallet, useUpdatePlatformWallet, useDeletePlatformWallet } from "@/hooks/use-admin";
 import { useCreateGadgetListing, useUploadImages } from "@/hooks/use-gadgets";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -21,9 +21,9 @@ import { format } from "date-fns";
 import {
   BarChart3, ShoppingBag, DollarSign, Users as UsersIcon,
   Clock, TrendingUp, Edit, Plus, Wallet, X, Upload,
-  CheckCircle, XCircle, Eye, CreditCard, Smartphone
+  CheckCircle, XCircle, Eye, CreditCard, Smartphone, Coins, Trash2, Copy, ToggleLeft, ToggleRight
 } from "lucide-react";
-import type { GadgetListing, Trade } from "@shared/schema";
+import type { GadgetListing, Trade, PlatformWallet } from "@shared/schema";
 
 export default function AdminPage() {
   const { user } = useAuth();
@@ -51,6 +51,7 @@ export default function AdminPage() {
             {isAdmin && <TabsTrigger value="gadgets" className="flex-1 min-w-[100px]" data-testid="tab-gadgets">Gadgets</TabsTrigger>}
             {isAdmin && <TabsTrigger value="withdrawals" className="flex-1 min-w-[100px]" data-testid="tab-withdrawals">Withdrawals</TabsTrigger>}
             {isAdmin && <TabsTrigger value="users" className="flex-1 min-w-[100px]" data-testid="tab-users">Users</TabsTrigger>}
+            {isAdmin && <TabsTrigger value="wallets" className="flex-1 min-w-[100px]" data-testid="tab-wallets">Crypto Wallets</TabsTrigger>}
           </TabsList>
 
           {isAdmin && <TabsContent value="overview"><OverviewTab /></TabsContent>}
@@ -59,6 +60,7 @@ export default function AdminPage() {
           {isAdmin && <TabsContent value="gadgets"><GadgetsTab /></TabsContent>}
           {isAdmin && <TabsContent value="withdrawals"><WithdrawalsTab /></TabsContent>}
           {isAdmin && <TabsContent value="users"><UsersTab /></TabsContent>}
+          {isAdmin && <TabsContent value="wallets"><CryptoWalletsTab /></TabsContent>}
         </Tabs>
       </div>
     </DashboardLayout>
@@ -729,6 +731,166 @@ function UsersTab() {
           </div>
         </DialogContent>
       </Dialog>
+    </div>
+  );
+}
+
+function CryptoWalletsTab() {
+  const { data: wallets, isLoading } = useAdminPlatformWallets();
+  const createWallet = useCreatePlatformWallet();
+  const updateWallet = useUpdatePlatformWallet();
+  const deleteWallet = useDeletePlatformWallet();
+  const { toast } = useToast();
+
+  const [showCreate, setShowCreate] = useState(false);
+  const [editWallet, setEditWallet] = useState<PlatformWallet | null>(null);
+  const [network, setNetwork] = useState("");
+  const [walletAddress, setWalletAddress] = useState("");
+  const [label, setLabel] = useState("");
+
+  const resetForm = () => {
+    setNetwork(""); setWalletAddress(""); setLabel("");
+    setEditWallet(null); setShowCreate(false);
+  };
+
+  const loadWallet = (w: PlatformWallet) => {
+    setEditWallet(w);
+    setNetwork(w.network);
+    setWalletAddress(w.walletAddress);
+    setLabel(w.label);
+  };
+
+  const handleSave = () => {
+    if (!network || !walletAddress || !label) return;
+    if (editWallet) {
+      updateWallet.mutate({ id: editWallet.id, data: { network, walletAddress, label } }, {
+        onSuccess: () => resetForm()
+      });
+    } else {
+      createWallet.mutate({ network, walletAddress, label }, {
+        onSuccess: () => resetForm()
+      });
+    }
+  };
+
+  const handleToggle = (w: PlatformWallet) => {
+    updateWallet.mutate({ id: w.id, data: { isActive: !w.isActive } });
+  };
+
+  const handleCopy = (address: string) => {
+    navigator.clipboard.writeText(address);
+    toast({ title: "Copied", description: "Wallet address copied to clipboard." });
+  };
+
+  const showForm = showCreate || editWallet;
+
+  return (
+    <div className="space-y-4 mt-4">
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-xl font-bold">Platform Crypto Wallets</h2>
+          <p className="text-sm text-muted-foreground">Wallet addresses where traders send crypto for sales</p>
+        </div>
+        {!showForm && (
+          <Button onClick={() => { resetForm(); setShowCreate(true); }} data-testid="button-add-wallet">
+            <Plus className="w-4 h-4 mr-1" /> Add Wallet
+          </Button>
+        )}
+      </div>
+
+      {showForm && (
+        <Card className="border-primary/30">
+          <CardHeader>
+            <CardTitle>{editWallet ? "Edit Wallet" : "Add New Wallet"}</CardTitle>
+            <CardDescription>{editWallet ? "Update wallet address details" : "Add a new crypto wallet for receiving funds"}</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div>
+                <label className="text-sm font-medium">Network</label>
+                <Select value={network} onValueChange={setNetwork}>
+                  <SelectTrigger data-testid="select-wallet-network"><SelectValue placeholder="Select network" /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Bitcoin">Bitcoin (BTC)</SelectItem>
+                    <SelectItem value="Ethereum">Ethereum (ETH)</SelectItem>
+                    <SelectItem value="USDT (TRC20)">USDT (TRC20)</SelectItem>
+                    <SelectItem value="USDT (ERC20)">USDT (ERC20)</SelectItem>
+                    <SelectItem value="USDT (BEP20)">USDT (BEP20)</SelectItem>
+                    <SelectItem value="BNB">BNB (BSC)</SelectItem>
+                    <SelectItem value="Solana">Solana (SOL)</SelectItem>
+                    <SelectItem value="Litecoin">Litecoin (LTC)</SelectItem>
+                    <SelectItem value="Other">Other</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <label className="text-sm font-medium">Label</label>
+                <Input value={label} onChange={e => setLabel(e.target.value)} placeholder="e.g., Main BTC Wallet" data-testid="input-wallet-label" />
+              </div>
+              <div className="md:col-span-1">
+                <label className="text-sm font-medium">Wallet Address</label>
+                <Input value={walletAddress} onChange={e => setWalletAddress(e.target.value)} placeholder="Enter wallet address" className="font-mono text-xs" data-testid="input-wallet-address" />
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <Button onClick={handleSave} disabled={createWallet.isPending || updateWallet.isPending || !network || !walletAddress || !label} data-testid="button-save-wallet">
+                {editWallet ? "Update Wallet" : "Add Wallet"}
+              </Button>
+              <Button variant="outline" onClick={resetForm} data-testid="button-cancel-wallet">Cancel</Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {isLoading ? (
+        <Card><CardContent className="py-10 text-center text-muted-foreground">Loading wallets...</CardContent></Card>
+      ) : wallets && wallets.length > 0 ? (
+        <div className="space-y-3">
+          {wallets.map(w => (
+            <Card key={w.id} data-testid={`card-wallet-${w.id}`} className={!w.isActive ? "opacity-60" : ""}>
+              <CardContent className="p-4">
+                <div className="flex flex-col md:flex-row justify-between gap-4">
+                  <div className="flex items-start gap-3">
+                    <div className="p-2 rounded-lg bg-primary/10">
+                      <Coins className="w-5 h-5 text-primary" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="font-bold">{w.label}</span>
+                        <Badge variant="outline" className="text-xs">{w.network}</Badge>
+                        <Badge variant={w.isActive ? "default" : "secondary"} className="text-xs">
+                          {w.isActive ? "Active" : "Inactive"}
+                        </Badge>
+                      </div>
+                      <div className="flex items-center gap-2 mt-1">
+                        <p className="text-sm font-mono text-muted-foreground truncate max-w-[300px]">{w.walletAddress}</p>
+                        <Button variant="ghost" size="icon" onClick={() => handleCopy(w.walletAddress)} data-testid={`button-copy-wallet-${w.id}`}>
+                          <Copy className="w-3 h-3" />
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    <Button variant="outline" size="sm" onClick={() => handleToggle(w)} data-testid={`button-toggle-wallet-${w.id}`}>
+                      {w.isActive ? <ToggleRight className="w-4 h-4 mr-1 text-green-400" /> : <ToggleLeft className="w-4 h-4 mr-1" />}
+                      {w.isActive ? "Deactivate" : "Activate"}
+                    </Button>
+                    <Button variant="outline" size="sm" onClick={() => loadWallet(w)} data-testid={`button-edit-wallet-${w.id}`}>
+                      <Edit className="w-3 h-3 mr-1" /> Edit
+                    </Button>
+                    <Button variant="destructive" size="sm" onClick={() => deleteWallet.mutate(w.id)} data-testid={`button-delete-wallet-${w.id}`}>
+                      <Trash2 className="w-3 h-3 mr-1" /> Delete
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      ) : (
+        <Card><CardContent className="py-10 text-center text-muted-foreground">No crypto wallets added yet. Click "Add Wallet" to add your first receive address.</CardContent></Card>
+      )}
     </div>
   );
 }
