@@ -158,7 +158,7 @@ export default function GadgetsPage() {
             />
           </div>
           <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-            <SelectTrigger className="w-[160px]" data-testid="select-filter-category">
+            <SelectTrigger className="w-full sm:w-[160px]" data-testid="select-filter-category">
               <SelectValue placeholder="Category" />
             </SelectTrigger>
             <SelectContent>
@@ -172,7 +172,7 @@ export default function GadgetsPage() {
             </SelectContent>
           </Select>
           <Select value={conditionFilter} onValueChange={setConditionFilter}>
-            <SelectTrigger className="w-[160px]" data-testid="select-filter-condition">
+            <SelectTrigger className="w-full sm:w-[160px]" data-testid="select-filter-condition">
               <SelectValue placeholder="Condition" />
             </SelectTrigger>
             <SelectContent>

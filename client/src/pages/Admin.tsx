@@ -202,30 +202,30 @@ function SalesTab() {
                     )}
                   </div>
 
-                  <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex items-center gap-2 flex-wrap shrink-0">
                     {trade.status === 'pending' && (
                       <>
                         <Button size="sm" onClick={() => updateStatus.mutate({ id: trade.id, status: 'reviewing' })} data-testid={`button-review-${trade.id}`}>
-                          <Eye className="w-4 h-4 mr-1" /> Review
+                          <Eye className="w-4 h-4 mr-1" /> <span className="hidden sm:inline">Review</span>
                         </Button>
                         <Button size="sm" variant="destructive" onClick={() => updateStatus.mutate({ id: trade.id, status: 'rejected' })} data-testid={`button-reject-${trade.id}`}>
-                          <XCircle className="w-4 h-4 mr-1" /> Reject
+                          <XCircle className="w-4 h-4 mr-1" /> <span className="hidden sm:inline">Reject</span>
                         </Button>
                       </>
                     )}
                     {trade.status === 'reviewing' && (
                       <>
                         <Button size="sm" className="bg-green-600" onClick={() => handleApproveAndPay(trade)} data-testid={`button-approve-${trade.id}`}>
-                          <CheckCircle className="w-4 h-4 mr-1" /> Approve & Pay
+                          <CheckCircle className="w-4 h-4 mr-1" /> <span className="hidden sm:inline">Approve & Pay</span>
                         </Button>
                         <Button size="sm" variant="destructive" onClick={() => updateStatus.mutate({ id: trade.id, status: 'rejected' })} data-testid={`button-reject-${trade.id}`}>
-                          <XCircle className="w-4 h-4 mr-1" /> Reject
+                          <XCircle className="w-4 h-4 mr-1" /> <span className="hidden sm:inline">Reject</span>
                         </Button>
                       </>
                     )}
                     {trade.status === 'approved' && (
                       <Button size="sm" onClick={() => updateStatus.mutate({ id: trade.id, status: 'completed' })} data-testid={`button-complete-${trade.id}`}>
-                        <CheckCircle className="w-4 h-4 mr-1" /> Mark Complete
+                        <CheckCircle className="w-4 h-4 mr-1" /> <span className="hidden sm:inline">Mark Complete</span>
                       </Button>
                     )}
                   </div>

@@ -86,7 +86,7 @@ export default function WalletPage() {
           transition={{ delay: 0.1 }}
         >
           <TiltCard className="rounded-3xl" tiltAmount={4} scale={1.01}>
-            <div className="bg-gradient-to-r from-red-600 via-red-500 to-red-500 rounded-3xl p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-2xl shadow-red-200/40 shine-effect relative overflow-hidden">
+            <div className="bg-gradient-to-r from-red-600 via-red-500 to-red-500 rounded-3xl p-5 sm:p-8 flex flex-col md:flex-row items-center justify-between gap-4 sm:gap-6 shadow-2xl shadow-red-200/40 shine-effect relative overflow-hidden">
               <div className="absolute top-0 right-0 w-48 h-48 bg-white/10 blur-[80px] rounded-full pointer-events-none" />
               <div className="absolute bottom-0 left-0 w-36 h-36 bg-red-300/15 blur-[60px] rounded-full pointer-events-none" />
               <div className="relative z-10">
@@ -94,7 +94,7 @@ export default function WalletPage() {
                   <Sparkles className="w-3.5 h-3.5" />
                   Available Balance
                 </p>
-                <h2 className="text-5xl font-bold font-display text-white" data-testid="text-wallet-balance">
+                <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold font-display text-white" data-testid="text-wallet-balance">
                   <AnimatedCounter
                     value={Number(wallet?.balance || 0)}
                     prefix="₦ "
@@ -234,20 +234,22 @@ export default function WalletPage() {
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.3 + i * 0.05 }}
-                      className="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-100 hover:border-gray-200 hover:shadow-sm transition-all duration-200 cursor-default"
+                      className="flex items-center justify-between gap-2 p-3 sm:p-4 bg-gray-50 rounded-xl border border-gray-100 hover:border-gray-200 hover:shadow-sm transition-all duration-200 cursor-default"
                     >
-                      <div className="flex items-center gap-4">
-                        <div className="p-3 bg-red-50 rounded-xl text-red-500">
-                          {w.payoutMethod === 'bank' ? <Landmark className="w-5 h-5" /> : <WalletIcon className="w-5 h-5" />}
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
+                        <div className="p-2 sm:p-3 bg-red-50 rounded-xl text-red-500 shrink-0">
+                          {w.payoutMethod === 'bank' ? <Landmark className="w-4 h-4 sm:w-5 sm:h-5" /> : <WalletIcon className="w-4 h-4 sm:w-5 sm:h-5" />}
                         </div>
-                        <div>
-                          <p className="font-bold text-gray-800">₦{Number(w.amount).toLocaleString()}</p>
+                        <div className="min-w-0">
+                          <p className="font-bold text-gray-800 text-sm sm:text-base">₦{Number(w.amount).toLocaleString()}</p>
                           <p className="text-xs text-gray-400">
                             {format(new Date(w.createdAt), 'MMM dd, yyyy HH:mm')}
                           </p>
                         </div>
                       </div>
-                      <StatusBadge status={w.status} />
+                      <div className="shrink-0">
+                        <StatusBadge status={w.status} />
+                      </div>
                     </motion.div>
                   ))}
                 </div>

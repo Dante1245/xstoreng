@@ -278,7 +278,7 @@ export default function AuthPage() {
             </motion.div>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-8 relative">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-8 relative">
             <div className="hidden md:block absolute top-7 left-[12.5%] right-[12.5%] h-0.5 bg-gradient-to-r from-red-200 via-red-300 to-red-200 opacity-50" />
             <StepCard number={1} title="Create Account" description="Sign up with Google, Apple, or your email. It takes less than a minute." icon={Users} />
             <StepCard number={2} title="Choose Action" description="Select whether you want to sell gift cards, sell crypto, or shop for gadgets." icon={ArrowUpRight} />
@@ -518,14 +518,14 @@ function StepCard({ number, title, description, icon: Icon }: { number: number; 
       className="text-center relative z-10"
       data-testid={`card-step-${number}`}
     >
-      <TiltCard className="inline-block rounded-2xl mb-4" tiltAmount={15} glareEnabled={false}>
-        <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-red-500 to-red-600 text-white flex items-center justify-center shadow-lg shadow-red-200/40 shine-effect">
-          <Icon className="w-6 h-6" />
+      <TiltCard className="inline-block rounded-xl sm:rounded-2xl mb-3 sm:mb-4" tiltAmount={15} glareEnabled={false}>
+        <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-gradient-to-br from-red-500 to-red-600 text-white flex items-center justify-center shadow-lg shadow-red-200/40 shine-effect">
+          <Icon className="w-4 h-4 sm:w-6 sm:h-6" />
         </div>
       </TiltCard>
-      <div className="text-xs font-bold text-red-500 mb-2">Step {number}</div>
-      <h3 className="text-lg font-bold mb-2 text-gray-800">{title}</h3>
-      <p className="text-sm text-gray-500">{description}</p>
+      <div className="text-xs font-bold text-red-500 mb-1 sm:mb-2">Step {number}</div>
+      <h3 className="text-sm sm:text-lg font-bold mb-1 sm:mb-2 text-gray-800">{title}</h3>
+      <p className="text-xs sm:text-sm text-gray-500 leading-relaxed">{description}</p>
     </motion.div>
   );
 }

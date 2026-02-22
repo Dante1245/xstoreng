@@ -189,18 +189,18 @@ export default function Dashboard() {
                         transition={{ delay: 0.6 + i * 0.05 }}
                         className="flex items-center justify-between p-4 bg-gray-50/80 rounded-xl hover:bg-gray-100/80 transition-all duration-200 border border-gray-100/50 hover:border-gray-200 hover:shadow-sm cursor-default"
                       >
-                        <div className="flex items-center gap-4">
-                          <div className="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center text-red-600 font-bold text-xs">
+                        <div className="flex items-center gap-3 min-w-0 flex-1">
+                          <div className="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center text-red-600 font-bold text-xs shrink-0">
                             {trade.assetName.substring(0, 2)}
                           </div>
-                          <div>
-                            <p className="font-semibold text-gray-800 text-sm">{trade.assetName} ({trade.assetType})</p>
+                          <div className="min-w-0">
+                            <p className="font-semibold text-gray-800 text-sm truncate">{trade.assetName} ({trade.assetType})</p>
                             <p className="text-xs text-gray-400">
                               {format(new Date(trade.createdAt), 'MMM dd, HH:mm')}
                             </p>
                           </div>
                         </div>
-                        <div className="text-right">
+                        <div className="text-right shrink-0">
                           <p className="font-mono font-bold text-gray-900 text-sm">₦{Number(trade.ngnAmount).toLocaleString()}</p>
                           <StatusBadge status={trade.status} />
                         </div>
@@ -239,16 +239,16 @@ export default function Dashboard() {
                         transition={{ delay: 0.7 + i * 0.05 }}
                         className="flex items-center justify-between p-3 border-b border-gray-100 last:border-0"
                       >
-                        <div className="flex items-center gap-3">
-                          <div className={`p-2 rounded-lg ${tx.type === 'credit' ? 'bg-green-50 text-green-500' : 'bg-red-50 text-red-500'}`}>
+                        <div className="flex items-center gap-3 min-w-0 flex-1">
+                          <div className={`p-2 rounded-lg shrink-0 ${tx.type === 'credit' ? 'bg-green-50 text-green-500' : 'bg-red-50 text-red-500'}`}>
                             {tx.type === 'credit' ? <ArrowDownLeft className="w-4 h-4" /> : <ArrowUpRight className="w-4 h-4" />}
                           </div>
-                          <div>
-                            <p className="text-sm font-medium text-gray-700">{tx.description}</p>
+                          <div className="min-w-0">
+                            <p className="text-sm font-medium text-gray-700 truncate">{tx.description}</p>
                             <p className="text-xs text-gray-400">{format(new Date(tx.createdAt), 'MMM dd, HH:mm')}</p>
                           </div>
                         </div>
-                        <span className={`font-mono font-medium ${tx.type === 'credit' ? 'text-green-600' : 'text-gray-700'}`}>
+                        <span className={`font-mono font-medium shrink-0 text-sm ${tx.type === 'credit' ? 'text-green-600' : 'text-gray-700'}`}>
                           {tx.type === 'credit' ? '+' : '-'}₦{Number(tx.amount).toLocaleString()}
                         </span>
                       </motion.div>
