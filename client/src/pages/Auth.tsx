@@ -50,7 +50,17 @@ export default function AuthPage() {
   );
 
   return (
-    <div className="min-h-screen bg-white text-gray-900 overflow-x-hidden">
+    <div className="min-h-screen bg-white text-gray-900 overflow-x-hidden relative">
+      <div className="fixed inset-0 z-0">
+        <img
+          src={landingBg}
+          alt=""
+          className="w-full h-full object-cover"
+          style={{ opacity: 0.1 }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-white/50 via-white/30 to-white/60" />
+      </div>
+
       <nav className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-xl border-b border-gray-100 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
           <h1 className="text-xl font-bold font-display text-gradient" data-testid="text-logo">XspaceNG</h1>
@@ -71,16 +81,6 @@ export default function AuthPage() {
       </nav>
 
       <section className="relative min-h-screen flex items-center justify-center pt-16 overflow-hidden">
-        <div className="absolute inset-0 z-0">
-          <img
-            src={landingBg}
-            alt=""
-            className="w-full h-full object-cover"
-            style={{ opacity: 0.12 }}
-          />
-          <div className="absolute inset-0 bg-gradient-to-b from-white/60 via-white/40 to-white/80" />
-        </div>
-
         <div className="absolute inset-0 overflow-hidden pointer-events-none z-[1]">
           <div className="absolute top-[10%] left-[-5%] w-[50%] h-[50%] bg-blue-100/40 rounded-full blur-[150px] morph-blob" />
           <div className="absolute bottom-[10%] right-[-5%] w-[40%] h-[40%] bg-cyan-100/40 rounded-full blur-[150px] morph-blob" style={{ animationDelay: '-3s' }} />
@@ -197,7 +197,7 @@ export default function AuthPage() {
         </motion.div>
       </section>
 
-      <section id="features" className="py-12 sm:py-16 md:py-24 relative">
+      <section id="features" className="py-12 sm:py-16 md:py-24 relative z-[1]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <motion.div
@@ -249,7 +249,7 @@ export default function AuthPage() {
         </div>
       </section>
 
-      <section id="how-it-works" className="py-12 sm:py-16 md:py-24 bg-gradient-to-b from-gray-50 to-white relative overflow-hidden">
+      <section id="how-it-works" className="py-12 sm:py-16 md:py-24 bg-gradient-to-b from-white/70 to-white/50 backdrop-blur-[2px] relative overflow-hidden z-[1]">
         <div className="absolute top-0 right-0 w-72 h-72 bg-blue-50/50 rounded-full blur-[120px] pointer-events-none" />
         <div className="absolute bottom-0 left-0 w-72 h-72 bg-cyan-50/50 rounded-full blur-[120px] pointer-events-none" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -278,7 +278,7 @@ export default function AuthPage() {
         </div>
       </section>
 
-      <section id="rates" className="py-12 sm:py-16 md:py-24">
+      <section id="rates" className="py-12 sm:py-16 md:py-24 relative z-[1]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <motion.div
@@ -316,7 +316,7 @@ export default function AuthPage() {
         </div>
       </section>
 
-      <section className="py-12 sm:py-16 md:py-24 bg-gradient-to-b from-gray-50 to-white">
+      <section className="py-12 sm:py-16 md:py-24 bg-gradient-to-b from-white/70 to-white/50 backdrop-blur-[2px] relative z-[1]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
             <motion.div
@@ -339,7 +339,7 @@ export default function AuthPage() {
         </div>
       </section>
 
-      <section ref={authRef} className="py-12 sm:py-16 md:py-24 relative" id="auth">
+      <section ref={authRef} className="py-12 sm:py-16 md:py-24 relative z-[1]" id="auth">
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           <div className="absolute top-[20%] left-[10%] w-[30%] h-[30%] bg-blue-100/50 rounded-full blur-[120px] morph-blob" />
           <div className="absolute bottom-[20%] right-[10%] w-[30%] h-[30%] bg-cyan-100/50 rounded-full blur-[120px] morph-blob" style={{ animationDelay: '-4s' }} />
@@ -429,7 +429,7 @@ export default function AuthPage() {
         </div>
       </section>
 
-      <footer className="py-12 border-t border-gray-100 bg-gray-50">
+      <footer className="py-12 border-t border-gray-100/80 bg-white/70 backdrop-blur-sm relative z-[1]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8 mb-8">
             <div>
