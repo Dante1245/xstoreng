@@ -42,7 +42,7 @@ export default function AuthPage() {
               XspaceNG
             </h1>
             <p className="text-muted-foreground">
-              The Premium Choice for Crypto Trading in Nigeria
+              Sell Gift Cards, Trade Crypto & Buy Gadgets
             </p>
           </div>
 

@@ -49,7 +49,7 @@ export function Sidebar() {
           XspaceNG
         </h1>
         <p className="text-xs text-muted-foreground mt-1 font-medium">
-          Premium Crypto Trading
+          Trade & Shop
         </p>
       </div>
 

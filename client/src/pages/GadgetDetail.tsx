@@ -5,7 +5,7 @@ import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, MessageCircle, Check, Smartphone, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, ShoppingCart, Check, Smartphone, ChevronLeft, ChevronRight } from "lucide-react";
 import { Link, useParams } from "wouter";
 
 const CONDITION_LABELS: Record<string, string> = {
@@ -171,8 +171,8 @@ export default function GadgetDetailPage() {
               </div>
             )}
 
-            <Button className="w-full h-12 text-lg font-bold bg-primary text-primary-foreground hover:bg-primary/90" data-testid="button-contact-seller">
-              <MessageCircle className="w-5 h-5 mr-2" /> Contact Seller
+            <Button className="w-full h-12 text-lg font-bold bg-primary text-primary-foreground hover:bg-primary/90" data-testid="button-add-to-cart">
+              <ShoppingCart className="w-5 h-5 mr-2" /> Add to Cart
             </Button>
           </div>
         </div>
