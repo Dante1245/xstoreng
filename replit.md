@@ -45,7 +45,8 @@ server/
 
 client/src/
   pages/             - Auth, Dashboard, Trade (Sell), Wallet, Gadgets, GadgetDetail, Admin, Notifications, Profile, History
-  components/        - DashboardLayout, Sidebar, MobileNav, RateTicker, StatusBadge
+  components/layout/ - DashboardLayout, Sidebar, MobileNav (user app), AdminLayout, AdminSidebar, AdminMobileNav (admin panel)
+  components/        - RateTicker, StatusBadge
   hooks/             - use-auth, use-trades, use-wallet, use-rates, use-chat, use-gadgets, use-admin, use-profile
 ```
 
@@ -68,15 +69,20 @@ client/src/
 - Navigation: "Sell Cards/Crypto" and "Buy Gadgets"
 - Admin/Sales labels: "Manage Sales", "Active Sales"
 
-## Admin Panel
-- Comprehensive tabbed admin dashboard at /admin with: Overview, Sales, Rates, Gadgets, Withdrawals, Users, Crypto Wallets
-- Sales tab: view/filter sales, review/approve/reject, approve & pay (credits user wallet)
-- Rates tab: inline edit buy/sell rates for all assets
-- Gadgets tab: add/edit/delete gadget listings with image upload, pricing, features
-- Withdrawals tab: approve/reject/mark paid with bank/crypto details
-- Users tab: view all users with profile info, verification badges, expandable details, change roles, credit wallets
-- Crypto Wallets tab: add/edit/delete/toggle platform crypto receive addresses (network, address, label, active status)
-- Sales reps only see the Sales tab; admin sees all tabs
+## Admin Panel (Separate Site)
+- Admin panel is a fully separate website with its own layout, sidebar, and dark theme (gray-900 sidebar)
+- Completely independent from the user-facing app — no shared navigation
+- Route-based sections instead of tabs: /admin, /admin/sales, /admin/rates, /admin/gadgets, /admin/withdrawals, /admin/users, /admin/wallets
+- Admin layout: AdminLayout + AdminSidebar (dark theme) + AdminMobileNav
+- User layout: DashboardLayout + Sidebar (white theme) + MobileNav
+- "Back to App" link in admin sidebar returns to user dashboard
+- Sales: view/filter sales, review/approve/reject, approve & pay (credits user wallet)
+- Rates: inline edit buy/sell rates for all assets
+- Gadgets: add/edit/delete gadget listings with image upload, pricing, features
+- Withdrawals: approve/reject/mark paid with bank/crypto details
+- Users: view all users with profile info, verification badges, expandable details, change roles, credit wallets
+- Crypto Wallets: add/edit/delete/toggle platform crypto receive addresses (network, address, label, active status)
+- Sales reps only see Overview and Sales sections; admin sees all sections
 - Admin APIs: GET /api/admin/gadgets, PUT /api/gadgets/:id, POST /api/admin/credit-wallet, CRUD /api/admin/platform-wallets
 - Public API: GET /api/platform-wallets (returns only active wallets, shown on Trade page for crypto sales)
 
@@ -107,6 +113,7 @@ client/src/
 - Permissions-Policy header restricts camera, microphone, geolocation
 
 ## Recent Changes
+- 2026-02-22: Admin panel separated into standalone site — own layout, dark sidebar, route-based navigation, removed from user app
 - 2026-02-22: Production-ready polish — compression, static caching, 3D cube loader, verification rate limiting, lazy loading, session cleanup
 - 2026-02-22: Auth flow hardened — 8s timeout, AbortController, graceful error handling, faster loading
 - 2026-02-22: 3D loading animations — rotating cube loader with bouncing dots across all pages

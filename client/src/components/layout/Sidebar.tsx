@@ -6,8 +6,6 @@ import {
   ArrowLeftRight, 
   History, 
   LogOut, 
-  ShieldCheck,
-  MessageSquare,
   Smartphone,
   Bell,
   UserCircle,
@@ -21,7 +19,7 @@ export function Sidebar() {
   
   const role = user?.role || "customer";
 
-  const customerLinks = [
+  const links = [
     { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
     { href: "/trade", label: "Sell Cards/Crypto", icon: ArrowLeftRight },
     { href: "/gadgets", label: "Buy Gadgets", icon: Smartphone },
@@ -30,25 +28,6 @@ export function Sidebar() {
     { href: "/profile", label: "My Profile", icon: UserCircle },
     { href: "/notifications", label: "Notifications", icon: Bell },
   ];
-
-  const adminLinks = [
-    { href: "/admin", label: "Admin Panel", icon: ShieldCheck },
-    { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-    { href: "/gadgets", label: "Buy Gadgets", icon: Smartphone },
-    { href: "/wallet", label: "Wallet", icon: Wallet },
-    { href: "/history", label: "History", icon: History },
-    { href: "/profile", label: "My Profile", icon: UserCircle },
-    { href: "/notifications", label: "Notifications", icon: Bell },
-  ];
-
-  const salesLinks = [
-    { href: "/sales", label: "Sales Dashboard", icon: LayoutDashboard },
-    { href: "/sales/trades", label: "Active Sales", icon: MessageSquare },
-    { href: "/profile", label: "My Profile", icon: UserCircle },
-    { href: "/notifications", label: "Notifications", icon: Bell },
-  ];
-
-  const links = role === 'admin' ? adminLinks : role === 'sales_rep' ? salesLinks : customerLinks;
 
   return (
     <div className="hidden md:flex flex-col w-64 bg-white border-r border-gray-200/80 h-screen sticky top-0 shadow-sm">

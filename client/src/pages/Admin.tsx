@@ -5,7 +5,7 @@ import { useRates, useUpdateRate } from "@/hooks/use-rates";
 import { useWithdrawals, useUpdateWithdrawalStatus } from "@/hooks/use-wallet";
 import { useAdminStats, useAdminGadgets, useUpdateGadget, useAdminCreditWallet, useUsers, useUpdateUserRole, useAdminPlatformWallets, useCreatePlatformWallet, useUpdatePlatformWallet, useDeletePlatformWallet } from "@/hooks/use-admin";
 import { useCreateGadgetListing, useUploadImages } from "@/hooks/use-gadgets";
-import { DashboardLayout } from "@/components/layout/DashboardLayout";
+import { AdminLayout } from "@/components/layout/AdminLayout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,8 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { Redirect } from "wouter";
 import { format } from "date-fns";
@@ -25,45 +24,53 @@ import {
 } from "lucide-react";
 import type { GadgetListing, Trade, PlatformWallet } from "@shared/schema";
 
-export default function AdminPage() {
+export default function AdminPage({ section = "overview" }: { section?: string }) {
   const { user } = useAuth();
-  const { toast } = useToast();
   const role = user?.role || 'customer';
   const isAdmin = role === 'admin';
+  const isSalesRep = role === 'sales_rep';
 
   if (user && role !== 'admin' && role !== 'sales_rep') {
     return <Redirect to="/dashboard" />;
   }
 
+  const activeSection = isSalesRep ? (section === 'overview' ? 'sales' : section) : section;
+
+  const renderSection = () => {
+    switch (activeSection) {
+      case 'overview': return <OverviewTab />;
+      case 'sales': return <SalesTab />;
+      case 'rates': return isAdmin ? <RatesTab /> : <Redirect to="/admin" />;
+      case 'gadgets': return isAdmin ? <GadgetsTab /> : <Redirect to="/admin" />;
+      case 'withdrawals': return isAdmin ? <WithdrawalsTab /> : <Redirect to="/admin" />;
+      case 'users': return isAdmin ? <UsersTab /> : <Redirect to="/admin" />;
+      case 'wallets': return isAdmin ? <CryptoWalletsTab /> : <Redirect to="/admin" />;
+      default: return <OverviewTab />;
+    }
+  };
+
+  const sectionTitles: Record<string, { title: string; desc: string }> = {
+    overview: { title: isAdmin ? 'Admin Dashboard' : 'Sales Dashboard', desc: isAdmin ? 'Platform overview and quick stats.' : 'View and manage active sales.' },
+    sales: { title: 'Manage Sales', desc: 'Review, approve, and process sale requests.' },
+    rates: { title: 'Exchange Rates', desc: 'Update buying rates for gift cards and crypto.' },
+    gadgets: { title: 'Gadget Listings', desc: 'Add, edit, and manage gadgets in the marketplace.' },
+    withdrawals: { title: 'Withdrawals', desc: 'Process and manage user withdrawal requests.' },
+    users: { title: 'User Management', desc: 'View users, change roles, and credit wallets.' },
+    wallets: { title: 'Crypto Wallets', desc: 'Manage platform crypto receive addresses.' },
+  };
+
+  const { title, desc } = sectionTitles[activeSection] || sectionTitles.overview;
+
   return (
-    <DashboardLayout>
+    <AdminLayout>
       <div className="space-y-6">
         <div>
-          <h1 className="text-3xl font-bold font-display" data-testid="text-admin-title">{isAdmin ? 'Admin Dashboard' : 'Sales Dashboard'}</h1>
-          <p className="text-muted-foreground">{isAdmin ? 'Manage platform operations, sales, rates, gadgets, and users.' : 'View and manage active sales.'}</p>
+          <h1 className="text-2xl sm:text-3xl font-bold font-display" data-testid="text-admin-title">{title}</h1>
+          <p className="text-muted-foreground text-sm">{desc}</p>
         </div>
-
-        <Tabs defaultValue={isAdmin ? "overview" : "sales"} className="w-full">
-          <TabsList className="w-full flex flex-wrap h-auto gap-1 bg-gray-100/80 p-1 rounded-xl" data-testid="admin-tabs">
-            {isAdmin && <TabsTrigger value="overview" className="flex-1 min-w-[70px] sm:min-w-[100px] text-xs sm:text-sm" data-testid="tab-overview">Overview</TabsTrigger>}
-            <TabsTrigger value="sales" className="flex-1 min-w-[70px] sm:min-w-[100px] text-xs sm:text-sm" data-testid="tab-sales">Sales</TabsTrigger>
-            {isAdmin && <TabsTrigger value="rates" className="flex-1 min-w-[70px] sm:min-w-[100px] text-xs sm:text-sm" data-testid="tab-rates">Rates</TabsTrigger>}
-            {isAdmin && <TabsTrigger value="gadgets" className="flex-1 min-w-[70px] sm:min-w-[100px] text-xs sm:text-sm" data-testid="tab-gadgets">Gadgets</TabsTrigger>}
-            {isAdmin && <TabsTrigger value="withdrawals" className="flex-1 min-w-[70px] sm:min-w-[100px] text-xs sm:text-sm" data-testid="tab-withdrawals">Withdrawals</TabsTrigger>}
-            {isAdmin && <TabsTrigger value="users" className="flex-1 min-w-[70px] sm:min-w-[100px] text-xs sm:text-sm" data-testid="tab-users">Users</TabsTrigger>}
-            {isAdmin && <TabsTrigger value="wallets" className="flex-1 min-w-[70px] sm:min-w-[100px] text-xs sm:text-sm" data-testid="tab-wallets">Crypto Wallets</TabsTrigger>}
-          </TabsList>
-
-          {isAdmin && <TabsContent value="overview"><OverviewTab /></TabsContent>}
-          <TabsContent value="sales"><SalesTab /></TabsContent>
-          {isAdmin && <TabsContent value="rates"><RatesTab /></TabsContent>}
-          {isAdmin && <TabsContent value="gadgets"><GadgetsTab /></TabsContent>}
-          {isAdmin && <TabsContent value="withdrawals"><WithdrawalsTab /></TabsContent>}
-          {isAdmin && <TabsContent value="users"><UsersTab /></TabsContent>}
-          {isAdmin && <TabsContent value="wallets"><CryptoWalletsTab /></TabsContent>}
-        </Tabs>
+        {renderSection()}
       </div>
-    </DashboardLayout>
+    </AdminLayout>
   );
 }
 

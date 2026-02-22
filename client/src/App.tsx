@@ -12,13 +12,21 @@ import NotFound from "@/pages/not-found";
 const Dashboard = React.lazy(() => import("@/pages/Dashboard"));
 const TradePage = React.lazy(() => import("@/pages/Trade"));
 const WalletPage = React.lazy(() => import("@/pages/Wallet"));
-const AdminPage = React.lazy(() => import("@/pages/Admin"));
+const AdminPageLazy = React.lazy(() => import("@/pages/Admin"));
 const GadgetsPage = React.lazy(() => import("@/pages/Gadgets"));
 const SellGadgetPage = React.lazy(() => import("@/pages/SellGadget"));
 const GadgetDetailPage = React.lazy(() => import("@/pages/GadgetDetail"));
 const NotificationsPage = React.lazy(() => import("@/pages/Notifications"));
 const HistoryPage = React.lazy(() => import("@/pages/History"));
 const ProfilePage = React.lazy(() => import("@/pages/Profile"));
+
+const AdminOverview = () => <AdminPageLazy section="overview" />;
+const AdminSales = () => <AdminPageLazy section="sales" />;
+const AdminRates = () => <AdminPageLazy section="rates" />;
+const AdminGadgets = () => <AdminPageLazy section="gadgets" />;
+const AdminWithdrawals = () => <AdminPageLazy section="withdrawals" />;
+const AdminUsers = () => <AdminPageLazy section="users" />;
+const AdminWallets = () => <AdminPageLazy section="wallets" />;
 
 function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
   const { isAuthenticated, isLoading } = useAuth();
@@ -51,6 +59,42 @@ function ProtectedRoute({ component: Component }: { component: React.ComponentTy
   return <Component />;
 }
 
+function AdminProtectedRoute({ component: Component }: { component: React.ComponentType }) {
+  const { user, isAuthenticated, isLoading } = useAuth();
+
+  if (isLoading) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-screen bg-gray-950">
+        <div className="loader-3d-container">
+          <div className="loader-3d-cube">
+            <div className="face face-front shadow-lg">
+              <span className="text-white font-bold text-lg font-display">X</span>
+            </div>
+            <div className="face face-back shadow-lg" />
+            <div className="face face-left shadow-lg" />
+            <div className="face face-right shadow-lg" />
+          </div>
+        </div>
+        <div className="loader-3d-dots mt-6">
+          <span /><span /><span />
+        </div>
+        <p className="text-sm text-gray-400 mt-4 font-medium">Loading Admin...</p>
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <Redirect to="/" />;
+  }
+
+  const role = user?.role || 'customer';
+  if (role !== 'admin' && role !== 'sales_rep') {
+    return <Redirect to="/dashboard" />;
+  }
+
+  return <Component />;
+}
+
 const SuspenseFallback = () => (
   <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-red-50 via-white to-red-50/30">
     <div className="loader-3d-container">
@@ -76,7 +120,7 @@ function Router() {
     <Switch>
       <Route path="/" component={AuthPage} />
       
-      {/* Protected Routes */}
+      {/* Protected User Routes */}
       <Route path="/dashboard">
         <ProtectedRoute component={Dashboard} />
       </Route>
@@ -105,18 +149,27 @@ function Router() {
         <ProtectedRoute component={NotificationsPage} />
       </Route>
 
-      {/* Admin/Sales Routes */}
+      {/* Admin Panel (Separate Site) */}
       <Route path="/admin">
-        <ProtectedRoute component={AdminPage} />
+        <AdminProtectedRoute component={AdminOverview} />
       </Route>
-      <Route path="/admin/trades">
-        <ProtectedRoute component={AdminPage} />
+      <Route path="/admin/sales">
+        <AdminProtectedRoute component={AdminSales} />
       </Route>
-      <Route path="/sales">
-        <ProtectedRoute component={AdminPage} />
+      <Route path="/admin/rates">
+        <AdminProtectedRoute component={AdminRates} />
       </Route>
-      <Route path="/sales/trades">
-        <ProtectedRoute component={AdminPage} />
+      <Route path="/admin/gadgets">
+        <AdminProtectedRoute component={AdminGadgets} />
+      </Route>
+      <Route path="/admin/withdrawals">
+        <AdminProtectedRoute component={AdminWithdrawals} />
+      </Route>
+      <Route path="/admin/users">
+        <AdminProtectedRoute component={AdminUsers} />
+      </Route>
+      <Route path="/admin/wallets">
+        <AdminProtectedRoute component={AdminWallets} />
       </Route>
 
       <Route component={NotFound} />

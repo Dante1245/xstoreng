@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
-import { Menu, X, LayoutDashboard, Wallet, ArrowLeftRight, History, ShieldCheck, Users, Settings, MessageSquare, LogOut, Smartphone, Bell, UserCircle, BadgeCheck } from "lucide-react";
+import { Menu, LayoutDashboard, Wallet, ArrowLeftRight, History, LogOut, Smartphone, Bell, UserCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,7 @@ export function MobileNav() {
   
   const role = user?.role || "customer";
 
-  const customerLinks = [
+  const links = [
     { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
     { href: "/trade", label: "Sell Cards/Crypto", icon: ArrowLeftRight },
     { href: "/gadgets", label: "Buy Gadgets", icon: Smartphone },
@@ -22,25 +22,6 @@ export function MobileNav() {
     { href: "/profile", label: "My Profile", icon: UserCircle },
     { href: "/notifications", label: "Notifications", icon: Bell },
   ];
-
-  const adminLinks = [
-    { href: "/admin", label: "Admin Panel", icon: ShieldCheck },
-    { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-    { href: "/gadgets", label: "Buy Gadgets", icon: Smartphone },
-    { href: "/wallet", label: "Wallet", icon: Wallet },
-    { href: "/history", label: "History", icon: History },
-    { href: "/profile", label: "My Profile", icon: UserCircle },
-    { href: "/notifications", label: "Notifications", icon: Bell },
-  ];
-
-  const salesLinks = [
-    { href: "/sales", label: "Dashboard", icon: LayoutDashboard },
-    { href: "/sales/trades", label: "Active Sales", icon: MessageSquare },
-    { href: "/profile", label: "My Profile", icon: UserCircle },
-    { href: "/notifications", label: "Notifications", icon: Bell },
-  ];
-
-  const links = role === 'admin' ? adminLinks : role === 'sales_rep' ? salesLinks : customerLinks;
 
   return (
     <div className="md:hidden flex items-center justify-between p-4 border-b border-gray-200/80 bg-white/80 backdrop-blur-xl sticky top-0 z-50 shadow-sm">
