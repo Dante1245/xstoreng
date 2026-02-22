@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { 
   insertTradeSchema, insertWithdrawalSchema, insertChatMessageSchema, updatePlatformRateSchema,
-  Trade, Withdrawal, ChatMessage, WalletTransaction, PlatformRate
+  insertGadgetListingSchema,
+  Trade, Withdrawal, ChatMessage, WalletTransaction, PlatformRate, GadgetListing
 } from './schema';
 import { User } from './models/auth';
 
@@ -114,6 +115,35 @@ export const api = {
       path: '/api/rates/:assetName' as const,
       input: updatePlatformRateSchema.omit({ assetName: true }),
       responses: { 200: z.custom<PlatformRate>() }
+    }
+  },
+  gadgets: {
+    list: {
+      method: 'GET' as const,
+      path: '/api/gadgets' as const,
+      responses: { 200: z.array(z.custom<GadgetListing>()) }
+    },
+    myListings: {
+      method: 'GET' as const,
+      path: '/api/gadgets/mine' as const,
+      responses: { 200: z.array(z.custom<GadgetListing>()) }
+    },
+    get: {
+      method: 'GET' as const,
+      path: '/api/gadgets/:id' as const,
+      responses: { 200: z.custom<GadgetListing>(), 404: errorSchemas.notFound }
+    },
+    create: {
+      method: 'POST' as const,
+      path: '/api/gadgets' as const,
+      input: insertGadgetListingSchema,
+      responses: { 201: z.custom<GadgetListing>(), 400: errorSchemas.validation }
+    },
+    updateStatus: {
+      method: 'PATCH' as const,
+      path: '/api/gadgets/:id/status' as const,
+      input: z.object({ status: z.string() }),
+      responses: { 200: z.custom<GadgetListing>() }
     }
   },
   admin: {

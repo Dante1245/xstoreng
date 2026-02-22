@@ -11,6 +11,9 @@ import Dashboard from "@/pages/Dashboard";
 import TradePage from "@/pages/Trade";
 import WalletPage from "@/pages/Wallet";
 import AdminPage from "@/pages/Admin";
+import GadgetsPage from "@/pages/Gadgets";
+import SellGadgetPage from "@/pages/SellGadget";
+import GadgetDetailPage from "@/pages/GadgetDetail";
 import NotFound from "@/pages/not-found";
 
 function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
@@ -46,8 +49,16 @@ function Router() {
       <Route path="/wallet">
         <ProtectedRoute component={WalletPage} />
       </Route>
+      <Route path="/gadgets">
+        <ProtectedRoute component={GadgetsPage} />
+      </Route>
+      <Route path="/gadgets/sell">
+        <ProtectedRoute component={SellGadgetPage} />
+      </Route>
+      <Route path="/gadgets/:id">
+        <ProtectedRoute component={GadgetDetailPage} />
+      </Route>
       <Route path="/history">
-        {/* Reusing Dashboard for now, ideally separate page */}
         <ProtectedRoute component={Dashboard} />
       </Route>
 

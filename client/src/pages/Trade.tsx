@@ -42,13 +42,20 @@ export default function TradePage() {
   });
 
   const selectedAsset = form.watch("assetName");
+  const assetType = form.watch("assetType");
   const amount = form.watch("amount");
+
+  const filteredRates = rates?.filter(r => (r as any).category === assetType) || [];
+
+  useEffect(() => {
+    form.setValue("assetName", "");
+    setCalculatedAmount(0);
+  }, [assetType]);
 
   useEffect(() => {
     if (selectedAsset && amount && rates) {
       const rate = rates.find(r => r.assetName === selectedAsset);
       if (rate) {
-        // Simple logic: user is selling to us, so we use 'buyRate' (our buy price)
         setCalculatedAmount(Number(amount) * Number(rate.buyRate));
       }
     } else {
@@ -106,7 +113,7 @@ export default function TradePage() {
                           </FormControl>
                           <SelectContent>
                             <SelectItem value="crypto">Cryptocurrency</SelectItem>
-                            <SelectItem value="giftcard">Gift Card</SelectItem>
+                            <SelectItem value="gift_card">Gift Card</SelectItem>
                           </SelectContent>
                         </Select>
                         <FormMessage />
@@ -127,7 +134,7 @@ export default function TradePage() {
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
-                            {rates?.map((rate) => (
+                            {filteredRates.map((rate) => (
                               <SelectItem key={rate.id} value={rate.assetName}>
                                 {rate.assetName} (Rate: {rate.buyRate}/$)
                               </SelectItem>

@@ -1,8 +1,8 @@
 import { db } from "./db";
 import {
-  users, trades, walletTransactions, withdrawals, chatMessages, auditLogs, platformRates,
+  users, trades, walletTransactions, withdrawals, chatMessages, auditLogs, platformRates, gadgetListings,
   Trade, InsertTrade, Withdrawal, InsertWithdrawal, ChatMessage, InsertChatMessage,
-  WalletTransaction, PlatformRate
+  WalletTransaction, PlatformRate, GadgetListing, InsertGadgetListing
 } from "@shared/schema";
 import { User } from "@shared/models/auth";
 import { eq, desc, and } from "drizzle-orm";
@@ -22,8 +22,12 @@ export interface IStorage {
   getTradeMessages(tradeId: number): Promise<ChatMessage[]>;
   createMessage(message: InsertChatMessage & { tradeId: number, senderId: string }): Promise<ChatMessage>;
   getRates(): Promise<PlatformRate[]>;
-  updateRate(assetName: string, buyRate: string, sellRate: string): Promise<PlatformRate>;
+  updateRate(assetName: string, buyRate: string, sellRate: string, category?: string): Promise<PlatformRate>;
   getAdminStats(): Promise<{ totalVolume: number, pendingWithdrawals: number, activeUsers: number, activeTrades: number }>;
+  getGadgetListings(userId?: string): Promise<GadgetListing[]>;
+  getGadgetListing(id: number): Promise<GadgetListing | undefined>;
+  createGadgetListing(listing: InsertGadgetListing & { userId: string }): Promise<GadgetListing>;
+  updateGadgetListingStatus(id: number, status: string): Promise<GadgetListing>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -161,12 +165,14 @@ export class DatabaseStorage implements IStorage {
     return await db.select().from(platformRates);
   }
 
-  async updateRate(assetName: string, buyRate: string, sellRate: string) {
+  async updateRate(assetName: string, buyRate: string, sellRate: string, category?: string) {
+    const values: any = { assetName, buyRate, sellRate };
+    if (category) values.category = category;
     const [rate] = await db.insert(platformRates)
-      .values({ assetName, buyRate, sellRate })
+      .values(values)
       .onConflictDoUpdate({
         target: platformRates.assetName,
-        set: { buyRate, sellRate, updatedAt: new Date() }
+        set: { buyRate, sellRate, updatedAt: new Date(), ...(category ? { category } : {}) }
       })
       .returning();
     return rate;
@@ -186,6 +192,28 @@ export class DatabaseStorage implements IStorage {
     const activeTrades = allTrades.filter(t => ['pending', 'reviewing', 'verified'].includes(t.status)).length;
     
     return { totalVolume, pendingWithdrawals, activeUsers, activeTrades };
+  }
+
+  async getGadgetListings(userId?: string) {
+    if (userId) {
+      return await db.select().from(gadgetListings).where(eq(gadgetListings.userId, userId)).orderBy(desc(gadgetListings.createdAt));
+    }
+    return await db.select().from(gadgetListings).orderBy(desc(gadgetListings.createdAt));
+  }
+
+  async getGadgetListing(id: number) {
+    const [listing] = await db.select().from(gadgetListings).where(eq(gadgetListings.id, id));
+    return listing;
+  }
+
+  async createGadgetListing(listing: InsertGadgetListing & { userId: string }) {
+    const [newListing] = await db.insert(gadgetListings).values(listing).returning();
+    return newListing;
+  }
+
+  async updateGadgetListingStatus(id: number, status: string) {
+    const [updated] = await db.update(gadgetListings).set({ status, updatedAt: new Date() }).where(eq(gadgetListings.id, id)).returning();
+    return updated;
   }
 }
 

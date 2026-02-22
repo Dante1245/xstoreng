@@ -67,8 +67,31 @@ export const auditLogs = pgTable("audit_logs", {
 export const platformRates = pgTable("platform_rates", {
   id: serial("id").primaryKey(),
   assetName: varchar("asset_name").notNull().unique(),
+  category: varchar("category", { length: 20 }).notNull().default("crypto"),
   buyRate: numeric("buy_rate").notNull(),
   sellRate: numeric("sell_rate").notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const GADGET_CONDITIONS = ["brand_new", "like_new", "good", "fair"] as const;
+export const GADGET_LISTING_STATUSES = ["active", "sold", "pending", "rejected"] as const;
+
+export const gadgetListings = pgTable("gadget_listings", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull(),
+  title: varchar("title", { length: 200 }).notNull(),
+  category: varchar("category", { length: 50 }).notNull(),
+  brand: varchar("brand", { length: 50 }).notNull(),
+  model: varchar("model", { length: 100 }).notNull(),
+  condition: varchar("condition", { length: 20 }).notNull(),
+  storage: varchar("storage", { length: 50 }),
+  color: varchar("color", { length: 50 }),
+  price: numeric("price").notNull(),
+  description: text("description"),
+  features: text("features").array(),
+  images: text("images").array().notNull(),
+  status: varchar("status", { length: 20 }).notNull().default("active"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
@@ -96,6 +119,10 @@ export type UpdateWithdrawalRequest = Partial<Withdrawal>;
 export const insertChatMessageSchema = createInsertSchema(chatMessages).omit({ id: true, createdAt: true, senderId: true });
 export type ChatMessage = typeof chatMessages.$inferSelect;
 export type InsertChatMessage = z.infer<typeof insertChatMessageSchema>;
+
+export const insertGadgetListingSchema = createInsertSchema(gadgetListings).omit({ id: true, createdAt: true, updatedAt: true, status: true });
+export type GadgetListing = typeof gadgetListings.$inferSelect;
+export type InsertGadgetListing = z.infer<typeof insertGadgetListingSchema>;
 
 export type WalletTransaction = typeof walletTransactions.$inferSelect;
 export type PlatformRate = typeof platformRates.$inferSelect;

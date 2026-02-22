@@ -9,7 +9,8 @@ import {
   Settings,
   ShieldCheck,
   Users,
-  MessageSquare
+  MessageSquare,
+  Smartphone
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -22,6 +23,7 @@ export function Sidebar() {
   const customerLinks = [
     { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
     { href: "/trade", label: "Trade Now", icon: ArrowLeftRight },
+    { href: "/gadgets", label: "Buy Gadgets", icon: Smartphone },
     { href: "/wallet", label: "Wallet", icon: Wallet },
     { href: "/history", label: "History", icon: History },
   ];

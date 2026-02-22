@@ -3,7 +3,25 @@ import { Server } from "http";
 import { storage } from "./storage";
 import { api } from "@shared/routes";
 import { z } from "zod";
-import { isAuthenticated, setupAuth, registerAuthRoutes } from "./replit_integrations/auth";
+import { isAuthenticated, setupAuth, registerAuthRoutes, authStorage } from "./replit_integrations/auth";
+import multer from "multer";
+import path from "path";
+import fs from "fs";
+
+const uploadDir = path.join(process.cwd(), "uploads");
+if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
+
+const upload = multer({
+  storage: multer.diskStorage({
+    destination: (req, file, cb) => cb(null, uploadDir),
+    filename: (req, file, cb) => cb(null, `${Date.now()}-${Math.random().toString(36).slice(2)}${path.extname(file.originalname)}`)
+  }),
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    const allowed = ['.jpg', '.jpeg', '.png', '.webp'];
+    cb(null, allowed.includes(path.extname(file.originalname).toLowerCase()));
+  }
+});
 
 export async function registerRoutes(
   httpServer: Server,
@@ -11,6 +29,35 @@ export async function registerRoutes(
 ): Promise<Server> {
   await setupAuth(app);
   registerAuthRoutes(app);
+
+  app.use("/uploads", (await import("express")).default.static(uploadDir));
+
+  app.post("/api/upload", isAuthenticated, upload.array("images", 5), (req: any, res) => {
+    if (!req.files || req.files.length === 0) {
+      return res.status(400).json({ message: "No files uploaded" });
+    }
+    const urls = req.files.map((f: any) => `/uploads/${f.filename}`);
+    res.json({ urls });
+  });
+
+  const loadUserRole = async (req: any, res: any, next: any) => {
+    try {
+      const userId = req.user?.claims?.sub;
+      if (userId) {
+        const dbUser = await authStorage.getUser(userId);
+        req.user.role = dbUser?.role || 'customer';
+      }
+      next();
+    } catch (e) {
+      next();
+    }
+  };
+
+  app.use("/api", (req: any, res, next) => {
+    if (req.path.startsWith("/login") || req.path.startsWith("/callback") || req.path.startsWith("/logout")) return next();
+    if (!req.user) return next();
+    loadUserRole(req, res, next);
+  });
 
   const checkRole = (roles: string[]) => {
     return (req: any, res: any, next: any) => {
@@ -26,12 +73,18 @@ export async function registerRoutes(
     try {
       const rates = await storage.getRates();
       if (rates.length === 0) {
-        await storage.updateRate('BTC', '1500000', '1550000');
-        await storage.updateRate('USDT', '1500', '1550');
-        await storage.updateRate('Amazon', '1200', '1300');
-        await storage.updateRate('iTunes', '1000', '1100');
-        await storage.updateRate('iPhone 15 Pro', '1200000', '1300000');
-        await storage.updateRate('MacBook Pro M3', '1800000', '1950000');
+        await storage.updateRate('BTC', '1500', '1550', 'crypto');
+        await storage.updateRate('ETH', '1500', '1540', 'crypto');
+        await storage.updateRate('USDT', '1500', '1550', 'crypto');
+        await storage.updateRate('Amazon', '1200', '1300', 'gift_card');
+        await storage.updateRate('iTunes', '1000', '1100', 'gift_card');
+        await storage.updateRate('Steam', '900', '1000', 'gift_card');
+        await storage.updateRate('Google Play', '800', '900', 'gift_card');
+        await storage.updateRate('iPhone', '1400', '1500', 'gadget');
+        await storage.updateRate('MacBook', '1350', '1450', 'gadget');
+        await storage.updateRate('iPad', '1300', '1400', 'gadget');
+        await storage.updateRate('Samsung', '1100', '1200', 'gadget');
+        await storage.updateRate('AirPods', '1250', '1350', 'gadget');
         console.log("Seeded platform rates including gadgets");
       }
     } catch (e) { console.error("Seed error", e); }
@@ -183,6 +236,46 @@ export async function registerRoutes(
   app.get(api.admin.stats.path, isAuthenticated, checkRole(['admin']), async (req, res) => {
     const stats = await storage.getAdminStats();
     res.json(stats);
+  });
+
+  app.get(api.gadgets.list.path, async (req, res) => {
+    const listings = await storage.getGadgetListings();
+    res.json(listings.filter(l => l.status === 'active'));
+  });
+
+  app.get(api.gadgets.myListings.path, isAuthenticated, async (req: any, res) => {
+    const listings = await storage.getGadgetListings(req.user.claims.sub);
+    res.json(listings);
+  });
+
+  app.get(api.gadgets.get.path, async (req, res) => {
+    const listing = await storage.getGadgetListing(Number(req.params.id));
+    if (!listing) return res.status(404).json({ message: "Listing not found" });
+    res.json(listing);
+  });
+
+  app.post(api.gadgets.create.path, isAuthenticated, async (req: any, res) => {
+    try {
+      const input = api.gadgets.create.input.parse(req.body);
+      const listing = await storage.createGadgetListing({
+        ...input,
+        userId: req.user.claims.sub
+      });
+      res.status(201).json(listing);
+    } catch (e: any) { res.status(400).json({ message: "Invalid input", error: e.errors }); }
+  });
+
+  app.patch(api.gadgets.updateStatus.path, isAuthenticated, async (req: any, res) => {
+    try {
+      const { status } = api.gadgets.updateStatus.input.parse(req.body);
+      const listing = await storage.getGadgetListing(Number(req.params.id));
+      if (!listing) return res.status(404).json({ message: "Not found" });
+      if (listing.userId !== req.user.claims.sub && (req.user.role || 'customer') !== 'admin') {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+      const updated = await storage.updateGadgetListingStatus(Number(req.params.id), status);
+      res.json(updated);
+    } catch (e) { res.status(400).json({ message: "Invalid input" }); }
   });
 
   return httpServer;

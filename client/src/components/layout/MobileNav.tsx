@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
-import { Menu, X, LayoutDashboard, Wallet, ArrowLeftRight, History, ShieldCheck, Users, Settings, MessageSquare, LogOut } from "lucide-react";
+import { Menu, X, LayoutDashboard, Wallet, ArrowLeftRight, History, ShieldCheck, Users, Settings, MessageSquare, LogOut, Smartphone } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,7 @@ export function MobileNav() {
   const customerLinks = [
     { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
     { href: "/trade", label: "Trade Now", icon: ArrowLeftRight },
+    { href: "/gadgets", label: "Buy Gadgets", icon: Smartphone },
     { href: "/wallet", label: "Wallet", icon: Wallet },
     { href: "/history", label: "History", icon: History },
   ];
