@@ -4,11 +4,12 @@
 XspaceNG is a Nigerian platform where users can sell their gift cards and cryptocurrency for Naira, and purchase quality gadgets. Features secure wallet management, role-based access control (customer, sales_rep, admin), sale submission and approval workflows, a gadget marketplace for browsing and purchasing devices, withdrawal processing, and live exchange rates. Custom domain: XspaceNG.store
 
 ## Architecture
-- **Frontend**: React + Vite + TailwindCSS + shadcn/ui (light theme with 3D effects)
+- **Frontend**: React + Vite + TailwindCSS + shadcn/ui (red theme with 3D effects)
 - **Backend**: Express.js + Drizzle ORM + PostgreSQL
 - **Auth**: Replit Auth (OIDC) with session storage in PostgreSQL
-- **Styling**: Light theme, Outfit + Space Grotesk fonts, 3D card effects
-- **Security**: Helmet, rate limiting, HPP, input sanitization, RBAC, session hardening
+- **Styling**: Red theme (#dc2626), Outfit + Space Grotesk fonts, 3D card/tilt effects
+- **Security**: Helmet, rate limiting, HPP, input sanitization, RBAC, session hardening, auto session cleanup
+- **Performance**: Lazy-loaded pages, response compression, 2-min query stale time, static asset caching
 
 ## Key Features
 - Sell gift cards and crypto with live NGN conversion
@@ -80,15 +81,18 @@ client/src/
 - Public API: GET /api/platform-wallets (returns only active wallets, shown on Trade page for crypto sales)
 
 ## Performance
+- React.lazy() code splitting for all protected pages (reduces initial bundle)
 - Response compression (gzip/brotli) via compression middleware
 - Static asset caching with 1-year immutable headers
 - Auth check with 8s timeout + AbortController for fast failure
-- 5-minute stale time on auth queries to reduce re-fetches
+- 5-minute stale time on auth queries, 2-minute stale time on data queries
+- Auto-refresh on window focus for fresh data
 - Optimized query patterns with proper cache invalidation
 
 ## Security Hardening
 - Helmet.js for HTTP security headers (CSP, HSTS, X-Frame-Options, X-Content-Type-Options)
-- Rate limiting: 200 req/15min general, 15 req/15min auth, 30 req/15min uploads, 10 req/15min verification, 100 req/15min admin
+- Rate limiting: 150 req/15min general, 15 req/15min auth, 30 req/15min uploads, 10 req/15min verification, 100 req/15min admin
+- Auto session cleanup every 6 hours (expired sessions purged from database)
 - HPP (HTTP Parameter Pollution) protection
 - Session cookies: httpOnly, secure, sameSite=lax, custom name
 - Input sanitization: XSS prevention, HTML tag stripping, script injection blocking
@@ -103,7 +107,7 @@ client/src/
 - Permissions-Policy header restricts camera, microphone, geolocation
 
 ## Recent Changes
-- 2026-02-22: Production-ready polish — compression, static caching, 3D cube loader, verification rate limiting
+- 2026-02-22: Production-ready polish — compression, static caching, 3D cube loader, verification rate limiting, lazy loading, session cleanup
 - 2026-02-22: Auth flow hardened — 8s timeout, AbortController, graceful error handling, faster loading
 - 2026-02-22: 3D loading animations — rotating cube loader with bouncing dots across all pages
 - 2026-02-22: User verification system — email (SendGrid) & phone OTP, verified badge, Profile page

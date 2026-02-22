@@ -25,13 +25,13 @@ export async function sendEmailVerificationCode(toEmail: string, code: string): 
       html: `
         <div style="font-family: 'Segoe UI', Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 32px; background: #f8fafc; border-radius: 16px;">
           <div style="text-align: center; margin-bottom: 24px;">
-            <div style="display: inline-block; background: linear-gradient(135deg, #3B82F6, #06B6D4); color: white; font-weight: bold; font-size: 24px; padding: 12px 24px; border-radius: 12px;">XspaceNG</div>
+            <div style="display: inline-block; background: linear-gradient(135deg, #dc2626, #ef4444); color: white; font-weight: bold; font-size: 24px; padding: 12px 24px; border-radius: 12px;">XspaceNG</div>
           </div>
           <div style="background: white; padding: 32px; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
             <h2 style="color: #1e293b; margin: 0 0 8px; font-size: 20px;">Verify Your Email</h2>
             <p style="color: #64748b; margin: 0 0 24px; font-size: 14px;">Use the code below to verify your email address on XspaceNG.</p>
             <div style="background: #f1f5f9; padding: 16px; border-radius: 8px; text-align: center; margin-bottom: 24px;">
-              <span style="font-family: monospace; font-size: 32px; font-weight: bold; letter-spacing: 8px; color: #3B82F6;">${code}</span>
+              <span style="font-family: monospace; font-size: 32px; font-weight: bold; letter-spacing: 8px; color: #dc2626;">${code}</span>
             </div>
             <p style="color: #94a3b8; font-size: 12px; margin: 0;">This code expires in 10 minutes. If you didn't request this, please ignore this email.</p>
           </div>
