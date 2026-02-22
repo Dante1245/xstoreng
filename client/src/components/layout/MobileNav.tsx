@@ -37,7 +37,7 @@ export function MobileNav() {
 
   return (
     <div className="md:hidden flex items-center justify-between p-4 border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-50">
-      <h1 className="text-xl font-bold font-display text-gradient">XexchangeNG</h1>
+      <h1 className="text-xl font-bold font-display text-gradient">XspaceNG</h1>
       
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetTrigger asChild>

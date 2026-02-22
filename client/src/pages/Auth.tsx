@@ -39,7 +39,7 @@ export default function AuthPage() {
         <div className="bg-card/40 backdrop-blur-xl border border-white/10 p-8 rounded-3xl shadow-2xl">
           <div className="text-center mb-8">
             <h1 className="text-4xl font-bold font-display text-gradient mb-2">
-              XexchangeNG
+              XspaceNG
             </h1>
             <p className="text-muted-foreground">
               The Premium Choice for Crypto Trading in Nigeria

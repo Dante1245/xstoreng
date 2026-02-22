@@ -46,7 +46,7 @@ export function Sidebar() {
     <div className="hidden md:flex flex-col w-64 bg-card border-r border-border h-screen sticky top-0">
       <div className="p-6 border-b border-border/50">
         <h1 className="text-2xl font-bold font-display text-gradient">
-          XexchangeNG
+          XspaceNG
         </h1>
         <p className="text-xs text-muted-foreground mt-1 font-medium">
           Premium Crypto Trading
