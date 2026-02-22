@@ -7,15 +7,16 @@ import { motion } from "framer-motion";
 import { 
   ArrowRight, ShieldCheck, Wallet, Smartphone, 
   CreditCard, Zap, TrendingUp, CheckCircle2,
-  ChevronDown, Star, Users, Clock, Lock
+  ChevronDown, Star, Users, Clock, Lock, Mail
 } from "lucide-react";
 import { SiGoogle, SiApple } from "react-icons/si";
-import { Mail } from "lucide-react";
+import { useRates } from "@/hooks/use-rates";
 
 export default function AuthPage() {
   const { isAuthenticated, isLoading } = useAuth();
   const [, setLocation] = useLocation();
   const authRef = useRef<HTMLDivElement>(null);
+  const { data: rates } = useRates();
 
   useEffect(() => {
     if (isAuthenticated) {
@@ -216,14 +217,22 @@ export default function AuthPage() {
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
-            <RatePreviewCard asset="Bitcoin" symbol="BTC" />
-            <RatePreviewCard asset="Ethereum" symbol="ETH" />
-            <RatePreviewCard asset="iTunes" symbol="iTunes" />
-            <RatePreviewCard asset="Amazon" symbol="AMZ" />
+            {rates && rates.length > 0 ? (
+              rates.slice(0, 8).map((rate) => (
+                <RatePreviewCard key={rate.id} asset={rate.assetName} buyRate={`₦${Number(rate.buyRate).toLocaleString()}`} />
+              ))
+            ) : (
+              <>
+                <RatePreviewCard asset="Bitcoin" buyRate="Best rates" />
+                <RatePreviewCard asset="Ethereum" buyRate="Best rates" />
+                <RatePreviewCard asset="iTunes" buyRate="Best rates" />
+                <RatePreviewCard asset="Amazon" buyRate="Best rates" />
+              </>
+            )}
           </div>
 
           <p className="text-center text-sm text-muted-foreground mt-8">
-            Rates are updated in real-time. Sign in to see live exchange rates.
+            Rates are updated in real-time. Sign in for the full experience.
           </p>
         </div>
       </section>
@@ -420,14 +429,14 @@ function StepCard({ number, title, description }: { number: number; title: strin
   );
 }
 
-function RatePreviewCard({ asset, symbol }: { asset: string; symbol: string }) {
+function RatePreviewCard({ asset, buyRate }: { asset: string; buyRate: string }) {
   return (
-    <div className="p-4 rounded-2xl bg-card/60 border border-border/50 text-center hover:border-primary/30 transition-colors" data-testid={`card-rate-${symbol}`}>
+    <div className="p-4 rounded-2xl bg-card/60 border border-border/50 text-center hover:border-primary/30 transition-colors" data-testid={`card-rate-${asset}`}>
       <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-3">
-        <span className="text-xs font-bold text-primary">{symbol.substring(0, 3)}</span>
+        <span className="text-xs font-bold text-primary">{asset.substring(0, 3)}</span>
       </div>
       <p className="font-bold text-sm">{asset}</p>
-      <p className="text-xs text-green-400 mt-1">Best rates</p>
+      <p className="text-xs text-green-400 mt-1 font-mono">{buyRate}/$</p>
     </div>
   );
 }

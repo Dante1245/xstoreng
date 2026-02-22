@@ -21,9 +21,8 @@ export function RateTicker() {
             className="flex flex-col min-w-[140px] p-3 rounded-lg bg-background/50 border border-border/50 hover:border-primary/30 transition-colors"
           >
             <span className="text-sm font-bold text-foreground">{rate.assetName}</span>
-            <div className="flex justify-between items-center mt-1">
-              <span className="text-xs text-green-400">Buy: {rate.buyRate}</span>
-              <span className="text-xs text-blue-400">Sell: {rate.sellRate}</span>
+            <div className="flex items-center mt-1">
+              <span className="text-xs text-green-400">₦{Number(rate.buyRate).toLocaleString()}/$ </span>
             </div>
           </motion.div>
         ))}
