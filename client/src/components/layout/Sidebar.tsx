@@ -35,6 +35,8 @@ export function Sidebar() {
     { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
     { href: "/gadgets", label: "Buy Gadgets", icon: Smartphone },
     { href: "/wallet", label: "Wallet", icon: Wallet },
+    { href: "/history", label: "History", icon: History },
+    { href: "/notifications", label: "Notifications", icon: Bell },
   ];
 
   const salesLinks = [

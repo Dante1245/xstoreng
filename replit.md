@@ -35,9 +35,9 @@ server/
   replit_integrations/auth/ - Replit Auth OIDC integration
 
 client/src/
-  pages/             - Auth, Dashboard, Trade (Sell), Wallet, Gadgets, GadgetDetail, Admin
+  pages/             - Auth, Dashboard, Trade (Sell), Wallet, Gadgets, GadgetDetail, Admin, Notifications
   components/        - DashboardLayout, Sidebar, MobileNav, RateTicker, StatusBadge
-  hooks/             - use-auth, use-trades, use-wallet, use-rates, use-chat, use-gadgets
+  hooks/             - use-auth, use-trades, use-wallet, use-rates, use-chat, use-gadgets, use-admin
 ```
 
 ## Database Tables
@@ -57,7 +57,21 @@ client/src/
 - Navigation: "Sell Cards/Crypto" and "Buy Gadgets"
 - Admin/Sales labels: "Manage Sales", "Active Sales"
 
+## Admin Panel
+- Comprehensive tabbed admin dashboard at /admin with: Overview, Sales, Rates, Gadgets, Withdrawals, Users
+- Sales tab: view/filter sales, review/approve/reject, approve & pay (credits user wallet)
+- Rates tab: inline edit buy/sell rates for all assets
+- Gadgets tab: add/edit/delete gadget listings with image upload, pricing, features
+- Withdrawals tab: approve/reject/mark paid with bank/crypto details
+- Users tab: view all users, change roles, credit wallets
+- Sales reps only see the Sales tab; admin sees all tabs
+- Admin APIs: GET /api/admin/gadgets, PUT /api/gadgets/:id, POST /api/admin/credit-wallet
+
 ## Recent Changes
+- 2026-02-22: Comprehensive admin panel with 6 tabs (Overview, Sales, Rates, Gadgets, Withdrawals, Users)
+- 2026-02-22: Admin credit wallet endpoint for paying users directly
+- 2026-02-22: Notifications page with activity feed from trades/withdrawals
+- 2026-02-22: Notification bell in sidebar for all roles
 - 2026-02-22: Rebranded from XexchangeNG to XspaceNG
 - 2026-02-22: Updated all copy to reflect sell-focused platform (gift cards, crypto → Naira)
 - 2026-02-22: Gadget marketplace for purchasing devices with Add to Cart
