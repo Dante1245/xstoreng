@@ -5,6 +5,7 @@ import { createServer } from "http";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import hpp from "hpp";
+import compression from "compression";
 
 const app = express();
 const httpServer = createServer(app);
@@ -16,6 +17,8 @@ declare module "http" {
 }
 
 app.set("trust proxy", 1);
+
+app.use(compression({ level: 6, threshold: 1024 }));
 
 app.use(
   helmet({
@@ -84,9 +87,18 @@ const adminLimiter = rateLimit({
   message: { message: "Too many requests, please try again later." },
 });
 
+const verificationLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: "Too many verification attempts, please try again later." },
+});
+
 app.use("/api/login", authLimiter);
 app.use("/api/callback", authLimiter);
 app.use("/api/upload", uploadLimiter);
+app.use("/api/verification", verificationLimiter);
 app.use("/api/admin", adminLimiter);
 app.use("/api/users", adminLimiter);
 app.use("/api/rates", adminLimiter);

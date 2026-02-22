@@ -79,9 +79,16 @@ client/src/
 - Admin APIs: GET /api/admin/gadgets, PUT /api/gadgets/:id, POST /api/admin/credit-wallet, CRUD /api/admin/platform-wallets
 - Public API: GET /api/platform-wallets (returns only active wallets, shown on Trade page for crypto sales)
 
+## Performance
+- Response compression (gzip/brotli) via compression middleware
+- Static asset caching with 1-year immutable headers
+- Auth check with 8s timeout + AbortController for fast failure
+- 5-minute stale time on auth queries to reduce re-fetches
+- Optimized query patterns with proper cache invalidation
+
 ## Security Hardening
 - Helmet.js for HTTP security headers (CSP, HSTS, X-Frame-Options, X-Content-Type-Options)
-- Rate limiting: 200 req/15min general, 15 req/15min auth, 30 req/15min uploads, 100 req/15min admin
+- Rate limiting: 200 req/15min general, 15 req/15min auth, 30 req/15min uploads, 10 req/15min verification, 100 req/15min admin
 - HPP (HTTP Parameter Pollution) protection
 - Session cookies: httpOnly, secure, sameSite=lax, custom name
 - Input sanitization: XSS prevention, HTML tag stripping, script injection blocking
@@ -96,6 +103,9 @@ client/src/
 - Permissions-Policy header restricts camera, microphone, geolocation
 
 ## Recent Changes
+- 2026-02-22: Production-ready polish — compression, static caching, 3D cube loader, verification rate limiting
+- 2026-02-22: Auth flow hardened — 8s timeout, AbortController, graceful error handling, faster loading
+- 2026-02-22: 3D loading animations — rotating cube loader with bouncing dots across all pages
 - 2026-02-22: User verification system — email (SendGrid) & phone OTP, verified badge, Profile page
 - 2026-02-22: Profile page with photo upload, required fields (username, phone, email, nationality)
 - 2026-02-22: verification_codes table for 6-digit OTP with 10min expiry

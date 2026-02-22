@@ -138,6 +138,72 @@
 
   .spinner-3d {
     animation: spin3d 1.2s cubic-bezier(0.68, -0.55, 0.27, 1.55) infinite;
+    perspective: 800px;
+    transform-style: preserve-3d;
+  }
+
+  .loader-3d-container {
+    perspective: 600px;
+  }
+
+  .loader-3d-cube {
+    width: 48px;
+    height: 48px;
+    position: relative;
+    transform-style: preserve-3d;
+    animation: cubeRotate 2s ease-in-out infinite;
+  }
+
+  .loader-3d-cube .face {
+    position: absolute;
+    inset: 0;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .loader-3d-cube .face-front {
+    transform: translateZ(24px);
+    background: linear-gradient(135deg, #3b82f6, #06b6d4);
+  }
+
+  .loader-3d-cube .face-back {
+    transform: rotateY(180deg) translateZ(24px);
+    background: linear-gradient(135deg, #06b6d4, #8b5cf6);
+  }
+
+  .loader-3d-cube .face-left {
+    transform: rotateY(-90deg) translateZ(24px);
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+  }
+
+  .loader-3d-cube .face-right {
+    transform: rotateY(90deg) translateZ(24px);
+    background: linear-gradient(135deg, #06b6d4, #3b82f6);
+  }
+
+  .loader-3d-dots {
+    display: flex;
+    gap: 8px;
+  }
+
+  .loader-3d-dots span {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #3b82f6, #06b6d4);
+    animation: dotBounce3d 1.4s ease-in-out infinite;
+  }
+
+  .loader-3d-dots span:nth-child(2) {
+    animation-delay: 0.16s;
+    background: linear-gradient(135deg, #06b6d4, #8b5cf6);
+  }
+
+  .loader-3d-dots span:nth-child(3) {
+    animation-delay: 0.32s;
+    background: linear-gradient(135deg, #8b5cf6, #3b82f6);
   }
 
   .page-enter {
@@ -318,6 +384,19 @@
 @keyframes spin3d {
   0% { transform: rotateY(0deg); }
   100% { transform: rotateY(360deg); }
+}
+
+@keyframes cubeRotate {
+  0% { transform: rotateX(0deg) rotateY(0deg); }
+  25% { transform: rotateX(90deg) rotateY(0deg); }
+  50% { transform: rotateX(90deg) rotateY(90deg); }
+  75% { transform: rotateX(0deg) rotateY(90deg); }
+  100% { transform: rotateX(0deg) rotateY(0deg); }
+}
+
+@keyframes dotBounce3d {
+  0%, 80%, 100% { transform: scale(0.6) translateY(0); opacity: 0.4; }
+  40% { transform: scale(1.2) translateY(-12px); opacity: 1; }
 }
 
 @keyframes pageEnter {
