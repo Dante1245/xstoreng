@@ -17,12 +17,11 @@ import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
 import { usePlatformWallets } from "@/hooks/use-admin";
 
-// Extended schema for form validation
 const tradeFormSchema = z.object({
   assetName: z.string().min(1, "Select an asset"),
   assetType: z.string().min(1, "Select asset type"),
-  amount: z.string().min(1, "Amount is required"), // Keep as string for input
-  proofUrl: z.string().url("Valid proof URL required"), // In real app, this would be file upload
+  amount: z.string().min(1, "Amount is required"),
+  proofUrl: z.string().url("Valid proof URL required"),
 });
 
 export default function TradePage() {
@@ -40,7 +39,7 @@ export default function TradePage() {
       assetName: "",
       assetType: "crypto",
       amount: "",
-      proofUrl: "https://images.unsplash.com/photo-1621416894569-0f39ed31d247?w=800&auto=format&fit=crop", // Placeholder for demo
+      proofUrl: "https://images.unsplash.com/photo-1621416894569-0f39ed31d247?w=800&auto=format&fit=crop",
     },
   });
 
@@ -78,7 +77,6 @@ export default function TradePage() {
     });
   }
 
-  // Demo file upload handler
   const handleFileUpload = () => {
     toast({ title: "Demo Mode", description: "File upload simulated. Using placeholder image." });
   };
@@ -87,15 +85,15 @@ export default function TradePage() {
     <DashboardLayout>
       <div className="space-y-6 max-w-2xl mx-auto">
         <div>
-          <h1 className="text-3xl font-bold font-display">Sell Your Assets</h1>
-          <p className="text-muted-foreground">Sell your gift cards or cryptocurrency and get paid in Naira.</p>
+          <h1 className="text-3xl font-bold font-display text-gray-900">Sell Your Assets</h1>
+          <p className="text-gray-500">Sell your gift cards or cryptocurrency and get paid in Naira.</p>
         </div>
 
         <RateTicker />
 
-        <Card className="border-primary/20 shadow-2xl bg-card/60 backdrop-blur-xl">
+        <Card className="border-blue-100 shadow-xl bg-white card-3d">
           <CardHeader>
-            <CardTitle>What are you selling?</CardTitle>
+            <CardTitle className="text-gray-900">What are you selling?</CardTitle>
             <CardDescription>Select your gift card or crypto, enter the amount, and upload proof.</CardDescription>
           </CardHeader>
           <CardContent>
@@ -158,7 +156,7 @@ export default function TradePage() {
                       <FormLabel>Amount (in USD value)</FormLabel>
                       <FormControl>
                         <div className="relative">
-                          <span className="absolute left-3 top-3 text-muted-foreground">$</span>
+                          <span className="absolute left-3 top-3 text-gray-400">$</span>
                           <Input {...field} type="number" className="pl-6" placeholder="0.00" />
                         </div>
                       </FormControl>
@@ -167,33 +165,33 @@ export default function TradePage() {
                   )}
                 />
 
-                <div className="bg-muted/30 p-4 rounded-xl border border-border flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-muted-foreground">
+                <div className="bg-gradient-to-r from-blue-50 to-cyan-50 p-4 rounded-xl border border-blue-100 flex items-center justify-between">
+                  <div className="flex items-center gap-2 text-gray-500">
                     <Calculator className="w-4 h-4" />
                     <span className="text-sm">You Receive:</span>
                   </div>
-                  <span className="text-2xl font-bold font-mono text-primary">
+                  <span className="text-2xl font-bold font-mono text-blue-600">
                     ₦ {calculatedAmount.toLocaleString()}
                   </span>
                 </div>
 
                 {assetType === "crypto" && platformWallets && platformWallets.length > 0 && (
-                  <Card className="border-amber-500/30 bg-amber-500/5">
+                  <Card className="border-amber-200 bg-amber-50/50">
                     <CardContent className="p-4 space-y-3">
                       <div className="flex items-center gap-2">
-                        <Coins className="w-4 h-4 text-amber-400" />
-                        <span className="font-bold text-sm text-amber-400">Send Crypto to Our Wallet</span>
+                        <Coins className="w-4 h-4 text-amber-600" />
+                        <span className="font-bold text-sm text-amber-700">Send Crypto to Our Wallet</span>
                       </div>
-                      <p className="text-xs text-muted-foreground">Transfer your crypto to the appropriate wallet address below, then upload proof of payment.</p>
+                      <p className="text-xs text-gray-500">Transfer your crypto to the appropriate wallet address below, then upload proof of payment.</p>
                       <div className="space-y-2">
                         {platformWallets.map(w => (
-                          <div key={w.id} className="flex items-center justify-between gap-2 bg-background/50 rounded-lg p-2.5 border border-border/50" data-testid={`platform-wallet-${w.id}`}>
+                          <div key={w.id} className="flex items-center justify-between gap-2 bg-white rounded-lg p-2.5 border border-gray-200" data-testid={`platform-wallet-${w.id}`}>
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center gap-2">
                                 <Badge variant="outline" className="text-xs shrink-0">{w.network}</Badge>
-                                <span className="text-xs text-muted-foreground">{w.label}</span>
+                                <span className="text-xs text-gray-500">{w.label}</span>
                               </div>
-                              <p className="text-xs font-mono text-foreground/80 truncate mt-0.5">{w.walletAddress}</p>
+                              <p className="text-xs font-mono text-gray-600 truncate mt-0.5">{w.walletAddress}</p>
                             </div>
                             <Button
                               variant="ghost"
@@ -218,18 +216,18 @@ export default function TradePage() {
                   <FormLabel>Upload Proof</FormLabel>
                   <div 
                     onClick={handleFileUpload}
-                    className="border-2 border-dashed border-border hover:border-primary/50 transition-colors rounded-xl p-8 flex flex-col items-center justify-center cursor-pointer bg-background/50"
+                    className="border-2 border-dashed border-gray-200 hover:border-blue-300 transition-colors rounded-xl p-8 flex flex-col items-center justify-center cursor-pointer bg-gray-50/50"
                   >
-                    <Upload className="w-8 h-8 text-muted-foreground mb-2" />
-                    <p className="text-sm text-muted-foreground font-medium">Click to upload screenshot</p>
-                    <p className="text-xs text-muted-foreground/50 mt-1">Supports JPG, PNG (Max 5MB)</p>
+                    <Upload className="w-8 h-8 text-gray-400 mb-2" />
+                    <p className="text-sm text-gray-500 font-medium">Click to upload screenshot</p>
+                    <p className="text-xs text-gray-400 mt-1">Supports JPG, PNG (Max 5MB)</p>
                   </div>
                 </div>
 
                 <Button 
                   type="submit" 
                   disabled={createTrade.isPending}
-                  className="w-full h-12 text-lg font-bold bg-primary text-primary-foreground hover:bg-primary/90"
+                  className="w-full h-12 text-lg font-bold bg-gradient-to-r from-blue-500 to-blue-600 text-white hover:from-blue-600 hover:to-blue-700 shadow-lg shadow-blue-200/50 rounded-xl"
                 >
                   {createTrade.isPending ? (
                     <Loader2 className="w-5 h-5 animate-spin" />

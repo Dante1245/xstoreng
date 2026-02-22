@@ -16,10 +16,10 @@ const CONDITION_LABELS: Record<string, string> = {
 };
 
 const CONDITION_COLORS: Record<string, string> = {
-  brand_new: "bg-green-500/10 text-green-400 border-green-500/20",
-  like_new: "bg-blue-500/10 text-blue-400 border-blue-500/20",
-  good: "bg-yellow-500/10 text-yellow-400 border-yellow-500/20",
-  fair: "bg-orange-500/10 text-orange-400 border-orange-500/20",
+  brand_new: "bg-green-100 text-green-700 border-green-200",
+  like_new: "bg-blue-100 text-blue-700 border-blue-200",
+  good: "bg-yellow-100 text-yellow-700 border-yellow-200",
+  fair: "bg-orange-100 text-orange-700 border-orange-200",
 };
 
 export default function GadgetDetailPage() {
@@ -32,9 +32,9 @@ export default function GadgetDetailPage() {
     return (
       <DashboardLayout>
         <div className="max-w-4xl mx-auto space-y-6">
-          <div className="aspect-video bg-muted rounded-2xl animate-pulse" />
-          <div className="h-8 bg-muted rounded w-1/2 animate-pulse" />
-          <div className="h-4 bg-muted rounded w-1/3 animate-pulse" />
+          <div className="aspect-video shimmer-loading rounded-2xl" />
+          <div className="h-8 shimmer-loading rounded w-1/2" />
+          <div className="h-4 shimmer-loading rounded w-1/3" />
         </div>
       </DashboardLayout>
     );
@@ -44,7 +44,7 @@ export default function GadgetDetailPage() {
     return (
       <DashboardLayout>
         <div className="text-center py-20">
-          <h2 className="text-2xl font-bold mb-4">Gadget not found</h2>
+          <h2 className="text-2xl font-bold mb-4 text-gray-800">Gadget not found</h2>
           <Link href="/gadgets">
             <Button variant="outline"><ArrowLeft className="w-4 h-4 mr-2" /> Back to Shop</Button>
           </Link>
@@ -59,36 +59,36 @@ export default function GadgetDetailPage() {
     <DashboardLayout>
       <div className="max-w-4xl mx-auto space-y-6">
         <Link href="/gadgets">
-          <Button variant="ghost" className="mb-2" data-testid="button-back">
+          <Button variant="ghost" className="mb-2 text-gray-600" data-testid="button-back">
             <ArrowLeft className="w-4 h-4 mr-2" /> Back to Shop
           </Button>
         </Link>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-3">
-            <div className="relative aspect-square rounded-2xl overflow-hidden bg-muted border border-border">
+            <div className="relative aspect-square rounded-2xl overflow-hidden bg-gray-50 border border-gray-100 shadow-sm">
               {images.length > 0 ? (
                 <img src={images[currentImage]} alt={listing.title} className="w-full h-full object-cover" data-testid="img-main" />
               ) : (
                 <div className="w-full h-full flex items-center justify-center">
-                  <Smartphone className="w-24 h-24 text-muted-foreground/20" />
+                  <Smartphone className="w-24 h-24 text-gray-200" />
                 </div>
               )}
               {images.length > 1 && (
                 <>
                   <button
                     onClick={() => setCurrentImage(i => (i === 0 ? images.length - 1 : i - 1))}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 p-2 bg-black/50 rounded-full hover:bg-black/70 transition-colors"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 p-2 bg-white/80 backdrop-blur-sm rounded-full hover:bg-white shadow-md transition-colors"
                     data-testid="button-prev-image"
                   >
-                    <ChevronLeft className="w-5 h-5 text-white" />
+                    <ChevronLeft className="w-5 h-5 text-gray-700" />
                   </button>
                   <button
                     onClick={() => setCurrentImage(i => (i === images.length - 1 ? 0 : i + 1))}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-2 bg-black/50 rounded-full hover:bg-black/70 transition-colors"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-2 bg-white/80 backdrop-blur-sm rounded-full hover:bg-white shadow-md transition-colors"
                     data-testid="button-next-image"
                   >
-                    <ChevronRight className="w-5 h-5 text-white" />
+                    <ChevronRight className="w-5 h-5 text-gray-700" />
                   </button>
                 </>
               )}
@@ -99,7 +99,7 @@ export default function GadgetDetailPage() {
                   <button
                     key={i}
                     onClick={() => setCurrentImage(i)}
-                    className={`w-16 h-16 rounded-lg overflow-hidden border-2 shrink-0 transition-colors ${i === currentImage ? "border-primary" : "border-border"}`}
+                    className={`w-16 h-16 rounded-lg overflow-hidden border-2 shrink-0 transition-colors ${i === currentImage ? "border-blue-500 shadow-md" : "border-gray-200"}`}
                     data-testid={`button-thumbnail-${i}`}
                   >
                     <img src={img} alt="" className="w-full h-full object-cover" />
@@ -114,36 +114,36 @@ export default function GadgetDetailPage() {
               <Badge className={`${CONDITION_COLORS[listing.condition] || ""} border mb-3`}>
                 {CONDITION_LABELS[listing.condition] || listing.condition}
               </Badge>
-              <h1 className="text-2xl font-bold font-display" data-testid="text-listing-title">{listing.title}</h1>
-              <p className="text-muted-foreground mt-1">{listing.brand} {listing.model}</p>
+              <h1 className="text-2xl font-bold font-display text-gray-900" data-testid="text-listing-title">{listing.title}</h1>
+              <p className="text-gray-500 mt-1">{listing.brand} {listing.model}</p>
             </div>
 
-            <div className="text-3xl font-bold font-mono text-primary" data-testid="text-listing-price">
+            <div className="text-3xl font-bold font-mono text-blue-600" data-testid="text-listing-price">
               ₦{Number(listing.price).toLocaleString()}
             </div>
 
-            <Card className="bg-muted/30 border-border/50">
+            <Card className="bg-gray-50 border-gray-100">
               <CardContent className="p-4 space-y-3">
-                <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Specifications</h3>
+                <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wider">Specifications</h3>
                 <div className="grid grid-cols-2 gap-3 text-sm">
                   <div>
-                    <span className="text-muted-foreground">Category</span>
-                    <p className="font-medium">{listing.category}</p>
+                    <span className="text-gray-400">Category</span>
+                    <p className="font-medium text-gray-800">{listing.category}</p>
                   </div>
                   <div>
-                    <span className="text-muted-foreground">Brand</span>
-                    <p className="font-medium">{listing.brand}</p>
+                    <span className="text-gray-400">Brand</span>
+                    <p className="font-medium text-gray-800">{listing.brand}</p>
                   </div>
                   {listing.storage && (
                     <div>
-                      <span className="text-muted-foreground">Storage</span>
-                      <p className="font-medium">{listing.storage}</p>
+                      <span className="text-gray-400">Storage</span>
+                      <p className="font-medium text-gray-800">{listing.storage}</p>
                     </div>
                   )}
                   {listing.color && (
                     <div>
-                      <span className="text-muted-foreground">Color</span>
-                      <p className="font-medium">{listing.color}</p>
+                      <span className="text-gray-400">Color</span>
+                      <p className="font-medium text-gray-800">{listing.color}</p>
                     </div>
                   )}
                 </div>
@@ -152,11 +152,11 @@ export default function GadgetDetailPage() {
 
             {listing.features && listing.features.length > 0 && (
               <div className="space-y-2">
-                <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Key Features</h3>
+                <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wider">Key Features</h3>
                 <ul className="space-y-1.5">
                   {listing.features.map((feat, i) => (
-                    <li key={i} className="flex items-center gap-2 text-sm">
-                      <Check className="w-4 h-4 text-green-400 shrink-0" />
+                    <li key={i} className="flex items-center gap-2 text-sm text-gray-700">
+                      <Check className="w-4 h-4 text-green-500 shrink-0" />
                       <span>{feat}</span>
                     </li>
                   ))}
@@ -166,12 +166,12 @@ export default function GadgetDetailPage() {
 
             {listing.description && (
               <div className="space-y-2">
-                <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Description</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">{listing.description}</p>
+                <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wider">Description</h3>
+                <p className="text-sm text-gray-500 leading-relaxed">{listing.description}</p>
               </div>
             )}
 
-            <Button className="w-full h-12 text-lg font-bold bg-primary text-primary-foreground hover:bg-primary/90" data-testid="button-add-to-cart">
+            <Button className="w-full h-12 text-lg font-bold bg-gradient-to-r from-blue-500 to-blue-600 text-white hover:from-blue-600 hover:to-blue-700 shadow-lg shadow-blue-200/50 rounded-xl" data-testid="button-add-to-cart">
               <ShoppingCart className="w-5 h-5 mr-2" /> Add to Cart
             </Button>
           </div>

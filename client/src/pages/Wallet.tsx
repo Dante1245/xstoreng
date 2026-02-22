@@ -51,7 +51,7 @@ export default function WalletPage() {
 
   function onSubmit(values: z.infer<typeof withdrawalSchema>) {
     createWithdrawal.mutate({
-      userId: "temp", // Backend handles user ID from session
+      userId: "temp",
       amount: values.amount,
       payoutMethod: values.payoutMethod,
       bankDetails: values.payoutMethod === "bank" ? {
@@ -71,13 +71,13 @@ export default function WalletPage() {
     <DashboardLayout>
       <div className="space-y-8">
         <div>
-          <h1 className="text-3xl font-bold font-display">Wallet</h1>
-          <p className="text-muted-foreground">Your earnings from gift card and crypto sales.</p>
+          <h1 className="text-3xl font-bold font-display text-gray-900">Wallet</h1>
+          <p className="text-gray-500">Your earnings from gift card and crypto sales.</p>
         </div>
 
-        <div className="bg-gradient-to-r from-primary/20 to-blue-600/20 border border-primary/20 rounded-3xl p-8 flex flex-col md:flex-row items-center justify-between gap-6">
+        <div className="bg-gradient-to-r from-blue-600 via-blue-500 to-cyan-500 rounded-3xl p-8 flex flex-col md:flex-row items-center justify-between gap-6 shadow-2xl shadow-blue-200/40 card-3d">
           <div>
-            <p className="text-blue-200 font-medium mb-1">Available Balance</p>
+            <p className="text-blue-100 font-medium mb-1">Available Balance</p>
             <h2 className="text-5xl font-bold font-display text-white">
               ₦ {Number(wallet?.balance || 0).toLocaleString()}
             </h2>
@@ -85,7 +85,7 @@ export default function WalletPage() {
           
           <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-              <Button size="lg" className="h-12 px-8 text-lg bg-primary text-primary-foreground hover:bg-primary/90">
+              <Button size="lg" className="h-12 px-8 text-lg bg-white text-blue-600 hover:bg-blue-50 shadow-lg font-semibold rounded-xl">
                 Withdraw Funds
               </Button>
             </DialogTrigger>
@@ -187,24 +187,24 @@ export default function WalletPage() {
           </Dialog>
         </div>
 
-        <Card>
+        <Card className="bg-white border-gray-100 shadow-sm">
           <CardHeader>
-            <CardTitle>Withdrawal History</CardTitle>
+            <CardTitle className="text-gray-900">Withdrawal History</CardTitle>
           </CardHeader>
           <CardContent>
             {withdrawals?.length === 0 ? (
-              <p className="text-center text-muted-foreground py-8">No withdrawals yet.</p>
+              <p className="text-center text-gray-400 py-8">No withdrawals yet.</p>
             ) : (
-              <div className="space-y-4">
+              <div className="space-y-3">
                 {withdrawals?.map((w) => (
-                  <div key={w.id} className="flex items-center justify-between p-4 bg-muted/20 rounded-xl border border-border/50">
+                  <div key={w.id} className="flex items-center justify-between p-4 bg-gray-50 rounded-xl border border-gray-100 card-lift">
                     <div className="flex items-center gap-4">
-                      <div className="p-3 bg-primary/10 rounded-lg text-primary">
+                      <div className="p-3 bg-blue-50 rounded-xl text-blue-500">
                         {w.payoutMethod === 'bank' ? <Landmark className="w-5 h-5" /> : <WalletIcon className="w-5 h-5" />}
                       </div>
                       <div>
-                        <p className="font-bold">₦{Number(w.amount).toLocaleString()}</p>
-                        <p className="text-xs text-muted-foreground">
+                        <p className="font-bold text-gray-800">₦{Number(w.amount).toLocaleString()}</p>
+                        <p className="text-xs text-gray-400">
                           {format(new Date(w.createdAt), 'MMM dd, yyyy HH:mm')}
                         </p>
                       </div>

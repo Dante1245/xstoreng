@@ -32,36 +32,41 @@ export default function AuthPage() {
     authRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
-  if (isLoading) return null;
+  if (isLoading) return (
+    <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-gray-50 via-blue-50/30 to-gray-50">
+      <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-blue-500 to-cyan-400 shadow-lg shadow-blue-200/50 spinner-3d flex items-center justify-center">
+        <span className="text-white font-bold text-lg font-display">X</span>
+      </div>
+      <p className="text-sm text-gray-400 mt-4 font-medium">Loading...</p>
+    </div>
+  );
 
   return (
-    <div className="min-h-screen bg-background text-foreground overflow-x-hidden">
-      {/* Navigation */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-xl border-b border-border/50">
+    <div className="min-h-screen bg-white text-gray-900 overflow-x-hidden">
+      <nav className="fixed top-0 left-0 right-0 z-50 bg-white/80 backdrop-blur-xl border-b border-gray-100 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
           <h1 className="text-xl font-bold font-display text-gradient" data-testid="text-logo">XspaceNG</h1>
           <div className="hidden md:flex items-center gap-8">
-            <a href="#features" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Features</a>
-            <a href="#how-it-works" className="text-sm text-muted-foreground hover:text-foreground transition-colors">How It Works</a>
-            <a href="#rates" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Rates</a>
+            <a href="#features" className="text-sm text-gray-500 hover:text-gray-900 transition-colors">Features</a>
+            <a href="#how-it-works" className="text-sm text-gray-500 hover:text-gray-900 transition-colors">How It Works</a>
+            <a href="#rates" className="text-sm text-gray-500 hover:text-gray-900 transition-colors">Rates</a>
           </div>
           <div className="flex items-center gap-3">
-            <Button variant="ghost" onClick={handleLogin} className="text-sm" data-testid="button-sign-in-nav">
+            <Button variant="ghost" onClick={handleLogin} className="text-sm text-gray-600" data-testid="button-sign-in-nav">
               Sign In
             </Button>
-            <Button onClick={handleLogin} className="bg-primary text-primary-foreground hover:bg-primary/90 text-sm" data-testid="button-get-started-nav">
+            <Button onClick={handleLogin} className="bg-gradient-to-r from-blue-500 to-blue-600 text-white hover:from-blue-600 hover:to-blue-700 shadow-md shadow-blue-200/50 text-sm rounded-xl" data-testid="button-get-started-nav">
               Get Started
             </Button>
           </div>
         </div>
       </nav>
 
-      {/* Hero Section */}
       <section className="relative min-h-screen flex items-center justify-center pt-16">
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-[10%] left-[-5%] w-[50%] h-[50%] bg-primary/15 rounded-full blur-[150px]" />
-          <div className="absolute bottom-[10%] right-[-5%] w-[40%] h-[40%] bg-accent/15 rounded-full blur-[150px]" />
-          <div className="absolute top-[40%] right-[20%] w-[20%] h-[20%] bg-blue-500/10 rounded-full blur-[100px]" />
+          <div className="absolute top-[10%] left-[-5%] w-[50%] h-[50%] bg-blue-100/60 rounded-full blur-[150px]" />
+          <div className="absolute bottom-[10%] right-[-5%] w-[40%] h-[40%] bg-cyan-100/60 rounded-full blur-[150px]" />
+          <div className="absolute top-[40%] right-[20%] w-[20%] h-[20%] bg-indigo-100/40 rounded-full blur-[100px]" />
         </div>
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 relative z-10">
@@ -71,18 +76,18 @@ export default function AuthPage() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7 }}
             >
-              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 text-primary text-sm font-medium mb-8">
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-50 border border-blue-100 text-blue-600 text-sm font-medium mb-8 shadow-sm">
                 <Zap className="w-4 h-4" />
                 Nigeria's Trusted Platform
               </div>
-              <h1 className="text-4xl sm:text-5xl md:text-7xl font-extrabold font-display leading-tight mb-6">
+              <h1 className="text-4xl sm:text-5xl md:text-7xl font-extrabold font-display leading-tight mb-6 text-gray-900">
                 Sell Gift Cards &{" "}
                 <span className="text-gradient">Crypto</span>
                 <br />
                 Buy Quality{" "}
                 <span className="text-gradient">Gadgets</span>
               </h1>
-              <p className="text-lg sm:text-xl text-muted-foreground max-w-2xl mx-auto mb-10 leading-relaxed">
+              <p className="text-lg sm:text-xl text-gray-500 max-w-2xl mx-auto mb-10 leading-relaxed">
                 Convert your gift cards and cryptocurrency to Naira instantly at the best rates, 
                 or shop for quality gadgets — all in one secure platform.
               </p>
@@ -97,7 +102,7 @@ export default function AuthPage() {
               <Button
                 onClick={handleLogin}
                 size="lg"
-                className="h-14 px-8 text-lg bg-gradient-to-r from-primary to-blue-600 hover:from-primary/90 hover:to-blue-600/90 shadow-lg shadow-primary/20 rounded-xl"
+                className="h-14 px-8 text-lg bg-gradient-to-r from-blue-500 to-blue-600 text-white hover:from-blue-600 hover:to-blue-700 shadow-xl shadow-blue-200/50 rounded-xl"
                 data-testid="button-get-started-hero"
               >
                 Get Started Free
@@ -107,7 +112,7 @@ export default function AuthPage() {
                 variant="outline"
                 size="lg"
                 onClick={scrollToAuth}
-                className="h-14 px-8 text-lg border-border/50 hover:bg-muted/50 rounded-xl"
+                className="h-14 px-8 text-lg border-gray-200 text-gray-600 hover:bg-gray-50 rounded-xl"
                 data-testid="button-learn-more"
               >
                 Learn More
@@ -119,10 +124,10 @@ export default function AuthPage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.7, delay: 0.4 }}
-              className="flex flex-wrap items-center justify-center gap-6 text-sm text-muted-foreground"
+              className="flex flex-wrap items-center justify-center gap-6 text-sm text-gray-400"
             >
               <div className="flex items-center gap-2">
-                <Users className="w-4 h-4 text-primary" />
+                <Users className="w-4 h-4 text-blue-500" />
                 <span>10,000+ Users</span>
               </div>
               <div className="flex items-center gap-2">
@@ -134,22 +139,38 @@ export default function AuthPage() {
                 <span>Bank-Level Security</span>
               </div>
               <div className="flex items-center gap-2">
-                <Clock className="w-4 h-4 text-accent" />
+                <Clock className="w-4 h-4 text-cyan-500" />
                 <span>Fast Payouts</span>
               </div>
             </motion.div>
           </div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 40 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.5 }}
+            className="mt-16 flex justify-center gap-6"
+          >
+            <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-500 shadow-xl shadow-purple-200/40 float-3d flex items-center justify-center" style={{ animationDelay: '0s' }}>
+              <CreditCard className="w-8 h-8 text-white" />
+            </div>
+            <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-orange-400 to-yellow-500 shadow-xl shadow-orange-200/40 float-3d flex items-center justify-center" style={{ animationDelay: '1s' }}>
+              <TrendingUp className="w-8 h-8 text-white" />
+            </div>
+            <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-500 to-cyan-500 shadow-xl shadow-blue-200/40 float-3d flex items-center justify-center" style={{ animationDelay: '2s' }}>
+              <Smartphone className="w-8 h-8 text-white" />
+            </div>
+          </motion.div>
         </div>
       </section>
 
-      {/* Features Section */}
       <section id="features" className="py-24 relative">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <h2 className="text-3xl sm:text-4xl font-bold font-display mb-4" data-testid="text-features-title">
+            <h2 className="text-3xl sm:text-4xl font-bold font-display mb-4 text-gray-900" data-testid="text-features-title">
               Everything You Need, One Platform
             </h2>
-            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+            <p className="text-gray-500 text-lg max-w-2xl mx-auto">
               Whether you're selling gift cards, converting crypto, or shopping for gadgets — we've got you covered.
             </p>
           </div>
@@ -159,38 +180,40 @@ export default function AuthPage() {
               icon={CreditCard}
               title="Sell Gift Cards"
               description="Sell your iTunes, Amazon, Steam, Google Play and other gift cards at the best Naira rates. Get paid instantly to your wallet."
-              gradient="from-purple-500/20 to-pink-500/20"
-              iconColor="text-purple-400"
+              gradient="from-purple-100 to-pink-100"
+              iconColor="text-purple-500"
+              iconBg="from-purple-500 to-pink-500"
               testId="card-feature-giftcard"
             />
             <FeatureCard
               icon={TrendingUp}
               title="Sell Cryptocurrency"
               description="Convert your Bitcoin, Ethereum, USDT and other crypto to Naira. Competitive rates updated in real-time."
-              gradient="from-orange-500/20 to-yellow-500/20"
-              iconColor="text-orange-400"
+              gradient="from-orange-100 to-yellow-100"
+              iconColor="text-orange-500"
+              iconBg="from-orange-400 to-yellow-500"
               testId="card-feature-crypto"
             />
             <FeatureCard
               icon={Smartphone}
               title="Buy Quality Gadgets"
               description="Shop for iPhones, MacBooks, Samsung devices and more. All gadgets verified and priced competitively in Naira."
-              gradient="from-blue-500/20 to-cyan-500/20"
-              iconColor="text-blue-400"
+              gradient="from-blue-100 to-cyan-100"
+              iconColor="text-blue-500"
+              iconBg="from-blue-500 to-cyan-500"
               testId="card-feature-gadgets"
             />
           </div>
         </div>
       </section>
 
-      {/* How It Works */}
-      <section id="how-it-works" className="py-24 bg-card/30">
+      <section id="how-it-works" className="py-24 bg-gradient-to-b from-gray-50 to-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <h2 className="text-3xl sm:text-4xl font-bold font-display mb-4" data-testid="text-how-it-works-title">
+            <h2 className="text-3xl sm:text-4xl font-bold font-display mb-4 text-gray-900" data-testid="text-how-it-works-title">
               How It Works
             </h2>
-            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+            <p className="text-gray-500 text-lg max-w-2xl mx-auto">
               Get started in minutes. It's simple, fast, and secure.
             </p>
           </div>
@@ -204,14 +227,13 @@ export default function AuthPage() {
         </div>
       </section>
 
-      {/* Live Rates Preview */}
       <section id="rates" className="py-24">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <h2 className="text-3xl sm:text-4xl font-bold font-display mb-4">
+            <h2 className="text-3xl sm:text-4xl font-bold font-display mb-4 text-gray-900">
               Best Rates, Always
             </h2>
-            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+            <p className="text-gray-500 text-lg max-w-2xl mx-auto">
               We offer some of the most competitive rates for gift cards and cryptocurrency in Nigeria.
             </p>
           </div>
@@ -231,17 +253,16 @@ export default function AuthPage() {
             )}
           </div>
 
-          <p className="text-center text-sm text-muted-foreground mt-8">
+          <p className="text-center text-sm text-gray-400 mt-8">
             Rates are updated in real-time. Sign in for the full experience.
           </p>
         </div>
       </section>
 
-      {/* Why Choose Us */}
-      <section className="py-24 bg-card/30">
+      <section className="py-24 bg-gradient-to-b from-gray-50 to-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <h2 className="text-3xl sm:text-4xl font-bold font-display mb-4">
+            <h2 className="text-3xl sm:text-4xl font-bold font-display mb-4 text-gray-900">
               Why Choose XspaceNG?
             </h2>
           </div>
@@ -255,11 +276,10 @@ export default function AuthPage() {
         </div>
       </section>
 
-      {/* Sign In / Sign Up Section */}
       <section ref={authRef} className="py-24 relative" id="auth">
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-[20%] left-[10%] w-[30%] h-[30%] bg-primary/10 rounded-full blur-[120px]" />
-          <div className="absolute bottom-[20%] right-[10%] w-[30%] h-[30%] bg-accent/10 rounded-full blur-[120px]" />
+          <div className="absolute top-[20%] left-[10%] w-[30%] h-[30%] bg-blue-100/50 rounded-full blur-[120px]" />
+          <div className="absolute bottom-[20%] right-[10%] w-[30%] h-[30%] bg-cyan-100/50 rounded-full blur-[120px]" />
         </div>
 
         <div className="max-w-md mx-auto px-4 sm:px-6 relative z-10">
@@ -269,12 +289,12 @@ export default function AuthPage() {
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
           >
-            <div className="bg-card/60 backdrop-blur-xl border border-white/10 p-8 rounded-3xl shadow-2xl">
+            <div className="bg-white border border-gray-100 p-8 rounded-3xl shadow-2xl shadow-gray-200/50 card-3d">
               <div className="text-center mb-8">
-                <h2 className="text-2xl font-bold font-display mb-2" data-testid="text-auth-title">
+                <h2 className="text-2xl font-bold font-display mb-2 text-gray-900" data-testid="text-auth-title">
                   Get Started Today
                 </h2>
-                <p className="text-muted-foreground text-sm">
+                <p className="text-gray-500 text-sm">
                   Sign in or create an account to start selling and shopping.
                 </p>
               </div>
@@ -284,7 +304,7 @@ export default function AuthPage() {
                   onClick={handleLogin}
                   variant="outline"
                   size="lg"
-                  className="w-full h-12 text-base border-border/50 hover:bg-muted/50 rounded-xl justify-start px-4 gap-3"
+                  className="w-full h-12 text-base border-gray-200 hover:bg-gray-50 rounded-xl justify-start px-4 gap-3 text-gray-700"
                   data-testid="button-google-auth"
                 >
                   <SiGoogle className="w-5 h-5 text-[#4285F4]" />
@@ -295,7 +315,7 @@ export default function AuthPage() {
                   onClick={handleLogin}
                   variant="outline"
                   size="lg"
-                  className="w-full h-12 text-base border-border/50 hover:bg-muted/50 rounded-xl justify-start px-4 gap-3"
+                  className="w-full h-12 text-base border-gray-200 hover:bg-gray-50 rounded-xl justify-start px-4 gap-3 text-gray-700"
                   data-testid="button-apple-auth"
                 >
                   <SiApple className="w-5 h-5" />
@@ -306,34 +326,34 @@ export default function AuthPage() {
                   onClick={handleLogin}
                   variant="outline"
                   size="lg"
-                  className="w-full h-12 text-base border-border/50 hover:bg-muted/50 rounded-xl justify-start px-4 gap-3"
+                  className="w-full h-12 text-base border-gray-200 hover:bg-gray-50 rounded-xl justify-start px-4 gap-3 text-gray-700"
                   data-testid="button-email-auth"
                 >
-                  <Mail className="w-5 h-5 text-muted-foreground" />
+                  <Mail className="w-5 h-5 text-gray-400" />
                   Continue with Email
                 </Button>
               </div>
 
               <div className="relative mb-6">
                 <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-border/50" />
+                  <div className="w-full border-t border-gray-100" />
                 </div>
                 <div className="relative flex justify-center">
-                  <span className="bg-card px-4 text-xs text-muted-foreground uppercase tracking-wider">or</span>
+                  <span className="bg-white px-4 text-xs text-gray-400 uppercase tracking-wider">or</span>
                 </div>
               </div>
 
               <Button
                 onClick={handleLogin}
                 size="lg"
-                className="w-full h-14 text-lg font-bold bg-gradient-to-r from-primary to-blue-600 hover:from-primary/90 hover:to-blue-600/90 shadow-lg shadow-primary/20 rounded-xl"
+                className="w-full h-14 text-lg font-bold bg-gradient-to-r from-blue-500 to-blue-600 text-white hover:from-blue-600 hover:to-blue-700 shadow-xl shadow-blue-200/50 rounded-xl"
                 data-testid="button-sign-in-main"
               >
                 Sign In / Sign Up
                 <ArrowRight className="ml-2 w-5 h-5" />
               </Button>
 
-              <p className="text-center text-xs text-muted-foreground mt-6">
+              <p className="text-center text-xs text-gray-400 mt-6">
                 By continuing, you agree to our Terms of Service and Privacy Policy.
               </p>
             </div>
@@ -341,19 +361,18 @@ export default function AuthPage() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="py-12 border-t border-border/50">
+      <footer className="py-12 border-t border-gray-100 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
             <div>
               <h3 className="text-xl font-bold font-display text-gradient mb-3">XspaceNG</h3>
-              <p className="text-sm text-muted-foreground leading-relaxed">
+              <p className="text-sm text-gray-500 leading-relaxed">
                 Nigeria's trusted platform for selling gift cards and crypto, and purchasing quality gadgets.
               </p>
             </div>
             <div>
-              <h4 className="font-semibold mb-3">Services</h4>
-              <ul className="space-y-2 text-sm text-muted-foreground">
+              <h4 className="font-semibold mb-3 text-gray-800">Services</h4>
+              <ul className="space-y-2 text-sm text-gray-500">
                 <li>Sell Gift Cards</li>
                 <li>Sell Cryptocurrency</li>
                 <li>Buy Gadgets</li>
@@ -361,8 +380,8 @@ export default function AuthPage() {
               </ul>
             </div>
             <div>
-              <h4 className="font-semibold mb-3">Company</h4>
-              <ul className="space-y-2 text-sm text-muted-foreground">
+              <h4 className="font-semibold mb-3 text-gray-800">Company</h4>
+              <ul className="space-y-2 text-sm text-gray-500">
                 <li>About Us</li>
                 <li>Contact</li>
                 <li>Careers</li>
@@ -370,15 +389,15 @@ export default function AuthPage() {
               </ul>
             </div>
             <div>
-              <h4 className="font-semibold mb-3">Legal</h4>
-              <ul className="space-y-2 text-sm text-muted-foreground">
+              <h4 className="font-semibold mb-3 text-gray-800">Legal</h4>
+              <ul className="space-y-2 text-sm text-gray-500">
                 <li>Terms of Service</li>
                 <li>Privacy Policy</li>
                 <li>AML Policy</li>
               </ul>
             </div>
           </div>
-          <div className="border-t border-border/50 pt-8 text-center text-sm text-muted-foreground">
+          <div className="border-t border-gray-200 pt-8 text-center text-sm text-gray-400">
             <p>&copy; {new Date().getFullYear()} XspaceNG. All rights reserved.</p>
           </div>
         </div>
@@ -387,8 +406,8 @@ export default function AuthPage() {
   );
 }
 
-function FeatureCard({ icon: Icon, title, description, gradient, iconColor, testId }: {
-  icon: any; title: string; description: string; gradient: string; iconColor: string; testId: string;
+function FeatureCard({ icon: Icon, title, description, gradient, iconColor, iconBg, testId }: {
+  icon: any; title: string; description: string; gradient: string; iconColor: string; iconBg: string; testId: string;
 }) {
   return (
     <motion.div
@@ -399,12 +418,12 @@ function FeatureCard({ icon: Icon, title, description, gradient, iconColor, test
       className="group"
       data-testid={testId}
     >
-      <div className="h-full p-8 rounded-2xl bg-card/60 backdrop-blur-sm border border-border/50 hover:border-primary/30 transition-all duration-300">
-        <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${gradient} flex items-center justify-center mb-6`}>
-          <Icon className={`w-7 h-7 ${iconColor}`} />
+      <div className="h-full p-8 rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-xl hover:border-blue-100 transition-all duration-300 card-3d">
+        <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${iconBg} flex items-center justify-center mb-6 shadow-lg`}>
+          <Icon className="w-7 h-7 text-white" />
         </div>
-        <h3 className="text-xl font-bold font-display mb-3">{title}</h3>
-        <p className="text-muted-foreground leading-relaxed">{description}</p>
+        <h3 className="text-xl font-bold font-display mb-3 text-gray-900">{title}</h3>
+        <p className="text-gray-500 leading-relaxed">{description}</p>
       </div>
     </motion.div>
   );
@@ -420,23 +439,23 @@ function StepCard({ number, title, description }: { number: number; title: strin
       className="text-center"
       data-testid={`card-step-${number}`}
     >
-      <div className="w-12 h-12 rounded-full bg-primary/10 border-2 border-primary/30 flex items-center justify-center mx-auto mb-4">
-        <span className="text-lg font-bold text-primary">{number}</span>
+      <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-blue-600 text-white flex items-center justify-center mx-auto mb-4 shadow-lg shadow-blue-200/40 float-3d" style={{ animationDelay: `${number * 0.5}s` }}>
+        <span className="text-lg font-bold">{number}</span>
       </div>
-      <h3 className="text-lg font-bold mb-2">{title}</h3>
-      <p className="text-sm text-muted-foreground">{description}</p>
+      <h3 className="text-lg font-bold mb-2 text-gray-800">{title}</h3>
+      <p className="text-sm text-gray-500">{description}</p>
     </motion.div>
   );
 }
 
 function RatePreviewCard({ asset, buyRate }: { asset: string; buyRate: string }) {
   return (
-    <div className="p-4 rounded-2xl bg-card/60 border border-border/50 text-center hover:border-primary/30 transition-colors" data-testid={`card-rate-${asset}`}>
-      <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-3">
-        <span className="text-xs font-bold text-primary">{asset.substring(0, 3)}</span>
+    <div className="p-4 rounded-2xl bg-white border border-gray-100 text-center shadow-sm hover:shadow-lg hover:border-blue-100 transition-all duration-300 card-3d" data-testid={`card-rate-${asset}`}>
+      <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center mx-auto mb-3">
+        <span className="text-xs font-bold text-blue-600">{asset.substring(0, 3)}</span>
       </div>
-      <p className="font-bold text-sm">{asset}</p>
-      <p className="text-xs text-green-400 mt-1 font-mono">{buyRate}/$</p>
+      <p className="font-bold text-sm text-gray-800">{asset}</p>
+      <p className="text-xs text-green-600 mt-1 font-mono font-semibold">{buyRate}/$</p>
     </div>
   );
 }
@@ -448,13 +467,13 @@ function TrustCard({ icon: Icon, title, description }: { icon: any; title: strin
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.5 }}
-      className="p-6 rounded-2xl bg-card/40 border border-border/50 text-center"
+      className="p-6 rounded-2xl bg-white border border-gray-100 text-center shadow-sm card-lift"
     >
-      <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center mx-auto mb-4">
-        <Icon className="w-6 h-6 text-primary" />
+      <div className="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center mx-auto mb-4">
+        <Icon className="w-6 h-6 text-blue-500" />
       </div>
-      <h4 className="font-bold mb-2">{title}</h4>
-      <p className="text-sm text-muted-foreground">{description}</p>
+      <h4 className="font-bold mb-2 text-gray-800">{title}</h4>
+      <p className="text-sm text-gray-500">{description}</p>
     </motion.div>
   );
 }

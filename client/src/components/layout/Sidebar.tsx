@@ -47,8 +47,8 @@ export function Sidebar() {
   const links = role === 'admin' ? adminLinks : role === 'sales_rep' ? salesLinks : customerLinks;
 
   return (
-    <div className="hidden md:flex flex-col w-64 bg-card border-r border-border h-screen sticky top-0">
-      <div className="p-6 border-b border-border/50">
+    <div className="hidden md:flex flex-col w-64 bg-white border-r border-gray-200/80 h-screen sticky top-0 shadow-sm">
+      <div className="p-6 border-b border-gray-100">
         <h1 className="text-2xl font-bold font-display text-gradient">
           XspaceNG
         </h1>
@@ -57,7 +57,7 @@ export function Sidebar() {
         </p>
       </div>
 
-      <div className="flex-1 py-6 px-4 space-y-2 overflow-y-auto">
+      <div className="flex-1 py-6 px-4 space-y-1.5 overflow-y-auto">
         {links.map((link) => {
           const Icon = link.icon;
           const isActive = location === link.href;
@@ -68,32 +68,32 @@ export function Sidebar() {
                 className={cn(
                   "flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 cursor-pointer group",
                   isActive 
-                    ? "bg-primary/10 text-primary font-medium" 
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                    ? "bg-primary/10 text-primary font-semibold shadow-sm shadow-primary/10" 
+                    : "text-gray-500 hover:bg-gray-50 hover:text-gray-900"
                 )}
               >
-                <Icon className={cn("w-5 h-5", isActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground")} />
-                <span>{link.label}</span>
+                <Icon className={cn("w-5 h-5 transition-colors", isActive ? "text-primary" : "text-gray-400 group-hover:text-gray-700")} />
+                <span className="text-sm">{link.label}</span>
               </div>
             </Link>
           );
         })}
       </div>
 
-      <div className="p-4 border-t border-border/50">
+      <div className="p-4 border-t border-gray-100">
         <div className="flex items-center gap-3 px-4 py-3 mb-2">
-          <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-primary to-accent flex items-center justify-center text-xs font-bold text-white">
+          <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-blue-500 to-cyan-400 flex items-center justify-center text-xs font-bold text-white shadow-md shadow-blue-200">
             {user?.firstName?.[0] || 'U'}
           </div>
           <div className="overflow-hidden">
-            <p className="text-sm font-medium truncate">{user?.firstName} {user?.lastName}</p>
-            <p className="text-xs text-muted-foreground capitalize">{role}</p>
+            <p className="text-sm font-semibold text-gray-800 truncate">{user?.firstName} {user?.lastName}</p>
+            <p className="text-xs text-gray-400 capitalize">{role}</p>
           </div>
         </div>
         
         <button 
           onClick={() => logout()}
-          className="w-full flex items-center gap-3 px-4 py-3 text-red-400 hover:bg-red-500/10 hover:text-red-300 rounded-xl transition-all duration-200"
+          className="w-full flex items-center gap-3 px-4 py-3 text-red-500 hover:bg-red-50 hover:text-red-600 rounded-xl transition-all duration-200 text-sm"
         >
           <LogOut className="w-5 h-5" />
           <span>Logout</span>

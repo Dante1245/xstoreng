@@ -29,10 +29,10 @@ export default function NotificationsPage() {
   ].sort((a, b) => b.date.getTime() - a.date.getTime());
 
   const getIcon = (type: string, status: string) => {
-    if (status === 'completed' || status === 'paid' || status === 'approved') return <CheckCircle className="w-5 h-5 text-green-400" />;
-    if (status === 'rejected') return <AlertCircle className="w-5 h-5 text-red-400" />;
-    if (type === 'sale') return <DollarSign className="w-5 h-5 text-blue-400" />;
-    return <ShoppingBag className="w-5 h-5 text-orange-400" />;
+    if (status === 'completed' || status === 'paid' || status === 'approved') return <CheckCircle className="w-5 h-5 text-green-500" />;
+    if (status === 'rejected') return <AlertCircle className="w-5 h-5 text-red-500" />;
+    if (type === 'sale') return <DollarSign className="w-5 h-5 text-blue-500" />;
+    return <ShoppingBag className="w-5 h-5 text-orange-500" />;
   };
 
   return (
@@ -40,29 +40,29 @@ export default function NotificationsPage() {
       <div className="space-y-6">
         <div className="flex items-center gap-3">
           <Bell className="w-6 h-6 text-primary" />
-          <h1 className="text-3xl font-bold font-display" data-testid="text-notifications-title">Notifications</h1>
+          <h1 className="text-3xl font-bold font-display text-gray-900" data-testid="text-notifications-title">Notifications</h1>
         </div>
 
         {notifications.length === 0 ? (
-          <Card>
+          <Card className="bg-white border-gray-100 shadow-sm">
             <CardContent className="py-16 text-center">
-              <Bell className="w-12 h-12 text-muted-foreground/30 mx-auto mb-4" />
-              <p className="text-muted-foreground">No notifications yet</p>
-              <p className="text-sm text-muted-foreground/70 mt-1">Your activity updates will appear here</p>
+              <Bell className="w-12 h-12 text-gray-200 mx-auto mb-4" />
+              <p className="text-gray-500">No notifications yet</p>
+              <p className="text-sm text-gray-400 mt-1">Your activity updates will appear here</p>
             </CardContent>
           </Card>
         ) : (
           <div className="space-y-2">
             {notifications.map(n => (
-              <Card key={n.id} data-testid={`card-notification-${n.id}`}>
+              <Card key={n.id} className="bg-white border-gray-100 shadow-sm hover:shadow-md transition-shadow" data-testid={`card-notification-${n.id}`}>
                 <CardContent className="p-4">
                   <div className="flex items-start gap-3">
-                    <div className="mt-0.5">{getIcon(n.type, n.status)}</div>
+                    <div className="mt-0.5 p-2 rounded-lg bg-gray-50">{getIcon(n.type, n.status)}</div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-medium text-sm">{n.title}</p>
-                      <p className="text-sm text-muted-foreground">{n.message}</p>
+                      <p className="font-semibold text-sm text-gray-800">{n.title}</p>
+                      <p className="text-sm text-gray-500">{n.message}</p>
                     </div>
-                    <span className="text-xs text-muted-foreground shrink-0">{format(n.date, 'MMM dd, HH:mm')}</span>
+                    <span className="text-xs text-gray-400 shrink-0">{format(n.date, 'MMM dd, HH:mm')}</span>
                   </div>
                 </CardContent>
               </Card>

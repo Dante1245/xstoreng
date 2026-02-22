@@ -22,8 +22,13 @@ function ProtectedRoute({ component: Component }: { component: React.ComponentTy
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-background">
-        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      <div className="flex flex-col items-center justify-center min-h-screen bg-gradient-to-br from-gray-50 via-blue-50/30 to-gray-50">
+        <div className="relative">
+          <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-blue-500 to-cyan-400 shadow-lg shadow-blue-200/50 spinner-3d flex items-center justify-center">
+            <span className="text-white font-bold text-lg font-display">X</span>
+          </div>
+        </div>
+        <p className="text-sm text-gray-400 mt-4 font-medium">Loading XspaceNG...</p>
       </div>
     );
   }

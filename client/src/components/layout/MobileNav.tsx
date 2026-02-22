@@ -39,7 +39,7 @@ export function MobileNav() {
   const links = role === 'admin' ? adminLinks : role === 'sales_rep' ? salesLinks : customerLinks;
 
   return (
-    <div className="md:hidden flex items-center justify-between p-4 border-b border-border bg-card/50 backdrop-blur-sm sticky top-0 z-50">
+    <div className="md:hidden flex items-center justify-between p-4 border-b border-gray-200/80 bg-white/80 backdrop-blur-xl sticky top-0 z-50 shadow-sm">
       <h1 className="text-xl font-bold font-display text-gradient">XspaceNG</h1>
       
       <Sheet open={open} onOpenChange={setOpen}>
@@ -48,13 +48,13 @@ export function MobileNav() {
             <Menu className="w-6 h-6" />
           </Button>
         </SheetTrigger>
-        <SheetContent side="left" className="bg-card border-r-border p-0 w-72">
+        <SheetContent side="left" className="bg-white border-r-gray-200 p-0 w-72">
           <div className="flex flex-col h-full">
-            <div className="p-6 border-b border-border/50">
+            <div className="p-6 border-b border-gray-100">
               <h2 className="text-2xl font-bold font-display text-gradient">Menu</h2>
             </div>
             
-            <div className="flex-1 py-6 px-4 space-y-2">
+            <div className="flex-1 py-6 px-4 space-y-1.5">
               {links.map((link) => {
                 const Icon = link.icon;
                 const isActive = location === link.href;
@@ -65,19 +65,19 @@ export function MobileNav() {
                       className={cn(
                         "flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 cursor-pointer",
                         isActive 
-                          ? "bg-primary/10 text-primary font-medium" 
-                          : "text-muted-foreground hover:bg-muted"
+                          ? "bg-primary/10 text-primary font-semibold" 
+                          : "text-gray-500 hover:bg-gray-50 hover:text-gray-900"
                       )}
                     >
-                      <Icon className={cn("w-5 h-5", isActive ? "text-primary" : "text-muted-foreground")} />
-                      <span>{link.label}</span>
+                      <Icon className={cn("w-5 h-5", isActive ? "text-primary" : "text-gray-400")} />
+                      <span className="text-sm">{link.label}</span>
                     </div>
                   </Link>
                 );
               })}
             </div>
 
-            <div className="p-4 border-t border-border/50">
+            <div className="p-4 border-t border-gray-100">
               <Button 
                 variant="destructive" 
                 className="w-full justify-start gap-3"

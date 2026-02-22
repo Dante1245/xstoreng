@@ -44,7 +44,7 @@ export default function AdminPage() {
         </div>
 
         <Tabs defaultValue={isAdmin ? "overview" : "sales"} className="w-full">
-          <TabsList className="w-full flex flex-wrap h-auto gap-1 bg-muted/30 p-1 rounded-xl" data-testid="admin-tabs">
+          <TabsList className="w-full flex flex-wrap h-auto gap-1 bg-gray-100/80 p-1 rounded-xl" data-testid="admin-tabs">
             {isAdmin && <TabsTrigger value="overview" className="flex-1 min-w-[100px]" data-testid="tab-overview">Overview</TabsTrigger>}
             <TabsTrigger value="sales" className="flex-1 min-w-[100px]" data-testid="tab-sales">Sales</TabsTrigger>
             {isAdmin && <TabsTrigger value="rates" className="flex-1 min-w-[100px]" data-testid="tab-rates">Rates</TabsTrigger>}
@@ -78,10 +78,10 @@ function OverviewTab() {
   return (
     <div className="space-y-6 mt-4">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard icon={DollarSign} label="Total Volume" value={`₦${Number(stats?.totalVolume || 0).toLocaleString()}`} color="text-green-400" bg="bg-green-500/10" />
-        <StatCard icon={ShoppingBag} label="Active Sales" value={String(stats?.activeTrades || 0)} color="text-blue-400" bg="bg-blue-500/10" />
-        <StatCard icon={Clock} label="Pending Withdrawals" value={String(stats?.pendingWithdrawals || 0)} color="text-orange-400" bg="bg-orange-500/10" />
-        <StatCard icon={UsersIcon} label="Total Users" value={String(stats?.activeUsers || 0)} color="text-purple-400" bg="bg-purple-500/10" />
+        <StatCard icon={DollarSign} label="Total Volume" value={`₦${Number(stats?.totalVolume || 0).toLocaleString()}`} color="text-green-600" bg="bg-green-50" />
+        <StatCard icon={ShoppingBag} label="Active Sales" value={String(stats?.activeTrades || 0)} color="text-blue-600" bg="bg-blue-50" />
+        <StatCard icon={Clock} label="Pending Withdrawals" value={String(stats?.pendingWithdrawals || 0)} color="text-orange-600" bg="bg-orange-50" />
+        <StatCard icon={UsersIcon} label="Total Users" value={String(stats?.activeUsers || 0)} color="text-purple-600" bg="bg-purple-50" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -92,7 +92,7 @@ function OverviewTab() {
           <CardContent>
             <div className="space-y-3">
               {trades?.filter(t => t.status === 'pending').slice(0, 5).map(trade => (
-                <div key={trade.id} className="flex items-center justify-between p-3 bg-muted/20 rounded-lg">
+                <div key={trade.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-100">
                   <div>
                     <p className="font-medium text-sm">{trade.assetName}</p>
                     <p className="text-xs text-muted-foreground">${trade.amount} → ₦{Number(trade.ngnAmount).toLocaleString()}</p>
@@ -111,7 +111,7 @@ function OverviewTab() {
           <CardContent>
             <div className="space-y-3">
               {withdrawals?.filter(w => w.status === 'pending').slice(0, 5).map(w => (
-                <div key={w.id} className="flex items-center justify-between p-3 bg-muted/20 rounded-lg">
+                <div key={w.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-100">
                   <div>
                     <p className="font-medium text-sm">₦{Number(w.amount).toLocaleString()}</p>
                     <p className="text-xs text-muted-foreground">{w.payoutMethod} - User: {w.userId.substring(0, 8)}...</p>
@@ -517,7 +517,7 @@ function GadgetsTab() {
           <Card key={g.id} data-testid={`card-gadget-admin-${g.id}`}>
             <CardContent className="p-4">
               <div className="flex flex-col md:flex-row gap-4">
-                <div className="w-20 h-20 shrink-0 rounded-lg overflow-hidden bg-muted">
+                <div className="w-20 h-20 shrink-0 rounded-lg overflow-hidden bg-gray-100">
                   {g.images && g.images[0] ? (
                     <img src={g.images[0]} alt={g.title} className="w-full h-full object-cover" />
                   ) : (
@@ -534,7 +534,7 @@ function GadgetsTab() {
                   {g.features && g.features.length > 0 && (
                     <div className="flex flex-wrap gap-1 mt-1">
                       {g.features.slice(0, 4).map((f, i) => (
-                        <span key={i} className="text-xs bg-muted px-1.5 py-0.5 rounded">{f}</span>
+                        <span key={i} className="text-xs bg-gray-100 text-gray-600 px-1.5 py-0.5 rounded">{f}</span>
                       ))}
                     </div>
                   )}
@@ -873,7 +873,7 @@ function CryptoWalletsTab() {
 
                   <div className="flex items-center gap-2 shrink-0">
                     <Button variant="outline" size="sm" onClick={() => handleToggle(w)} data-testid={`button-toggle-wallet-${w.id}`}>
-                      {w.isActive ? <ToggleRight className="w-4 h-4 mr-1 text-green-400" /> : <ToggleLeft className="w-4 h-4 mr-1" />}
+                      {w.isActive ? <ToggleRight className="w-4 h-4 mr-1 text-green-600" /> : <ToggleLeft className="w-4 h-4 mr-1" />}
                       {w.isActive ? "Deactivate" : "Activate"}
                     </Button>
                     <Button variant="outline" size="sm" onClick={() => loadWallet(w)} data-testid={`button-edit-wallet-${w.id}`}>
@@ -897,14 +897,14 @@ function CryptoWalletsTab() {
 
 function StatCard({ icon: Icon, label, value, color, bg }: { icon: any; label: string; value: string; color: string; bg: string }) {
   return (
-    <Card>
+    <Card className="bg-white border-gray-100 shadow-sm card-lift">
       <CardContent className="p-4 flex items-center gap-4">
         <div className={`p-3 rounded-xl ${bg}`}>
           <Icon className={`w-6 h-6 ${color}`} />
         </div>
         <div>
-          <p className="text-xs text-muted-foreground">{label}</p>
-          <p className="text-xl font-bold font-display">{value}</p>
+          <p className="text-xs text-gray-400">{label}</p>
+          <p className="text-xl font-bold font-display text-gray-900">{value}</p>
         </div>
       </CardContent>
     </Card>
