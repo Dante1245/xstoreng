@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { SiGoogle, SiApple } from "react-icons/si";
 import { useRates } from "@/hooks/use-rates";
+import landingBg from "@assets/ChatGPT_Image_Feb_22,_2026,_02_31_14_PM_1771785118000.png";
 
 export default function AuthPage() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -70,10 +71,20 @@ export default function AuthPage() {
       </nav>
 
       <section className="relative min-h-screen flex items-center justify-center pt-16 overflow-hidden">
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute top-[10%] left-[-5%] w-[50%] h-[50%] bg-blue-100/60 rounded-full blur-[150px] morph-blob" />
-          <div className="absolute bottom-[10%] right-[-5%] w-[40%] h-[40%] bg-cyan-100/60 rounded-full blur-[150px] morph-blob" style={{ animationDelay: '-3s' }} />
-          <div className="absolute top-[40%] right-[20%] w-[20%] h-[20%] bg-indigo-100/40 rounded-full blur-[100px] morph-blob" style={{ animationDelay: '-6s' }} />
+        <div className="absolute inset-0 z-0">
+          <img
+            src={landingBg}
+            alt=""
+            className="w-full h-full object-cover"
+            style={{ opacity: 0.12 }}
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-white/60 via-white/40 to-white/80" />
+        </div>
+
+        <div className="absolute inset-0 overflow-hidden pointer-events-none z-[1]">
+          <div className="absolute top-[10%] left-[-5%] w-[50%] h-[50%] bg-blue-100/40 rounded-full blur-[150px] morph-blob" />
+          <div className="absolute bottom-[10%] right-[-5%] w-[40%] h-[40%] bg-cyan-100/40 rounded-full blur-[150px] morph-blob" style={{ animationDelay: '-3s' }} />
+          <div className="absolute top-[40%] right-[20%] w-[20%] h-[20%] bg-indigo-100/30 rounded-full blur-[100px] morph-blob" style={{ animationDelay: '-6s' }} />
           <div className="absolute top-[15%] left-[60%] w-8 h-8 bg-blue-200/40 rounded-full float-slow" style={{ animationDelay: '-2s' }} />
           <div className="absolute top-[25%] left-[15%] w-6 h-6 bg-cyan-200/50 rounded-full float-medium" style={{ animationDelay: '-1s' }} />
           <div className="absolute bottom-[30%] left-[70%] w-10 h-10 bg-purple-200/30 rounded-full float-slow" style={{ animationDelay: '-4s' }} />
@@ -97,19 +108,19 @@ export default function AuthPage() {
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.5, delay: 0.1 }}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-50 border border-blue-100 text-blue-600 text-sm font-medium mb-8 shadow-sm"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/90 backdrop-blur-sm border border-blue-200 text-blue-700 text-sm font-semibold mb-8 shadow-lg shadow-blue-100/50"
               >
                 <Sparkles className="w-4 h-4" />
-                Nigeria's Trusted Platform
+                Nigeria's Trusted Exchange Platform
               </motion.div>
-              <h1 className="text-4xl sm:text-5xl md:text-7xl font-extrabold font-display leading-tight mb-6 text-gray-900">
-                Sell Gift Cards &{" "}
-                <span className="text-gradient">Crypto</span>
+              <h1 className="text-5xl sm:text-6xl md:text-7xl font-extrabold font-display leading-tight mb-6 drop-shadow-sm">
+                <span className="text-gray-900">Sell Gift Cards &</span>{" "}
+                <span className="text-gradient drop-shadow-sm">Crypto</span>
                 <br />
-                Buy Quality{" "}
-                <span className="text-gradient">Gadgets</span>
+                <span className="text-gray-900">Buy Quality</span>{" "}
+                <span className="text-gradient drop-shadow-sm">Gadgets</span>
               </h1>
-              <p className="text-lg sm:text-xl text-gray-500 max-w-2xl mx-auto mb-10 leading-relaxed">
+              <p className="text-lg sm:text-xl text-gray-700 max-w-2xl mx-auto mb-10 leading-relaxed font-medium bg-white/60 backdrop-blur-sm rounded-2xl py-3 px-6">
                 Convert your gift cards and cryptocurrency to Naira instantly at the best rates, 
                 or shop for quality gadgets — all in one secure platform.
               </p>
@@ -124,17 +135,17 @@ export default function AuthPage() {
               <Button
                 onClick={handleLogin}
                 size="lg"
-                className="h-14 px-8 text-lg bg-gradient-to-r from-blue-500 to-blue-600 text-white hover:from-blue-600 hover:to-blue-700 shadow-xl shadow-blue-200/50 rounded-xl btn-3d shine-effect"
+                className="h-16 px-10 text-lg font-bold bg-gradient-to-r from-blue-600 to-blue-700 text-white hover:from-blue-700 hover:to-blue-800 shadow-2xl shadow-blue-300/60 rounded-2xl btn-3d shine-effect border-2 border-blue-400/30 transform hover:scale-105 transition-all duration-300"
                 data-testid="button-get-started-hero"
               >
                 Get Started Free
-                <ArrowRight className="ml-2 w-5 h-5" />
+                <ArrowRight className="ml-2 w-6 h-6" />
               </Button>
               <Button
                 variant="outline"
                 size="lg"
                 onClick={scrollToAuth}
-                className="h-14 px-8 text-lg border-gray-200 text-gray-600 hover:bg-gray-50 rounded-xl btn-3d"
+                className="h-16 px-10 text-lg font-bold bg-white/90 backdrop-blur-sm border-2 border-gray-300 text-gray-800 hover:bg-white rounded-2xl btn-3d shadow-xl shadow-gray-200/50 transform hover:scale-105 transition-all duration-300"
                 data-testid="button-learn-more"
               >
                 Learn More
@@ -146,23 +157,23 @@ export default function AuthPage() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.7, delay: 0.4 }}
-              className="flex flex-wrap items-center justify-center gap-6 text-sm text-gray-400"
+              className="flex flex-wrap items-center justify-center gap-4 sm:gap-6"
             >
-              <div className="flex items-center gap-2">
-                <Users className="w-4 h-4 text-blue-500" />
-                <span>10,000+ Users</span>
+              <div className="flex items-center gap-2 bg-white/80 backdrop-blur-sm rounded-full px-4 py-2 shadow-md border border-gray-100">
+                <Users className="w-4 h-4 text-blue-600" />
+                <span className="text-sm font-semibold text-gray-700">10,000+ Users</span>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 bg-white/80 backdrop-blur-sm rounded-full px-4 py-2 shadow-md border border-gray-100">
                 <Star className="w-4 h-4 text-yellow-500" />
-                <span>4.9/5 Rating</span>
+                <span className="text-sm font-semibold text-gray-700">4.9/5 Rating</span>
               </div>
-              <div className="flex items-center gap-2">
-                <Lock className="w-4 h-4 text-green-500" />
-                <span>Bank-Level Security</span>
+              <div className="flex items-center gap-2 bg-white/80 backdrop-blur-sm rounded-full px-4 py-2 shadow-md border border-gray-100">
+                <Lock className="w-4 h-4 text-green-600" />
+                <span className="text-sm font-semibold text-gray-700">Bank-Level Security</span>
               </div>
-              <div className="flex items-center gap-2">
-                <Clock className="w-4 h-4 text-cyan-500" />
-                <span>Fast Payouts</span>
+              <div className="flex items-center gap-2 bg-white/80 backdrop-blur-sm rounded-full px-4 py-2 shadow-md border border-gray-100">
+                <Clock className="w-4 h-4 text-cyan-600" />
+                <span className="text-sm font-semibold text-gray-700">Fast Payouts</span>
               </div>
             </motion.div>
           </div>
@@ -173,14 +184,14 @@ export default function AuthPage() {
             transition={{ duration: 0.8, delay: 0.5 }}
             className="mt-16 flex justify-center gap-6"
           >
-            <TiltCard className="w-20 h-20 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-500 shadow-xl shadow-purple-200/40 float-3d flex items-center justify-center shine-effect" tiltAmount={20} glareEnabled={false} style={{ animationDelay: '0s' }}>
-              <CreditCard className="w-8 h-8 text-white" />
+            <TiltCard className="w-20 h-20 rounded-2xl bg-gradient-to-br from-purple-500 to-pink-500 shadow-2xl shadow-purple-300/50 float-3d flex items-center justify-center shine-effect border border-purple-400/30" tiltAmount={20} glareEnabled={false} style={{ animationDelay: '0s' }}>
+              <CreditCard className="w-8 h-8 text-white drop-shadow-sm" />
             </TiltCard>
-            <TiltCard className="w-20 h-20 rounded-2xl bg-gradient-to-br from-orange-400 to-yellow-500 shadow-xl shadow-orange-200/40 float-3d flex items-center justify-center shine-effect" tiltAmount={20} glareEnabled={false} style={{ animationDelay: '1s' }}>
-              <TrendingUp className="w-8 h-8 text-white" />
+            <TiltCard className="w-20 h-20 rounded-2xl bg-gradient-to-br from-orange-400 to-yellow-500 shadow-2xl shadow-orange-300/50 float-3d flex items-center justify-center shine-effect border border-orange-400/30" tiltAmount={20} glareEnabled={false} style={{ animationDelay: '1s' }}>
+              <TrendingUp className="w-8 h-8 text-white drop-shadow-sm" />
             </TiltCard>
-            <TiltCard className="w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-500 to-cyan-500 shadow-xl shadow-blue-200/40 float-3d flex items-center justify-center shine-effect" tiltAmount={20} glareEnabled={false} style={{ animationDelay: '2s' }}>
-              <Smartphone className="w-8 h-8 text-white" />
+            <TiltCard className="w-20 h-20 rounded-2xl bg-gradient-to-br from-blue-500 to-cyan-500 shadow-2xl shadow-blue-300/50 float-3d flex items-center justify-center shine-effect border border-blue-400/30" tiltAmount={20} glareEnabled={false} style={{ animationDelay: '2s' }}>
+              <Smartphone className="w-8 h-8 text-white drop-shadow-sm" />
             </TiltCard>
           </motion.div>
         </motion.div>
