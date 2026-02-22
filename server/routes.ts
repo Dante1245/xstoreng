@@ -8,6 +8,7 @@ import multer from "multer";
 import path from "path";
 import fs from "fs";
 import crypto from "crypto";
+import { generateVerificationCode, sendEmailVerificationCode, sendSMSVerificationCode } from "./email";
 
 const uploadDir = path.join(process.cwd(), "uploads");
 if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
@@ -507,6 +508,139 @@ export async function registerRoutes(
       await storage.deletePlatformWallet(walletId);
       res.json({ success: true });
     } catch (e: any) { res.status(400).json({ message: "Failed to delete" }); }
+  });
+
+  // === Profile Routes ===
+  app.get(api.profile.get.path, isAuthenticated, async (req: any, res) => {
+    try {
+      const user = await storage.getUserProfile(req.user.claims.sub);
+      if (!user) return res.status(404).json({ message: "User not found" });
+      res.json(user);
+    } catch (e: any) { res.status(500).json({ message: "Failed to fetch profile" }); }
+  });
+
+  app.patch(api.profile.update.path, isAuthenticated, async (req: any, res) => {
+    try {
+      const input = api.profile.update.input.parse(req.body);
+      const userId = req.user.claims.sub;
+
+      if (input.username) {
+        const sanitized = sanitizeString(input.username).toLowerCase().replace(/[^a-z0-9_]/g, '');
+        if (sanitized.length < 3) return res.status(400).json({ message: "Username must be at least 3 characters (letters, numbers, underscore)" });
+        const taken = await storage.isUsernameTaken(sanitized, userId);
+        if (taken) return res.status(400).json({ message: "Username is already taken" });
+        input.username = sanitized;
+      }
+
+      if (input.email) {
+        const currentUser = await storage.getUserProfile(userId);
+        if (currentUser?.email !== input.email) {
+          await storage.updateUserProfile(userId, { ...input } as any);
+          const updated = await storage.getUserProfile(userId);
+          return res.json(updated);
+        }
+      }
+
+      const sanitizedInput: any = {};
+      if (input.firstName) sanitizedInput.firstName = sanitizeString(input.firstName);
+      if (input.lastName) sanitizedInput.lastName = sanitizeString(input.lastName);
+      if (input.username) sanitizedInput.username = input.username;
+      if (input.phoneNumber) sanitizedInput.phoneNumber = sanitizeString(input.phoneNumber);
+      if (input.email) sanitizedInput.email = input.email;
+      if (input.nationality) sanitizedInput.nationality = sanitizeString(input.nationality);
+      if (input.profilePhoto) sanitizedInput.profilePhoto = input.profilePhoto;
+
+      const updated = await storage.updateUserProfile(userId, sanitizedInput);
+      res.json(updated);
+    } catch (e: any) { res.status(400).json({ message: "Invalid profile data" }); }
+  });
+
+  // === Email Verification Routes ===
+  app.post(api.verification.sendEmail.path, isAuthenticated, async (req: any, res) => {
+    try {
+      const { email } = api.verification.sendEmail.input.parse(req.body);
+      const userId = req.user.claims.sub;
+
+      const user = await storage.getUserProfile(userId);
+      if (!user) return res.status(404).json({ success: false, message: "User not found" });
+      if (user.emailVerified && user.email === email) {
+        return res.json({ success: true, message: "Email is already verified" });
+      }
+
+      await storage.updateUserProfile(userId, { email });
+
+      const code = generateVerificationCode();
+      const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+      await storage.createVerificationCode(userId, "email", email, code, expiresAt);
+
+      const sent = await sendEmailVerificationCode(email, code);
+      if (!sent) {
+        return res.status(500).json({ success: false, message: "Failed to send verification email. Check SendGrid configuration." });
+      }
+
+      res.json({ success: true, message: "Verification code sent to your email" });
+    } catch (e: any) { res.status(400).json({ success: false, message: "Invalid email address" }); }
+  });
+
+  app.post(api.verification.verifyEmail.path, isAuthenticated, async (req: any, res) => {
+    try {
+      const { code } = api.verification.verifyEmail.input.parse(req.body);
+      const userId = req.user.claims.sub;
+
+      const vc = await storage.getValidVerificationCode(userId, "email", code);
+      if (!vc) {
+        return res.status(400).json({ success: false, message: "Invalid or expired verification code" });
+      }
+
+      await storage.consumeVerificationCode(vc.id);
+      await storage.setEmailVerified(userId);
+
+      res.json({ success: true, message: "Email verified successfully" });
+    } catch (e: any) { res.status(400).json({ success: false, message: "Verification failed" }); }
+  });
+
+  // === Phone Verification Routes ===
+  app.post(api.verification.sendPhone.path, isAuthenticated, async (req: any, res) => {
+    try {
+      const { phoneNumber } = api.verification.sendPhone.input.parse(req.body);
+      const userId = req.user.claims.sub;
+
+      const user = await storage.getUserProfile(userId);
+      if (!user) return res.status(404).json({ success: false, message: "User not found" });
+      if (user.phoneVerified && user.phoneNumber === phoneNumber) {
+        return res.json({ success: true, message: "Phone number is already verified" });
+      }
+
+      await storage.updateUserProfile(userId, { phoneNumber });
+
+      const code = generateVerificationCode();
+      const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+      await storage.createVerificationCode(userId, "phone", phoneNumber, code, expiresAt);
+
+      const sent = await sendSMSVerificationCode(phoneNumber, code);
+      if (!sent) {
+        return res.status(500).json({ success: false, message: "SMS service not configured. Connect Twilio to enable phone verification." });
+      }
+
+      res.json({ success: true, message: "Verification code sent to your phone" });
+    } catch (e: any) { res.status(400).json({ success: false, message: "Invalid phone number" }); }
+  });
+
+  app.post(api.verification.verifyPhone.path, isAuthenticated, async (req: any, res) => {
+    try {
+      const { code } = api.verification.verifyPhone.input.parse(req.body);
+      const userId = req.user.claims.sub;
+
+      const vc = await storage.getValidVerificationCode(userId, "phone", code);
+      if (!vc) {
+        return res.status(400).json({ success: false, message: "Invalid or expired verification code" });
+      }
+
+      await storage.consumeVerificationCode(vc.id);
+      await storage.setPhoneVerified(userId);
+
+      res.json({ success: true, message: "Phone number verified successfully" });
+    } catch (e: any) { res.status(400).json({ success: false, message: "Verification failed" }); }
   });
 
   return httpServer;

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
-import { Menu, X, LayoutDashboard, Wallet, ArrowLeftRight, History, ShieldCheck, Users, Settings, MessageSquare, LogOut, Smartphone, Bell } from "lucide-react";
+import { Menu, X, LayoutDashboard, Wallet, ArrowLeftRight, History, ShieldCheck, Users, Settings, MessageSquare, LogOut, Smartphone, Bell, UserCircle, BadgeCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,7 @@ export function MobileNav() {
     { href: "/gadgets", label: "Buy Gadgets", icon: Smartphone },
     { href: "/wallet", label: "Wallet", icon: Wallet },
     { href: "/history", label: "History", icon: History },
+    { href: "/profile", label: "My Profile", icon: UserCircle },
     { href: "/notifications", label: "Notifications", icon: Bell },
   ];
 
@@ -28,12 +29,15 @@ export function MobileNav() {
     { href: "/gadgets", label: "Buy Gadgets", icon: Smartphone },
     { href: "/wallet", label: "Wallet", icon: Wallet },
     { href: "/history", label: "History", icon: History },
+    { href: "/profile", label: "My Profile", icon: UserCircle },
     { href: "/notifications", label: "Notifications", icon: Bell },
   ];
 
   const salesLinks = [
     { href: "/sales", label: "Dashboard", icon: LayoutDashboard },
     { href: "/sales/trades", label: "Active Sales", icon: MessageSquare },
+    { href: "/profile", label: "My Profile", icon: UserCircle },
+    { href: "/notifications", label: "Notifications", icon: Bell },
   ];
 
   const links = role === 'admin' ? adminLinks : role === 'sales_rep' ? salesLinks : customerLinks;

@@ -9,7 +9,9 @@ import {
   ShieldCheck,
   MessageSquare,
   Smartphone,
-  Bell
+  Bell,
+  UserCircle,
+  BadgeCheck
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -25,6 +27,7 @@ export function Sidebar() {
     { href: "/gadgets", label: "Buy Gadgets", icon: Smartphone },
     { href: "/wallet", label: "Wallet", icon: Wallet },
     { href: "/history", label: "History", icon: History },
+    { href: "/profile", label: "My Profile", icon: UserCircle },
     { href: "/notifications", label: "Notifications", icon: Bell },
   ];
 
@@ -34,12 +37,15 @@ export function Sidebar() {
     { href: "/gadgets", label: "Buy Gadgets", icon: Smartphone },
     { href: "/wallet", label: "Wallet", icon: Wallet },
     { href: "/history", label: "History", icon: History },
+    { href: "/profile", label: "My Profile", icon: UserCircle },
     { href: "/notifications", label: "Notifications", icon: Bell },
   ];
 
   const salesLinks = [
     { href: "/sales", label: "Sales Dashboard", icon: LayoutDashboard },
     { href: "/sales/trades", label: "Active Sales", icon: MessageSquare },
+    { href: "/profile", label: "My Profile", icon: UserCircle },
+    { href: "/notifications", label: "Notifications", icon: Bell },
   ];
 
   const links = role === 'admin' ? adminLinks : role === 'sales_rep' ? salesLinks : customerLinks;
@@ -82,15 +88,30 @@ export function Sidebar() {
       </div>
 
       <div className="p-4 border-t border-gray-100">
-        <div className="flex items-center gap-3 px-4 py-3 mb-2">
-          <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-blue-500 to-cyan-400 flex items-center justify-center text-xs font-bold text-white shadow-md shadow-blue-200 shine-effect">
-            {user?.firstName?.[0] || 'U'}
+        <Link href="/profile">
+          <div className="flex items-center gap-3 px-4 py-3 mb-2 rounded-xl hover:bg-gray-50 cursor-pointer transition-colors">
+            <div className="relative">
+              <div className="w-9 h-9 rounded-full bg-gradient-to-tr from-blue-500 to-cyan-400 flex items-center justify-center text-xs font-bold text-white shadow-md shadow-blue-200 shine-effect overflow-hidden">
+                {(user as any)?.profilePhoto ? (
+                  <img src={(user as any).profilePhoto} alt="" className="w-full h-full object-cover" />
+                ) : user?.profileImageUrl ? (
+                  <img src={user.profileImageUrl} alt="" className="w-full h-full object-cover" />
+                ) : (
+                  user?.firstName?.[0] || 'U'
+                )}
+              </div>
+              {(user as any)?.emailVerified && (user as any)?.phoneVerified && (
+                <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center border border-white">
+                  <BadgeCheck className="w-3.5 h-3.5 text-white" />
+                </div>
+              )}
+            </div>
+            <div className="overflow-hidden">
+              <p className="text-sm font-semibold text-gray-800 truncate">{user?.firstName} {user?.lastName}</p>
+              <p className="text-xs text-gray-400 capitalize">{role}</p>
+            </div>
           </div>
-          <div className="overflow-hidden">
-            <p className="text-sm font-semibold text-gray-800 truncate">{user?.firstName} {user?.lastName}</p>
-            <p className="text-xs text-gray-400 capitalize">{role}</p>
-          </div>
-        </div>
+        </Link>
         
         <button 
           onClick={() => logout()}

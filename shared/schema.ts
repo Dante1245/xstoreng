@@ -105,6 +105,19 @@ export const platformWallets = pgTable("platform_wallets", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+export const verificationCodes = pgTable("verification_codes", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull(),
+  channel: varchar("channel", { length: 10 }).notNull(), // 'email' or 'phone'
+  destination: varchar("destination").notNull(),
+  code: varchar("code", { length: 6 }).notNull(),
+  expiresAt: timestamp("expires_at").notNull(),
+  consumedAt: timestamp("consumed_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export type VerificationCode = typeof verificationCodes.$inferSelect;
+
 export const insertPlatformWalletSchema = createInsertSchema(platformWallets).omit({ id: true, createdAt: true, updatedAt: true });
 export type PlatformWallet = typeof platformWallets.$inferSelect;
 export type InsertPlatformWallet = z.infer<typeof insertPlatformWalletSchema>;

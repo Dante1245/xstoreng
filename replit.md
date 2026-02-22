@@ -20,6 +20,10 @@ XspaceNG is a Nigerian platform where users can sell their gift cards and crypto
 - Sale status workflow: pending → reviewing → verified → approved → completed/rejected
 - Chat messaging per sale (polling-based)
 - Gadget listings with image gallery, specs, and "Add to Cart"
+- User profile with photo upload, username, phone, email, nationality
+- Email verification via SendGrid (6-digit OTP with 10min expiry)
+- Phone verification backend ready (connect Twilio when available)
+- Verified badge (blue checkmark) on profile when both email & phone verified
 
 ## Project Structure
 ```
@@ -35,14 +39,18 @@ server/
   routes.ts          - API route handlers + seed data
   replit_integrations/auth/ - Replit Auth OIDC integration
 
+server/
+  email.ts           - SendGrid email service for verification codes
+
 client/src/
-  pages/             - Auth, Dashboard, Trade (Sell), Wallet, Gadgets, GadgetDetail, Admin, Notifications
+  pages/             - Auth, Dashboard, Trade (Sell), Wallet, Gadgets, GadgetDetail, Admin, Notifications, Profile, History
   components/        - DashboardLayout, Sidebar, MobileNav, RateTicker, StatusBadge
-  hooks/             - use-auth, use-trades, use-wallet, use-rates, use-chat, use-gadgets, use-admin
+  hooks/             - use-auth, use-trades, use-wallet, use-rates, use-chat, use-gadgets, use-admin, use-profile
 ```
 
 ## Database Tables
-- users (with role column: customer/sales_rep/admin)
+- users (with role, username, phoneNumber, nationality, profilePhoto, emailVerified, phoneVerified columns)
+- verification_codes (userId, type, code, expiresAt, consumed — for email/phone OTP)
 - sessions (Replit Auth mandatory)
 - trades (gift card and crypto sales)
 - wallet_transactions (ledger-based)
@@ -65,7 +73,7 @@ client/src/
 - Rates tab: inline edit buy/sell rates for all assets
 - Gadgets tab: add/edit/delete gadget listings with image upload, pricing, features
 - Withdrawals tab: approve/reject/mark paid with bank/crypto details
-- Users tab: view all users, change roles, credit wallets
+- Users tab: view all users with profile info, verification badges, expandable details, change roles, credit wallets
 - Crypto Wallets tab: add/edit/delete/toggle platform crypto receive addresses (network, address, label, active status)
 - Sales reps only see the Sales tab; admin sees all tabs
 - Admin APIs: GET /api/admin/gadgets, PUT /api/gadgets/:id, POST /api/admin/credit-wallet, CRUD /api/admin/platform-wallets
@@ -88,6 +96,11 @@ client/src/
 - Permissions-Policy header restricts camera, microphone, geolocation
 
 ## Recent Changes
+- 2026-02-22: User verification system — email (SendGrid) & phone OTP, verified badge, Profile page
+- 2026-02-22: Profile page with photo upload, required fields (username, phone, email, nationality)
+- 2026-02-22: verification_codes table for 6-digit OTP with 10min expiry
+- 2026-02-22: Sidebar/MobileNav show profile photo + verified badge, "My Profile" link for all roles
+- 2026-02-22: Admin Users tab enhanced with profile details, verification badges, expand view
 - 2026-02-22: Production polish — real file upload on Trade page, History page, Error Boundary, SEO meta tags
 - 2026-02-22: Fixed TypeScript errors (InsertTrade userId omit, bankDetails typing, withdrawal userId removal)
 - 2026-02-22: Added /sales/trades route for sales_rep Active Sales link

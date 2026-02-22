@@ -21,7 +21,7 @@ import { format } from "date-fns";
 import {
   BarChart3, ShoppingBag, DollarSign, Users as UsersIcon,
   Clock, TrendingUp, Edit, Plus, Wallet, X, Upload,
-  CheckCircle, XCircle, Eye, CreditCard, Smartphone, Coins, Trash2, Copy, ToggleLeft, ToggleRight
+  CheckCircle, XCircle, Eye, CreditCard, Smartphone, Coins, Trash2, Copy, ToggleLeft, ToggleRight, BadgeCheck, Mail, Phone
 } from "lucide-react";
 import type { GadgetListing, Trade, PlatformWallet } from "@shared/schema";
 
@@ -647,6 +647,7 @@ function UsersTab() {
   const [creditDialog, setCreditDialog] = useState<any>(null);
   const [creditAmount, setCreditAmount] = useState("");
   const [creditDesc, setCreditDesc] = useState("");
+  const [expandedUser, setExpandedUser] = useState<string | null>(null);
 
   const handleCredit = () => {
     if (!creditDialog || !creditAmount) return;
@@ -676,16 +677,47 @@ function UsersTab() {
               <CardContent className="p-4">
                 <div className="flex flex-col md:flex-row justify-between gap-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-gradient-to-tr from-primary to-accent flex items-center justify-center text-sm font-bold text-white">
-                      {u.firstName?.[0] || u.email?.[0] || 'U'}
+                    <div className="relative">
+                      <div className="w-11 h-11 rounded-full bg-gradient-to-tr from-blue-500 to-cyan-400 flex items-center justify-center text-sm font-bold text-white overflow-hidden">
+                        {u.profilePhoto ? (
+                          <img src={u.profilePhoto} alt="" className="w-full h-full object-cover" />
+                        ) : u.profileImageUrl ? (
+                          <img src={u.profileImageUrl} alt="" className="w-full h-full object-cover" />
+                        ) : (
+                          u.firstName?.[0] || u.email?.[0] || 'U'
+                        )}
+                      </div>
+                      {u.emailVerified && u.phoneVerified && (
+                        <div className="absolute -bottom-0.5 -right-0.5 w-4 h-4 bg-blue-500 rounded-full flex items-center justify-center border-2 border-white">
+                          <BadgeCheck className="w-3 h-3 text-white" />
+                        </div>
+                      )}
                     </div>
                     <div>
-                      <p className="font-bold">{u.firstName} {u.lastName}</p>
+                      <div className="flex items-center gap-1.5">
+                        <p className="font-bold">{u.firstName} {u.lastName}</p>
+                        {u.emailVerified && u.phoneVerified && (
+                          <BadgeCheck className="w-4 h-4 text-blue-500" />
+                        )}
+                      </div>
+                      {u.username && <p className="text-xs text-blue-500 font-medium">@{u.username}</p>}
                       <p className="text-sm text-muted-foreground">{u.email || u.id.substring(0, 12)}</p>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-2 flex-wrap">
+                    <div className="flex gap-1">
+                      {u.emailVerified ? (
+                        <Badge className="bg-green-100 text-green-700 border-green-200 text-xs gap-0.5"><Mail className="w-2.5 h-2.5" /> Email</Badge>
+                      ) : (
+                        <Badge variant="outline" className="text-gray-400 text-xs gap-0.5"><Mail className="w-2.5 h-2.5" /> Email</Badge>
+                      )}
+                      {u.phoneVerified ? (
+                        <Badge className="bg-green-100 text-green-700 border-green-200 text-xs gap-0.5"><Phone className="w-2.5 h-2.5" /> Phone</Badge>
+                      ) : (
+                        <Badge variant="outline" className="text-gray-400 text-xs gap-0.5"><Phone className="w-2.5 h-2.5" /> Phone</Badge>
+                      )}
+                    </div>
                     <Select defaultValue={u.role || 'customer'} onValueChange={(role) => updateRole.mutate({ id: u.id, role })}>
                       <SelectTrigger className="w-[130px] h-8 text-xs" data-testid={`select-role-${u.id}`}>
                         <SelectValue />
@@ -698,10 +730,44 @@ function UsersTab() {
                     </Select>
 
                     <Button variant="outline" size="sm" onClick={() => setCreditDialog(u)} data-testid={`button-credit-${u.id}`}>
-                      <CreditCard className="w-3 h-3 mr-1" /> Credit Wallet
+                      <CreditCard className="w-3 h-3 mr-1" /> Credit
+                    </Button>
+                    <Button variant="ghost" size="sm" onClick={() => setExpandedUser(expandedUser === u.id ? null : u.id)} data-testid={`button-expand-${u.id}`}>
+                      <Eye className="w-3 h-3 mr-1" /> Details
                     </Button>
                   </div>
                 </div>
+
+                {expandedUser === u.id && (
+                  <div className="mt-4 pt-4 border-t border-gray-100 grid grid-cols-2 md:grid-cols-3 gap-3 text-sm">
+                    <div>
+                      <p className="text-xs text-muted-foreground">Phone</p>
+                      <p className="font-medium">{u.phoneNumber || 'Not set'}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Nationality</p>
+                      <p className="font-medium">{u.nationality || 'Not set'}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Username</p>
+                      <p className="font-medium">{u.username ? `@${u.username}` : 'Not set'}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">User ID</p>
+                      <p className="font-mono text-xs">{u.id.substring(0, 20)}...</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Joined</p>
+                      <p className="font-medium">{u.createdAt ? (() => { try { return format(new Date(u.createdAt), 'MMM dd, yyyy'); } catch { return 'N/A'; } })() : 'N/A'}</p>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Verification</p>
+                      <p className="font-medium">
+                        {u.emailVerified && u.phoneVerified ? 'Fully Verified' : u.emailVerified ? 'Email Only' : u.phoneVerified ? 'Phone Only' : 'Not Verified'}
+                      </p>
+                    </div>
+                  </div>
+                )}
               </CardContent>
             </Card>
           ))}

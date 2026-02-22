@@ -170,6 +170,53 @@ export const api = {
       responses: { 200: z.custom<GadgetListing>() }
     }
   },
+  profile: {
+    get: {
+      method: 'GET' as const,
+      path: '/api/profile' as const,
+      responses: { 200: z.custom<User & { role: string }>() }
+    },
+    update: {
+      method: 'PATCH' as const,
+      path: '/api/profile' as const,
+      input: z.object({
+        firstName: z.string().min(1).optional(),
+        lastName: z.string().min(1).optional(),
+        username: z.string().min(3).max(50).optional(),
+        phoneNumber: z.string().min(7).max(20).optional(),
+        email: z.string().email().optional(),
+        nationality: z.string().min(1).optional(),
+        profilePhoto: z.string().optional(),
+      }),
+      responses: { 200: z.custom<User & { role: string }>() }
+    }
+  },
+  verification: {
+    sendEmail: {
+      method: 'POST' as const,
+      path: '/api/verification/email/send' as const,
+      input: z.object({ email: z.string().email() }),
+      responses: { 200: z.object({ success: z.boolean(), message: z.string() }) }
+    },
+    verifyEmail: {
+      method: 'POST' as const,
+      path: '/api/verification/email/verify' as const,
+      input: z.object({ code: z.string().length(6) }),
+      responses: { 200: z.object({ success: z.boolean(), message: z.string() }) }
+    },
+    sendPhone: {
+      method: 'POST' as const,
+      path: '/api/verification/phone/send' as const,
+      input: z.object({ phoneNumber: z.string().min(7) }),
+      responses: { 200: z.object({ success: z.boolean(), message: z.string() }) }
+    },
+    verifyPhone: {
+      method: 'POST' as const,
+      path: '/api/verification/phone/verify' as const,
+      input: z.object({ code: z.string().length(6) }),
+      responses: { 200: z.object({ success: z.boolean(), message: z.string() }) }
+    }
+  },
   admin: {
     stats: {
       method: 'GET' as const,

@@ -1,11 +1,11 @@
 import { db } from "./db";
 import {
-  users, trades, walletTransactions, withdrawals, chatMessages, auditLogs, platformRates, gadgetListings, platformWallets,
+  users, trades, walletTransactions, withdrawals, chatMessages, auditLogs, platformRates, gadgetListings, platformWallets, verificationCodes,
   Trade, InsertTrade, Withdrawal, InsertWithdrawal, ChatMessage, InsertChatMessage,
-  WalletTransaction, PlatformRate, GadgetListing, InsertGadgetListing, PlatformWallet, InsertPlatformWallet
+  WalletTransaction, PlatformRate, GadgetListing, InsertGadgetListing, PlatformWallet, InsertPlatformWallet, VerificationCode
 } from "@shared/schema";
 import { User } from "@shared/models/auth";
-import { eq, desc, and } from "drizzle-orm";
+import { eq, desc, and, isNull, gt } from "drizzle-orm";
 
 export interface IStorage {
   getUsers(): Promise<(User & { role?: string })[]>;
@@ -34,6 +34,17 @@ export interface IStorage {
   createPlatformWallet(wallet: InsertPlatformWallet): Promise<PlatformWallet>;
   updatePlatformWallet(id: number, data: Partial<InsertPlatformWallet>): Promise<PlatformWallet>;
   deletePlatformWallet(id: number): Promise<void>;
+  getUserProfile(id: string): Promise<User | undefined>;
+  updateUserProfile(id: string, data: Partial<{
+    firstName: string; lastName: string; username: string;
+    phoneNumber: string; email: string; nationality: string; profilePhoto: string;
+  }>): Promise<User>;
+  createVerificationCode(userId: string, channel: string, destination: string, code: string, expiresAt: Date): Promise<VerificationCode>;
+  getValidVerificationCode(userId: string, channel: string, code: string): Promise<VerificationCode | undefined>;
+  consumeVerificationCode(id: number): Promise<void>;
+  setEmailVerified(userId: string): Promise<void>;
+  setPhoneVerified(userId: string): Promise<void>;
+  isUsernameTaken(username: string, excludeUserId?: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -263,6 +274,59 @@ export class DatabaseStorage implements IStorage {
 
   async deletePlatformWallet(id: number) {
     await db.delete(platformWallets).where(eq(platformWallets.id, id));
+  }
+
+  async getUserProfile(id: string) {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
+  }
+
+  async updateUserProfile(id: string, data: Partial<{
+    firstName: string; lastName: string; username: string;
+    phoneNumber: string; email: string; nationality: string; profilePhoto: string;
+  }>) {
+    const updateData: any = { ...data, updatedAt: new Date() };
+    const [updated] = await db.update(users).set(updateData).where(eq(users.id, id)).returning();
+    return updated;
+  }
+
+  async createVerificationCode(userId: string, channel: string, destination: string, code: string, expiresAt: Date) {
+    const [vc] = await db.insert(verificationCodes).values({
+      userId, channel, destination, code, expiresAt
+    }).returning();
+    return vc;
+  }
+
+  async getValidVerificationCode(userId: string, channel: string, code: string) {
+    const [vc] = await db.select().from(verificationCodes)
+      .where(and(
+        eq(verificationCodes.userId, userId),
+        eq(verificationCodes.channel, channel),
+        eq(verificationCodes.code, code),
+        isNull(verificationCodes.consumedAt),
+        gt(verificationCodes.expiresAt, new Date())
+      ));
+    return vc;
+  }
+
+  async consumeVerificationCode(id: number) {
+    await db.update(verificationCodes).set({ consumedAt: new Date() }).where(eq(verificationCodes.id, id));
+  }
+
+  async setEmailVerified(userId: string) {
+    await db.update(users).set({ emailVerified: true, updatedAt: new Date() } as any).where(eq(users.id, userId));
+  }
+
+  async setPhoneVerified(userId: string) {
+    await db.update(users).set({ phoneVerified: true, updatedAt: new Date() } as any).where(eq(users.id, userId));
+  }
+
+  async isUsernameTaken(username: string, excludeUserId?: string) {
+    const results = await db.select().from(users).where(eq(users.username, username));
+    if (excludeUserId) {
+      return results.some(u => u.id !== excludeUserId);
+    }
+    return results.length > 0;
   }
 }
 
