@@ -7,21 +7,59 @@ import { isAuthenticated, setupAuth, registerAuthRoutes, authStorage } from "./r
 import multer from "multer";
 import path from "path";
 import fs from "fs";
+import crypto from "crypto";
 
 const uploadDir = path.join(process.cwd(), "uploads");
 if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
 
+const ALLOWED_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const ALLOWED_EXTENSIONS = [".jpg", ".jpeg", ".png", ".webp"];
+
 const upload = multer({
   storage: multer.diskStorage({
     destination: (req, file, cb) => cb(null, uploadDir),
-    filename: (req, file, cb) => cb(null, `${Date.now()}-${Math.random().toString(36).slice(2)}${path.extname(file.originalname)}`)
+    filename: (req, file, cb) => {
+      const ext = path.extname(file.originalname).toLowerCase();
+      const safeName = `${Date.now()}-${crypto.randomBytes(8).toString("hex")}${ext}`;
+      cb(null, safeName);
+    }
   }),
-  limits: { fileSize: 5 * 1024 * 1024 },
+  limits: { fileSize: 5 * 1024 * 1024, files: 5 },
   fileFilter: (req, file, cb) => {
-    const allowed = ['.jpg', '.jpeg', '.png', '.webp'];
-    cb(null, allowed.includes(path.extname(file.originalname).toLowerCase()));
+    const ext = path.extname(file.originalname).toLowerCase();
+    if (!ALLOWED_EXTENSIONS.includes(ext) || !ALLOWED_MIME_TYPES.includes(file.mimetype)) {
+      return cb(new Error("Invalid file type. Only JPG, PNG, and WebP are allowed."));
+    }
+    cb(null, true);
   }
 });
+
+function sanitizeString(input: string): string {
+  return input
+    .replace(/[<>]/g, "")
+    .replace(/javascript:/gi, "")
+    .replace(/on\w+=/gi, "")
+    .trim();
+}
+
+function validatePositiveNumber(value: string | number, fieldName: string): number {
+  const num = typeof value === "string" ? parseFloat(value) : value;
+  if (isNaN(num) || num <= 0 || !isFinite(num)) {
+    throw new Error(`${fieldName} must be a positive number`);
+  }
+  if (num > 999999999) {
+    throw new Error(`${fieldName} exceeds maximum allowed value`);
+  }
+  return num;
+}
+
+function validateId(id: string): number {
+  const num = parseInt(id, 10);
+  if (isNaN(num) || num <= 0 || !Number.isInteger(num)) {
+    throw new Error("Invalid ID");
+  }
+  return num;
+}
 
 export async function registerRoutes(
   httpServer: Server,
@@ -30,9 +68,30 @@ export async function registerRoutes(
   await setupAuth(app);
   registerAuthRoutes(app);
 
-  app.use("/uploads", (await import("express")).default.static(uploadDir));
+  app.use("/uploads", (req, res, next) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Content-Disposition", "inline");
+    res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
+    next();
+  }, (await import("express")).default.static(uploadDir));
 
-  app.post("/api/upload", isAuthenticated, upload.array("images", 5), (req: any, res) => {
+  app.post("/api/upload", isAuthenticated, (req: any, res, next) => {
+    upload.array("images", 5)(req, res, (err: any) => {
+      if (err instanceof multer.MulterError) {
+        if (err.code === "LIMIT_FILE_SIZE") {
+          return res.status(400).json({ message: "File too large. Maximum 5MB per file." });
+        }
+        if (err.code === "LIMIT_FILE_COUNT") {
+          return res.status(400).json({ message: "Too many files. Maximum 5 files." });
+        }
+        return res.status(400).json({ message: "Upload error." });
+      }
+      if (err) {
+        return res.status(400).json({ message: err.message || "Upload failed." });
+      }
+      next();
+    });
+  }, (req: any, res) => {
     if (!req.files || req.files.length === 0) {
       return res.status(400).json({ message: "No files uploaded" });
     }
@@ -63,7 +122,7 @@ export async function registerRoutes(
     return (req: any, res: any, next: any) => {
       const userRole = req.user?.role || 'customer';
       if (!roles.includes(userRole)) {
-        return res.status(403).json({ message: "Forbidden: insufficient role" });
+        return res.status(403).json({ message: "Forbidden" });
       }
       next();
     };
@@ -91,47 +150,62 @@ export async function registerRoutes(
   }, 1000);
   
   app.get(api.users.list.path, isAuthenticated, checkRole(['admin']), async (req, res) => {
-    const allUsers = await storage.getUsers();
-    res.json(allUsers);
+    try {
+      const allUsers = await storage.getUsers();
+      res.json(allUsers);
+    } catch (e) { res.status(500).json({ message: "Failed to fetch users" }); }
   });
   
-  app.patch(api.users.updateRole.path, isAuthenticated, checkRole(['admin']), async (req, res) => {
+  app.patch(api.users.updateRole.path, isAuthenticated, checkRole(['admin']), async (req: any, res) => {
     try {
       const { role } = api.users.updateRole.input.parse(req.body);
-      const user = await storage.updateUserRole(req.params.id as string, role);
+      const targetUserId = req.params.id as string;
+      if (targetUserId === req.user.claims.sub) {
+        return res.status(400).json({ message: "Cannot change your own role" });
+      }
+      const user = await storage.updateUserRole(targetUserId, role);
       res.json(user);
     } catch(e) { res.status(400).json({ message: "Invalid input" }); }
   });
 
   app.get(api.wallet.balance.path, isAuthenticated, async (req: any, res) => {
-    const balance = await storage.getWalletBalance(req.user.claims.sub);
-    res.json({ balance });
+    try {
+      const balance = await storage.getWalletBalance(req.user.claims.sub);
+      res.json({ balance });
+    } catch (e) { res.status(500).json({ message: "Failed to fetch balance" }); }
   });
 
   app.get(api.wallet.transactions.path, isAuthenticated, async (req: any, res) => {
-    const txs = await storage.getWalletTransactions(req.user.claims.sub);
-    res.json(txs);
+    try {
+      const txs = await storage.getWalletTransactions(req.user.claims.sub);
+      res.json(txs);
+    } catch (e) { res.status(500).json({ message: "Failed to fetch transactions" }); }
   });
 
   app.get(api.trades.list.path, isAuthenticated, async (req: any, res) => {
-    const role = req.user.role || 'customer';
-    if (role === 'customer') {
-      const userTrades = await storage.getTrades(req.user.claims.sub);
-      res.json(userTrades);
-    } else {
-      const allTrades = await storage.getTrades();
-      res.json(allTrades);
-    }
+    try {
+      const role = req.user.role || 'customer';
+      if (role === 'customer') {
+        const userTrades = await storage.getTrades(req.user.claims.sub);
+        res.json(userTrades);
+      } else {
+        const allTrades = await storage.getTrades();
+        res.json(allTrades);
+      }
+    } catch (e) { res.status(500).json({ message: "Failed to fetch trades" }); }
   });
 
   app.get(api.trades.get.path, isAuthenticated, async (req: any, res) => {
-    const trade = await storage.getTrade(Number(req.params.id));
-    if (!trade) return res.status(404).json({ message: "Trade not found" });
-    
-    if ((req.user.role || 'customer') === 'customer' && trade.userId !== req.user.claims.sub) {
-      return res.status(403).json({ message: "Forbidden" });
-    }
-    res.json(trade);
+    try {
+      const tradeId = validateId(req.params.id);
+      const trade = await storage.getTrade(tradeId);
+      if (!trade) return res.status(404).json({ message: "Not found" });
+      
+      if ((req.user.role || 'customer') === 'customer' && trade.userId !== req.user.claims.sub) {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+      res.json(trade);
+    } catch(e: any) { res.status(400).json({ message: "Invalid request" }); }
   });
 
   app.post(api.trades.create.path, isAuthenticated, async (req: any, res) => {
@@ -141,33 +215,41 @@ export async function registerRoutes(
         ngnAmount: z.coerce.number().or(z.string()),
       });
       const input = inputSchema.parse(req.body);
+      
+      validatePositiveNumber(input.amount, "Amount");
+      validatePositiveNumber(input.ngnAmount, "NGN Amount");
+      
       const trade = await storage.createTrade({
         ...input,
+        assetName: sanitizeString(input.assetName),
         amount: input.amount.toString(),
         ngnAmount: input.ngnAmount.toString(),
         userId: req.user.claims.sub
       });
       res.status(201).json(trade);
-    } catch(e: any) { res.status(400).json({ message: "Invalid input", error: e.errors }); }
+    } catch(e: any) { console.error("Trade create error:", e.message); res.status(400).json({ message: "Invalid input" }); }
   });
 
   app.patch(api.trades.updateStatus.path, isAuthenticated, checkRole(['admin', 'sales_rep']), async (req: any, res) => {
     try {
+      const tradeId = validateId(req.params.id);
       const { status } = api.trades.updateStatus.input.parse(req.body);
-      const trade = await storage.updateTradeStatus(Number(req.params.id), status, req.user.claims.sub);
+      const trade = await storage.updateTradeStatus(tradeId, status, req.user.claims.sub);
       res.json(trade);
-    } catch(e) { res.status(400).json({ message: "Invalid input" }); }
+    } catch(e: any) { console.error("Trade status update error:", e.message); res.status(400).json({ message: "Invalid input" }); }
   });
 
   app.get(api.withdrawals.list.path, isAuthenticated, async (req: any, res) => {
-    const role = req.user.role || 'customer';
-    if (role === 'customer') {
-      const userWithdrawals = await storage.getWithdrawals(req.user.claims.sub);
-      res.json(userWithdrawals);
-    } else {
-      const allWithdrawals = await storage.getWithdrawals();
-      res.json(allWithdrawals);
-    }
+    try {
+      const role = req.user.role || 'customer';
+      if (role === 'customer') {
+        const userWithdrawals = await storage.getWithdrawals(req.user.claims.sub);
+        res.json(userWithdrawals);
+      } else {
+        const allWithdrawals = await storage.getWithdrawals();
+        res.json(allWithdrawals);
+      }
+    } catch (e) { res.status(500).json({ message: "Failed to fetch withdrawals" }); }
   });
 
   app.post(api.withdrawals.create.path, isAuthenticated, async (req: any, res) => {
@@ -177,48 +259,93 @@ export async function registerRoutes(
       });
       const input = inputSchema.parse(req.body);
       
+      const amount = validatePositiveNumber(input.amount, "Amount");
+      
       const balance = await storage.getWalletBalance(req.user.claims.sub);
-      if (balance < parseFloat(input.amount.toString())) {
+      if (balance < amount) {
         return res.status(400).json({ message: "Insufficient balance" });
       }
 
-      const withdrawal = await storage.createWithdrawal({
+      const sanitizedInput: any = {
         ...input,
-        amount: input.amount.toString(),
-        userId: req.user.claims.sub
-      });
+        amount: amount.toString(),
+        userId: req.user.claims.sub,
+      };
+      if (input.cryptoAddress) sanitizedInput.cryptoAddress = sanitizeString(input.cryptoAddress);
+      if (input.bankDetails) {
+        const bd = input.bankDetails as any;
+        sanitizedInput.bankDetails = {
+          bankName: bd.bankName ? sanitizeString(bd.bankName) : "",
+          accountNumber: bd.accountNumber ? sanitizeString(bd.accountNumber) : "",
+          accountName: bd.accountName ? sanitizeString(bd.accountName) : "",
+        };
+      }
+      
+      const withdrawal = await storage.createWithdrawal(sanitizedInput);
       res.status(201).json(withdrawal);
-    } catch(e: any) { res.status(400).json({ message: "Invalid input", error: e.errors }); }
+    } catch(e: any) { res.status(400).json({ message: "Invalid input" }); }
   });
 
   app.patch(api.withdrawals.updateStatus.path, isAuthenticated, checkRole(['admin']), async (req: any, res) => {
     try {
+      const withdrawalId = validateId(req.params.id);
       const { status, rejectionReason } = api.withdrawals.updateStatus.input.parse(req.body);
-      const withdrawal = await storage.updateWithdrawalStatus(Number(req.params.id), status, rejectionReason, req.user.claims.sub);
+      const withdrawal = await storage.updateWithdrawalStatus(withdrawalId, status, rejectionReason, req.user.claims.sub);
       res.json(withdrawal);
-    } catch(e) { res.status(400).json({ message: "Invalid input" }); }
+    } catch(e: any) { res.status(400).json({ message: "Invalid input" }); }
   });
 
   app.get(api.chat.list.path, isAuthenticated, async (req: any, res) => {
-    const messages = await storage.getTradeMessages(Number(req.params.id));
-    res.json(messages);
+    try {
+      const tradeId = validateId(req.params.id);
+      const trade = await storage.getTrade(tradeId);
+      if (!trade) return res.status(404).json({ message: "Not found" });
+      
+      const role = req.user.role || 'customer';
+      if (role === 'customer' && trade.userId !== req.user.claims.sub) {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+      
+      const messages = await storage.getTradeMessages(tradeId);
+      res.json(messages);
+    } catch(e: any) { res.status(400).json({ message: "Invalid request" }); }
   });
 
   app.post(api.chat.send.path, isAuthenticated, async (req: any, res) => {
     try {
+      const tradeId = validateId(req.params.id);
       const { content } = api.chat.send.input.parse(req.body);
+      
+      const trade = await storage.getTrade(tradeId);
+      if (!trade) return res.status(404).json({ message: "Not found" });
+      
+      const role = req.user.role || 'customer';
+      if (role === 'customer' && trade.userId !== req.user.claims.sub) {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+      
+      const sanitizedContent = sanitizeString(content);
+      if (!sanitizedContent || sanitizedContent.length === 0) {
+        return res.status(400).json({ message: "Message cannot be empty" });
+      }
+      if (sanitizedContent.length > 2000) {
+        return res.status(400).json({ message: "Message too long" });
+      }
+      
       const message = await storage.createMessage({
-        tradeId: Number(req.params.id),
+        tradeId,
         senderId: req.user.claims.sub,
-        content
+        content: sanitizedContent
       });
       res.status(201).json(message);
-    } catch(e) { res.status(400).json({ message: "Invalid input" }); }
+    } catch(e: any) { res.status(400).json({ message: "Invalid input" }); }
   });
 
   app.get(api.rates.list.path, async (req, res) => {
-    const rates = await storage.getRates();
-    res.json(rates);
+    try {
+      const rates = await storage.getRates();
+      res.json(rates);
+    } catch (e) { res.status(500).json({ message: "Failed to fetch rates" }); }
   });
 
   app.put(api.rates.update.path, isAuthenticated, checkRole(['admin']), async (req: any, res) => {
@@ -228,30 +355,44 @@ export async function registerRoutes(
         sellRate: z.coerce.number().or(z.string()),
       });
       const input = inputSchema.parse(req.body);
-      const rate = await storage.updateRate(req.params.assetName, input.buyRate.toString(), input.sellRate.toString());
+      
+      validatePositiveNumber(input.buyRate, "Buy rate");
+      validatePositiveNumber(input.sellRate, "Sell rate");
+      
+      const assetName = sanitizeString(req.params.assetName);
+      const rate = await storage.updateRate(assetName, input.buyRate.toString(), input.sellRate.toString());
       res.json(rate);
-    } catch(e: any) { res.status(400).json({ message: "Invalid input", error: e.errors }); }
+    } catch(e: any) { res.status(400).json({ message: "Invalid input" }); }
   });
 
   app.get(api.admin.stats.path, isAuthenticated, checkRole(['admin']), async (req, res) => {
-    const stats = await storage.getAdminStats();
-    res.json(stats);
+    try {
+      const stats = await storage.getAdminStats();
+      res.json(stats);
+    } catch (e) { res.status(500).json({ message: "Failed to fetch stats" }); }
   });
 
   app.get(api.gadgets.list.path, async (req, res) => {
-    const listings = await storage.getGadgetListings();
-    res.json(listings.filter(l => l.status === 'active'));
+    try {
+      const listings = await storage.getGadgetListings();
+      res.json(listings.filter(l => l.status === 'active'));
+    } catch (e) { res.status(500).json({ message: "Failed to fetch gadgets" }); }
   });
 
   app.get(api.gadgets.myListings.path, isAuthenticated, async (req: any, res) => {
-    const listings = await storage.getGadgetListings(req.user.claims.sub);
-    res.json(listings);
+    try {
+      const listings = await storage.getGadgetListings(req.user.claims.sub);
+      res.json(listings);
+    } catch (e) { res.status(500).json({ message: "Failed to fetch listings" }); }
   });
 
   app.get(api.gadgets.get.path, async (req, res) => {
-    const listing = await storage.getGadgetListing(Number(req.params.id));
-    if (!listing) return res.status(404).json({ message: "Listing not found" });
-    res.json(listing);
+    try {
+      const id = validateId(req.params.id);
+      const listing = await storage.getGadgetListing(id);
+      if (!listing) return res.status(404).json({ message: "Not found" });
+      res.json(listing);
+    } catch(e: any) { res.status(400).json({ message: "Invalid request" }); }
   });
 
   app.post(api.gadgets.create.path, isAuthenticated, async (req: any, res) => {
@@ -259,77 +400,111 @@ export async function registerRoutes(
       const input = api.gadgets.create.input.parse(req.body);
       const listing = await storage.createGadgetListing({
         ...input,
+        title: sanitizeString(input.title),
+        brand: sanitizeString(input.brand),
+        model: sanitizeString(input.model),
+        description: input.description ? sanitizeString(input.description) : undefined,
         userId: req.user.claims.sub
       });
       res.status(201).json(listing);
-    } catch (e: any) { res.status(400).json({ message: "Invalid input", error: e.errors }); }
+    } catch (e: any) { res.status(400).json({ message: "Invalid input" }); }
   });
 
   app.patch(api.gadgets.updateStatus.path, isAuthenticated, async (req: any, res) => {
     try {
+      const gadgetId = validateId(req.params.id);
       const { status } = api.gadgets.updateStatus.input.parse(req.body);
-      const listing = await storage.getGadgetListing(Number(req.params.id));
+      const listing = await storage.getGadgetListing(gadgetId);
       if (!listing) return res.status(404).json({ message: "Not found" });
       if (listing.userId !== req.user.claims.sub && (req.user.role || 'customer') !== 'admin') {
         return res.status(403).json({ message: "Forbidden" });
       }
-      const updated = await storage.updateGadgetListingStatus(Number(req.params.id), status);
+      const updated = await storage.updateGadgetListingStatus(gadgetId, status);
       res.json(updated);
-    } catch (e) { res.status(400).json({ message: "Invalid input" }); }
+    } catch (e: any) { res.status(400).json({ message: "Invalid input" }); }
   });
 
   app.get(api.gadgets.adminList.path, isAuthenticated, checkRole(['admin']), async (req, res) => {
-    const listings = await storage.getGadgetListings();
-    res.json(listings);
+    try {
+      const listings = await storage.getGadgetListings();
+      res.json(listings);
+    } catch (e) { res.status(500).json({ message: "Failed to fetch gadgets" }); }
   });
 
   app.put(api.gadgets.update.path, isAuthenticated, checkRole(['admin']), async (req: any, res) => {
     try {
+      const gadgetId = validateId(req.params.id);
       const input = api.gadgets.update.input.parse(req.body);
-      const listing = await storage.getGadgetListing(Number(req.params.id));
+      const listing = await storage.getGadgetListing(gadgetId);
       if (!listing) return res.status(404).json({ message: "Not found" });
-      const updated = await storage.updateGadgetListing(Number(req.params.id), input);
+      const updated = await storage.updateGadgetListing(gadgetId, {
+        ...input,
+        title: input.title ? sanitizeString(input.title) : undefined,
+        brand: input.brand ? sanitizeString(input.brand) : undefined,
+        model: input.model ? sanitizeString(input.model) : undefined,
+        description: input.description ? sanitizeString(input.description) : undefined,
+      });
       res.json(updated);
-    } catch (e: any) { res.status(400).json({ message: "Invalid input", error: e.errors }); }
+    } catch (e: any) { res.status(400).json({ message: "Invalid input" }); }
   });
 
   app.post(api.admin.creditWallet.path, isAuthenticated, checkRole(['admin']), async (req: any, res) => {
     try {
       const input = api.admin.creditWallet.input.parse(req.body);
-      const tx = await storage.adminCreditWallet(input.userId, input.amount, input.description, req.user.claims.sub);
+      
+      validatePositiveNumber(input.amount, "Credit amount");
+      
+      const description = sanitizeString(input.description);
+      const tx = await storage.adminCreditWallet(input.userId, input.amount, description, req.user.claims.sub);
       res.json(tx);
-    } catch (e: any) { res.status(400).json({ message: "Invalid input", error: e.errors }); }
+    } catch (e: any) { res.status(400).json({ message: "Invalid input" }); }
   });
 
   app.get(api.platformWallets.list.path, async (req, res) => {
-    const wallets = await storage.getPlatformWallets();
-    res.json(wallets.filter(w => w.isActive));
+    try {
+      const wallets = await storage.getPlatformWallets();
+      res.json(wallets.filter(w => w.isActive));
+    } catch (e) { res.status(500).json({ message: "Failed to fetch wallets" }); }
   });
 
   app.get(api.platformWallets.adminList.path, isAuthenticated, checkRole(['admin']), async (req, res) => {
-    const wallets = await storage.getPlatformWallets();
-    res.json(wallets);
+    try {
+      const wallets = await storage.getPlatformWallets();
+      res.json(wallets);
+    } catch (e) { res.status(500).json({ message: "Failed to fetch wallets" }); }
   });
 
   app.post(api.platformWallets.create.path, isAuthenticated, checkRole(['admin']), async (req: any, res) => {
     try {
       const input = api.platformWallets.create.input.parse(req.body);
-      const wallet = await storage.createPlatformWallet(input);
+      const wallet = await storage.createPlatformWallet({
+        ...input,
+        network: sanitizeString(input.network),
+        label: sanitizeString(input.label),
+        walletAddress: sanitizeString(input.walletAddress),
+      });
       res.status(201).json(wallet);
-    } catch (e: any) { res.status(400).json({ message: "Invalid input", error: e.errors }); }
+    } catch (e: any) { res.status(400).json({ message: "Invalid input" }); }
   });
 
   app.put(api.platformWallets.update.path, isAuthenticated, checkRole(['admin']), async (req: any, res) => {
     try {
+      const walletId = validateId(req.params.id);
       const input = api.platformWallets.update.input.parse(req.body);
-      const wallet = await storage.updatePlatformWallet(Number(req.params.id), input);
+      const wallet = await storage.updatePlatformWallet(walletId, {
+        ...input,
+        network: input.network ? sanitizeString(input.network) : undefined,
+        label: input.label ? sanitizeString(input.label) : undefined,
+        walletAddress: input.walletAddress ? sanitizeString(input.walletAddress) : undefined,
+      });
       res.json(wallet);
-    } catch (e: any) { res.status(400).json({ message: "Invalid input", error: e.errors }); }
+    } catch (e: any) { res.status(400).json({ message: "Invalid input" }); }
   });
 
   app.delete(api.platformWallets.delete.path, isAuthenticated, checkRole(['admin']), async (req: any, res) => {
     try {
-      await storage.deletePlatformWallet(Number(req.params.id));
+      const walletId = validateId(req.params.id);
+      await storage.deletePlatformWallet(walletId);
       res.json({ success: true });
     } catch (e: any) { res.status(400).json({ message: "Failed to delete" }); }
   });

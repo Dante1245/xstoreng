@@ -4,10 +4,11 @@
 XspaceNG is a Nigerian platform where users can sell their gift cards and cryptocurrency for Naira, and purchase quality gadgets. Features secure wallet management, role-based access control (customer, sales_rep, admin), sale submission and approval workflows, a gadget marketplace for browsing and purchasing devices, withdrawal processing, and live exchange rates. Custom domain: XspaceNG.store
 
 ## Architecture
-- **Frontend**: React + Vite + TailwindCSS + shadcn/ui (dark fintech theme with blue/silver accents)
+- **Frontend**: React + Vite + TailwindCSS + shadcn/ui (light theme with 3D effects)
 - **Backend**: Express.js + Drizzle ORM + PostgreSQL
 - **Auth**: Replit Auth (OIDC) with session storage in PostgreSQL
-- **Styling**: Dark theme by default, Outfit + Space Grotesk fonts
+- **Styling**: Light theme, Outfit + Space Grotesk fonts, 3D card effects
+- **Security**: Helmet, rate limiting, HPP, input sanitization, RBAC, session hardening
 
 ## Key Features
 - Sell gift cards and crypto with live NGN conversion
@@ -70,7 +71,24 @@ client/src/
 - Admin APIs: GET /api/admin/gadgets, PUT /api/gadgets/:id, POST /api/admin/credit-wallet, CRUD /api/admin/platform-wallets
 - Public API: GET /api/platform-wallets (returns only active wallets, shown on Trade page for crypto sales)
 
+## Security Hardening
+- Helmet.js for HTTP security headers (CSP, HSTS, X-Frame-Options, X-Content-Type-Options)
+- Rate limiting: 200 req/15min general, 15 req/15min auth, 30 req/15min uploads, 100 req/15min admin
+- HPP (HTTP Parameter Pollution) protection
+- Session cookies: httpOnly, secure, sameSite=lax, custom name
+- Input sanitization: XSS prevention, HTML tag stripping, script injection blocking
+- Positive number validation on all financial amounts (trades, withdrawals, credits, rates)
+- Authorization checks on chat messages (only trade owner or admin/sales_rep can access)
+- Admin cannot change own role (self-escalation prevention)
+- File upload security: MIME type + extension validation, crypto-random filenames, size limits
+- Error responses never leak internal details (Zod errors, stack traces)
+- Request body size limits (1MB max for JSON/URL-encoded)
+- Upload directory served with security headers (nosniff, immutable cache)
+- All route params (IDs) validated as positive integers
+- Permissions-Policy header restricts camera, microphone, geolocation
+
 ## Recent Changes
+- 2026-02-22: Comprehensive security hardening (helmet, rate limiting, input sanitization, auth fixes)
 - 2026-02-22: Platform crypto wallet management — admin can add/edit/delete/toggle wallet addresses
 - 2026-02-22: Crypto Wallets tab added to admin panel (7th tab)
 - 2026-02-22: Trade/Sell page shows platform wallet addresses when selling crypto
