@@ -63,9 +63,9 @@ export default function AuthPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
           <h1 className="text-xl font-bold font-display text-gradient" data-testid="text-logo">XspaceNG</h1>
           <div className="hidden md:flex items-center gap-8">
-            <a href="#features" className="text-sm text-gray-500 hover:text-red-600 transition-colors">Features</a>
-            <a href="#how-it-works" className="text-sm text-gray-500 hover:text-red-600 transition-colors">How It Works</a>
-            <a href="#rates" className="text-sm text-gray-500 hover:text-red-600 transition-colors">Rates</a>
+            <a href="#features" className="text-sm font-bold text-gray-800 hover:text-red-600 transition-colors">Features</a>
+            <a href="#how-it-works" className="text-sm font-bold text-gray-800 hover:text-red-600 transition-colors">How It Works</a>
+            <a href="#rates" className="text-sm font-bold text-gray-800 hover:text-red-600 transition-colors">Rates</a>
           </div>
           <div className="flex items-center gap-3">
             <Link href="/login">
