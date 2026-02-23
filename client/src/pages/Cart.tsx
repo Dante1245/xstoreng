@@ -73,6 +73,8 @@ function CartContent() {
                     <img
                       src={item.image.startsWith("/") ? item.image : `/${item.image}`}
                       alt={item.title}
+                      loading="lazy"
+                      decoding="async"
                       className="w-20 h-20 rounded-lg object-cover border border-gray-100"
                     />
                   ) : (

@@ -87,10 +87,10 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-red-50 via-white to-red-50/30 flex items-center justify-center relative overflow-hidden">
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-[20%] left-[10%] w-[30%] h-[30%] bg-red-100/50 rounded-full blur-[120px] morph-blob" />
-        <div className="absolute bottom-[20%] right-[10%] w-[30%] h-[30%] bg-red-50/50 rounded-full blur-[120px] morph-blob" style={{ animationDelay: '-4s' }} />
-        <div className="absolute top-[50%] left-[60%] w-[20%] h-[20%] bg-red-100/30 rounded-full blur-[100px] morph-blob" style={{ animationDelay: '-6s' }} />
+      <div className="absolute inset-0 overflow-hidden pointer-events-none" style={{ contain: 'layout paint' }}>
+        <div className="absolute top-[20%] left-[10%] w-[30%] h-[30%] bg-red-100/50 rounded-full blur-[80px] morph-blob" style={{ willChange: 'transform' }} />
+        <div className="absolute bottom-[20%] right-[10%] w-[30%] h-[30%] bg-red-50/50 rounded-full blur-[80px] morph-blob" style={{ animationDelay: '-4s', willChange: 'transform' }} />
+        <div className="absolute top-[50%] left-[60%] w-[20%] h-[20%] bg-red-100/30 rounded-full blur-[60px] morph-blob" style={{ animationDelay: '-6s', willChange: 'transform' }} />
       </div>
 
       <div className="w-full max-w-md mx-auto px-4 sm:px-6 relative z-10 py-12">

@@ -1,8 +1,9 @@
+import { memo } from "react";
 import { useRates } from "@/hooks/use-rates";
 import { TrendingUp } from "lucide-react";
 import { motion } from "framer-motion";
 
-export function RateTicker() {
+export const RateTicker = memo(function RateTicker() {
   const { data: rates, isLoading } = useRates();
 
   if (isLoading) return (
@@ -47,4 +48,4 @@ export function RateTicker() {
       </div>
     </div>
   );
-}
+});

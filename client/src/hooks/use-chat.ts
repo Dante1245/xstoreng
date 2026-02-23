@@ -11,7 +11,7 @@ export function useChatMessages(tradeId: number) {
       return api.chat.list.responses[200].parse(await res.json());
     },
     enabled: !!tradeId,
-    refetchInterval: 3000, // Poll every 3s
+    refetchInterval: 5000,
   });
 }
 

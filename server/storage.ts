@@ -5,7 +5,7 @@ import {
   WalletTransaction, PlatformRate, GadgetListing, InsertGadgetListing, PlatformWallet, InsertPlatformWallet, VerificationCode, Order, InsertOrder
 } from "@shared/schema";
 import { User } from "@shared/models/auth";
-import { eq, desc, and, isNull, gt, sql } from "drizzle-orm";
+import { eq, desc, and, isNull, gt, sql, inArray } from "drizzle-orm";
 
 export interface IStorage {
   getUsers(): Promise<(User & { role?: string })[]>;
@@ -26,6 +26,7 @@ export interface IStorage {
   getAdminStats(): Promise<{ totalVolume: number, pendingWithdrawals: number, activeUsers: number, activeTrades: number }>;
   getGadgetListings(userId?: string): Promise<GadgetListing[]>;
   getGadgetListing(id: number): Promise<GadgetListing | undefined>;
+  getGadgetListingsByIds(ids: number[]): Promise<GadgetListing[]>;
   createGadgetListing(listing: InsertGadgetListing & { userId: string }): Promise<GadgetListing>;
   updateGadgetListingStatus(id: number, status: string): Promise<GadgetListing>;
   updateGadgetListing(id: number, data: Partial<InsertGadgetListing> & { status?: string }): Promise<GadgetListing>;
@@ -62,11 +63,11 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getWalletBalance(userId: string) {
-    const txs = await db.select().from(walletTransactions).where(eq(walletTransactions.userId, userId));
-    return txs.reduce((acc, tx) => {
-      const amt = parseFloat(tx.amount || "0");
-      return tx.type === 'credit' ? acc + amt : acc - amt;
-    }, 0);
+    const result = await db.execute(sql`
+      SELECT COALESCE(SUM(CASE WHEN type = 'credit' THEN CAST(amount AS NUMERIC) ELSE -CAST(amount AS NUMERIC) END), 0) as balance
+      FROM wallet_transactions WHERE user_id = ${userId}
+    `);
+    return parseFloat(String(result.rows?.[0]?.balance ?? "0"));
   }
 
   async getWalletTransactions(userId: string) {
@@ -212,19 +213,18 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getAdminStats() {
-    const allTrades = await db.select().from(trades);
-    const totalVolume = allTrades.filter(t => t.status === 'completed' || t.status === 'approved')
-      .reduce((acc, t) => acc + parseFloat(t.ngnAmount?.toString() || "0"), 0);
-    
-    const allWithdrawals = await db.select().from(withdrawals).where(eq(withdrawals.status, 'pending'));
-    const pendingWithdrawals = allWithdrawals.length;
-    
-    const allUsers = await db.select().from(users);
-    const activeUsers = allUsers.length;
-    
-    const activeTrades = allTrades.filter(t => ['pending', 'reviewing', 'verified'].includes(t.status)).length;
-    
-    return { totalVolume, pendingWithdrawals, activeUsers, activeTrades };
+    const [volumeResult, pendingResult, usersResult, activeResult] = await Promise.all([
+      db.execute(sql`SELECT COALESCE(SUM(CAST(ngn_amount AS NUMERIC)), 0) as total FROM trades WHERE status IN ('completed', 'approved')`),
+      db.execute(sql`SELECT COUNT(*)::int as count FROM withdrawals WHERE status = 'pending'`),
+      db.execute(sql`SELECT COUNT(*)::int as count FROM users`),
+      db.execute(sql`SELECT COUNT(*)::int as count FROM trades WHERE status IN ('pending', 'reviewing', 'verified')`),
+    ]);
+    return {
+      totalVolume: parseFloat(String(volumeResult.rows?.[0]?.total ?? "0")),
+      pendingWithdrawals: parseInt(String(pendingResult.rows?.[0]?.count ?? "0")),
+      activeUsers: parseInt(String(usersResult.rows?.[0]?.count ?? "0")),
+      activeTrades: parseInt(String(activeResult.rows?.[0]?.count ?? "0")),
+    };
   }
 
   async getGadgetListings(userId?: string) {
@@ -237,6 +237,11 @@ export class DatabaseStorage implements IStorage {
   async getGadgetListing(id: number) {
     const [listing] = await db.select().from(gadgetListings).where(eq(gadgetListings.id, id));
     return listing;
+  }
+
+  async getGadgetListingsByIds(ids: number[]) {
+    if (ids.length === 0) return [];
+    return await db.select().from(gadgetListings).where(inArray(gadgetListings.id, ids));
   }
 
   async createGadgetListing(listing: InsertGadgetListing & { userId: string }) {

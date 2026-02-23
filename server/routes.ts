@@ -63,12 +63,32 @@ function validateId(id: string): number {
   return num;
 }
 
+async function ensureIndexes() {
+  const { db } = await import("./db");
+  const { sql } = await import("drizzle-orm");
+  const indexes = [
+    sql`CREATE INDEX IF NOT EXISTS idx_wallet_transactions_user_id ON wallet_transactions(user_id)`,
+    sql`CREATE INDEX IF NOT EXISTS idx_trades_user_id ON trades(user_id)`,
+    sql`CREATE INDEX IF NOT EXISTS idx_trades_status ON trades(status)`,
+    sql`CREATE INDEX IF NOT EXISTS idx_withdrawals_user_id ON withdrawals(user_id)`,
+    sql`CREATE INDEX IF NOT EXISTS idx_withdrawals_status ON withdrawals(status)`,
+    sql`CREATE INDEX IF NOT EXISTS idx_chat_messages_trade_id ON chat_messages(trade_id)`,
+    sql`CREATE INDEX IF NOT EXISTS idx_gadget_listings_status ON gadget_listings(status)`,
+    sql`CREATE INDEX IF NOT EXISTS idx_orders_user_id ON orders(user_id)`,
+    sql`CREATE INDEX IF NOT EXISTS idx_verification_codes_user_id ON verification_codes(user_id)`,
+  ];
+  for (const idx of indexes) {
+    try { await db.execute(idx); } catch (e: any) { console.error("Index creation failed:", e.message); }
+  }
+}
+
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
   await setupAuth(app);
   registerAuthRoutes(app);
+  await ensureIndexes();
 
   app.use("/uploads", (req, res, next) => {
     res.setHeader("X-Content-Type-Options", "nosniff");
@@ -758,10 +778,14 @@ export async function registerRoutes(
         return res.status(400).json({ message: "Cart is empty" });
       }
 
+      const gadgetIds = cartItems.map((item: any) => parseInt(item.gadgetId)).filter((id: number) => !isNaN(id) && id > 0);
+      const gadgets = await storage.getGadgetListingsByIds(gadgetIds);
+      const gadgetMap = new Map(gadgets.map(g => [g.id, g]));
+
       let serverTotal = 0;
       const verifiedItems = [];
       for (const item of cartItems) {
-        const gadget = await storage.getGadgetListing(item.gadgetId);
+        const gadget = gadgetMap.get(parseInt(item.gadgetId));
         if (!gadget || gadget.status !== "active") {
           return res.status(400).json({ message: `Gadget "${item.title}" is no longer available` });
         }

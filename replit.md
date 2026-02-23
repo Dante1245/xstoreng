@@ -92,9 +92,18 @@ client/src/
 - Response compression (gzip/brotli) via compression middleware
 - Static asset caching with 1-year immutable headers
 - Auth check with 8s timeout + AbortController for fast failure
-- 5-minute stale time on auth queries, 2-minute stale time on data queries
+- 5-minute stale time on auth queries, 3-minute stale time on data queries
 - Auto-refresh on window focus for fresh data
 - Optimized query patterns with proper cache invalidation
+- Database indexes on all foreign keys and frequently filtered columns (user_id, status, trade_id)
+- SQL aggregate queries for wallet balance and admin stats (no in-memory filtering)
+- Batch gadget lookups via IN clause in order creation (eliminates N+1 queries)
+- React.memo on TiltCard, GadgetCard, RateTicker to prevent unnecessary re-renders
+- TiltCard uses requestAnimationFrame + direct DOM manipulation instead of React state
+- useMemo for gadget list filtering (search, category, condition)
+- Image lazy loading (loading="lazy" + decoding="async") on all list views
+- Reduced polling: chat 5s, trades list 30s, trade detail 10s
+- CSS blur reduced on landing page blobs (150px→80px) with will-change and contain hints
 
 ## Security Hardening
 - Helmet.js for HTTP security headers (CSP, HSTS, X-Frame-Options, X-Content-Type-Options)

@@ -83,10 +83,10 @@ export default function AuthPage() {
       </nav>
 
       <section className="relative min-h-screen flex items-center justify-center pt-16 overflow-hidden">
-        <div className="absolute inset-0 overflow-hidden pointer-events-none z-[1]">
-          <div className="absolute top-[10%] left-[-5%] w-[50%] h-[50%] bg-red-100/40 rounded-full blur-[150px] morph-blob" />
-          <div className="absolute bottom-[10%] right-[-5%] w-[40%] h-[40%] bg-red-50/40 rounded-full blur-[150px] morph-blob" style={{ animationDelay: '-3s' }} />
-          <div className="absolute top-[40%] right-[20%] w-[20%] h-[20%] bg-red-100/30 rounded-full blur-[100px] morph-blob" style={{ animationDelay: '-6s' }} />
+        <div className="absolute inset-0 overflow-hidden pointer-events-none z-[1]" style={{ contain: 'layout paint' }}>
+          <div className="absolute top-[10%] left-[-5%] w-[50%] h-[50%] bg-red-100/40 rounded-full blur-[80px] morph-blob" style={{ willChange: 'transform' }} />
+          <div className="absolute bottom-[10%] right-[-5%] w-[40%] h-[40%] bg-red-50/40 rounded-full blur-[80px] morph-blob" style={{ animationDelay: '-3s', willChange: 'transform' }} />
+          <div className="absolute top-[40%] right-[20%] w-[20%] h-[20%] bg-red-100/30 rounded-full blur-[60px] morph-blob" style={{ animationDelay: '-6s', willChange: 'transform' }} />
           <div className="absolute top-[15%] left-[60%] w-8 h-8 bg-red-200/40 rounded-full float-slow" style={{ animationDelay: '-2s' }} />
           <div className="absolute top-[25%] left-[15%] w-6 h-6 bg-red-200/50 rounded-full float-medium" style={{ animationDelay: '-1s' }} />
           <div className="absolute bottom-[30%] left-[70%] w-10 h-10 bg-red-200/30 rounded-full float-slow" style={{ animationDelay: '-4s' }} />

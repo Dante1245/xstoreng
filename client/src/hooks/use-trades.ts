@@ -11,7 +11,7 @@ export function useTrades() {
       if (!res.ok) throw new Error("Failed to fetch trades");
       return api.trades.list.responses[200].parse(await res.json());
     },
-    refetchInterval: 10000, // Poll every 10s for updates
+    refetchInterval: 30000,
   });
 }
 
@@ -26,7 +26,7 @@ export function useTrade(id: number) {
       return api.trades.get.responses[200].parse(await res.json());
     },
     enabled: !!id,
-    refetchInterval: 5000,
+    refetchInterval: 10000,
   });
 }
 

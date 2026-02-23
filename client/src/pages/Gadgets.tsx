@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo, memo } from "react";
 import { useGadgetListings } from "@/hooks/use-gadgets";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { TiltCard } from "@/components/ui/TiltCard";
@@ -34,7 +34,7 @@ const CATEGORY_ICONS: Record<string, typeof Smartphone> = {
   Monitor: Monitor,
 };
 
-function GadgetCard({ listing, index }: { listing: GadgetListing; index: number }) {
+const GadgetCard = memo(function GadgetCard({ listing, index }: { listing: GadgetListing; index: number }) {
   const [currentImage, setCurrentImage] = useState(0);
   const Icon = CATEGORY_ICONS[listing.category] || Smartphone;
 
@@ -42,7 +42,7 @@ function GadgetCard({ listing, index }: { listing: GadgetListing; index: number 
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: index * 0.05, duration: 0.4 }}
+      transition={{ delay: Math.min(index * 0.05, 0.3), duration: 0.4 }}
     >
       <Link href={`/gadgets/${listing.id}`}>
         <TiltCard className="rounded-2xl" tiltAmount={8} scale={1.03}>
@@ -52,6 +52,8 @@ function GadgetCard({ listing, index }: { listing: GadgetListing; index: number 
                 <img
                   src={listing.images[currentImage]}
                   alt={listing.title}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700"
                 />
               ) : (
@@ -107,7 +109,7 @@ function GadgetCard({ listing, index }: { listing: GadgetListing; index: number 
       </Link>
     </motion.div>
   );
-}
+});
 
 export default function GadgetsPage() {
   const { data: listings, isLoading } = useGadgetListings();
@@ -115,12 +117,15 @@ export default function GadgetsPage() {
   const [categoryFilter, setCategoryFilter] = useState("all");
   const [conditionFilter, setConditionFilter] = useState("all");
 
-  const filteredListings = listings?.filter(l => {
-    if (searchQuery && !l.title.toLowerCase().includes(searchQuery.toLowerCase()) && !l.brand.toLowerCase().includes(searchQuery.toLowerCase())) return false;
-    if (categoryFilter !== "all" && l.category !== categoryFilter) return false;
-    if (conditionFilter !== "all" && l.condition !== conditionFilter) return false;
-    return true;
-  }) || [];
+  const filteredListings = useMemo(() => {
+    if (!listings) return [];
+    return listings.filter(l => {
+      if (searchQuery && !l.title.toLowerCase().includes(searchQuery.toLowerCase()) && !l.brand.toLowerCase().includes(searchQuery.toLowerCase())) return false;
+      if (categoryFilter !== "all" && l.category !== categoryFilter) return false;
+      if (conditionFilter !== "all" && l.condition !== conditionFilter) return false;
+      return true;
+    });
+  }, [listings, searchQuery, categoryFilter, conditionFilter]);
 
   return (
     <DashboardLayout>
