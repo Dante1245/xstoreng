@@ -9,6 +9,7 @@ import { useAuth } from "@/hooks/use-auth";
 import AuthPage from "@/pages/Auth";
 import NotFound from "@/pages/not-found";
 
+const LoginPage = React.lazy(() => import("@/pages/Login"));
 const Dashboard = React.lazy(() => import("@/pages/Dashboard"));
 const TradePage = React.lazy(() => import("@/pages/Trade"));
 const WalletPage = React.lazy(() => import("@/pages/Wallet"));
@@ -54,7 +55,7 @@ function ProtectedRoute({ component: Component }: { component: React.ComponentTy
   }
 
   if (!isAuthenticated) {
-    return <Redirect to="/" />;
+    return <Redirect to="/login" />;
   }
 
   return <Component />;
@@ -85,7 +86,7 @@ function AdminProtectedRoute({ component: Component }: { component: React.Compon
   }
 
   if (!isAuthenticated) {
-    return <Redirect to="/" />;
+    return <Redirect to="/login" />;
   }
 
   const role = user?.role || 'customer';
@@ -120,6 +121,9 @@ function Router() {
     <Suspense fallback={<SuspenseFallback />}>
     <Switch>
       <Route path="/" component={AuthPage} />
+      <Route path="/login">
+        <LoginPage />
+      </Route>
       
       {/* Protected User Routes */}
       <Route path="/dashboard">
