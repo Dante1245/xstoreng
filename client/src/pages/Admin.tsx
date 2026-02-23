@@ -13,7 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { Redirect } from "wouter";
 import { format } from "date-fns";
@@ -252,6 +252,9 @@ function SalesTab() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Approve & Pay User</DialogTitle>
+            <DialogDescription className="text-sm text-muted-foreground">
+              Confirm and approve this sale, then credit the amount to the user's wallet.
+            </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <p className="text-sm text-muted-foreground">
@@ -790,6 +793,9 @@ function UsersTab() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Credit User Wallet</DialogTitle>
+            <DialogDescription className="text-sm text-muted-foreground">
+              Add funds to a user's wallet for administrative purposes.
+            </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <p className="text-sm text-muted-foreground">

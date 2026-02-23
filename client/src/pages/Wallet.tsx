@@ -8,7 +8,7 @@ import { StatusBadge } from "@/components/ui/StatusBadge";
 import { TiltCard } from "@/components/ui/TiltCard";
 import { AnimatedCounter } from "@/components/ui/AnimatedCounter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogTrigger } from "@/components/ui/dialog";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -47,6 +47,9 @@ export default function WalletPage() {
     defaultValues: {
       amount: "",
       payoutMethod: "bank",
+      bankName: "",
+      accountNumber: "",
+      cryptoAddress: "",
     },
   });
 
@@ -112,6 +115,9 @@ export default function WalletPage() {
                 <DialogContent className="sm:max-w-md">
                   <DialogHeader>
                     <DialogTitle>Withdraw Funds</DialogTitle>
+                    <DialogDescription className="text-sm text-muted-foreground">
+                      Request a withdrawal to your bank account or crypto wallet.
+                    </DialogDescription>
                   </DialogHeader>
                   <Form {...form}>
                     <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
