@@ -6,13 +6,15 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { TiltCard } from "@/components/ui/TiltCard";
-import { motion } from "framer-motion";
-import { ArrowRight, Lock, Mail, Globe, Eye, EyeOff, ArrowLeft } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { ArrowRight, Lock, Mail, Globe, Eye, EyeOff, ArrowLeft, AlertCircle } from "lucide-react";
+import { SiGoogle, SiApple } from "react-icons/si";
 
 export default function LoginPage() {
   const { isAuthenticated, isLoading, login, register, isLoggingIn, isRegistering } = useAuth();
   const [, setLocation] = useLocation();
 
+  const [authMethod, setAuthMethod] = useState<"choose" | "email">("choose");
   const [isLoginMode, setIsLoginMode] = useState(true);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -26,6 +28,28 @@ export default function LoginPage() {
       setLocation("/dashboard");
     }
   }, [isAuthenticated, setLocation]);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const error = params.get("error");
+    if (error) {
+      const errorMessages: Record<string, string> = {
+        google_not_configured: "Google sign-in is not configured yet. Please use email to sign in.",
+        apple_not_configured: "Apple sign-in is not configured yet. Please use email to sign in.",
+        google_failed: "Google sign-in failed. Please try again or use email.",
+        apple_failed: "Apple sign-in failed. Please try again or use email.",
+        invalid_state: "Authentication session expired. Please try again.",
+        session_failed: "Failed to create session. Please try again.",
+        google_token_failed: "Failed to authenticate with Google. Please try again.",
+        google_userinfo_failed: "Failed to get your Google profile. Please try again.",
+        google_no_email: "Could not get email from Google. Please try another method.",
+        apple_no_email: "Could not get email from Apple. Please try another method.",
+        apple_token_failed: "Failed to authenticate with Apple. Please try again.",
+      };
+      setFormError(errorMessages[error] || "Authentication failed. Please try again.");
+      window.history.replaceState({}, "", "/login");
+    }
+  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -95,112 +119,192 @@ export default function LoginPage() {
                   <Globe className="w-7 h-7 text-white" />
                 </div>
                 <h2 className="text-2xl font-bold font-display mb-2 text-gray-900" data-testid="text-auth-title">
-                  {isLoginMode ? "Welcome Back" : "Create Account"}
+                  {authMethod === "choose" 
+                    ? (isLoginMode ? "Welcome Back" : "Create Account")
+                    : (isLoginMode ? "Sign In with Email" : "Sign Up with Email")
+                  }
                 </h2>
                 <p className="text-gray-500 text-sm">
                   {isLoginMode ? "Sign in to your account to continue." : "Sign up to start selling and shopping."}
                 </p>
               </div>
 
-              <form onSubmit={handleSubmit} className="space-y-4">
-                {!isLoginMode && (
-                  <div className="grid grid-cols-2 gap-3">
-                    <div>
-                      <Label htmlFor="firstName" className="text-sm text-gray-600">First Name</Label>
-                      <Input
-                        id="firstName"
-                        type="text"
-                        placeholder="John"
-                        value={firstName}
-                        onChange={(e) => setFirstName(e.target.value)}
-                        className="mt-1 rounded-xl border-gray-200 focus:border-red-300 focus:ring-red-200"
-                        data-testid="input-first-name"
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="lastName" className="text-sm text-gray-600">Last Name</Label>
-                      <Input
-                        id="lastName"
-                        type="text"
-                        placeholder="Doe"
-                        value={lastName}
-                        onChange={(e) => setLastName(e.target.value)}
-                        className="mt-1 rounded-xl border-gray-200 focus:border-red-300 focus:ring-red-200"
-                        data-testid="input-last-name"
-                      />
-                    </div>
-                  </div>
-                )}
-
-                <div>
-                  <Label htmlFor="email" className="text-sm text-gray-600">Email Address</Label>
-                  <div className="relative mt-1">
-                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                    <Input
-                      id="email"
-                      type="email"
-                      placeholder="you@example.com"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      required
-                      className="pl-10 rounded-xl border-gray-200 focus:border-red-300 focus:ring-red-200"
-                      data-testid="input-email"
-                    />
-                  </div>
+              {formError && (
+                <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-sm text-red-600 mb-6 flex items-start gap-2" data-testid="text-auth-error">
+                  <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+                  <span>{formError}</span>
                 </div>
+              )}
 
-                <div>
-                  <Label htmlFor="password" className="text-sm text-gray-600">Password</Label>
-                  <div className="relative mt-1">
-                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
-                    <Input
-                      id="password"
-                      type={showPassword ? "text" : "password"}
-                      placeholder={isLoginMode ? "Enter your password" : "At least 6 characters"}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      required
-                      minLength={isLoginMode ? 1 : 6}
-                      className="pl-10 pr-10 rounded-xl border-gray-200 focus:border-red-300 focus:ring-red-200"
-                      data-testid="input-password"
-                    />
+              <AnimatePresence mode="wait">
+                {authMethod === "choose" ? (
+                  <motion.div
+                    key="choose"
+                    initial={{ opacity: 0, x: -20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: 20 }}
+                    transition={{ duration: 0.3 }}
+                    className="space-y-3"
+                  >
+                    <a href="/api/auth/google" data-testid="button-google-auth">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="lg"
+                        className="w-full h-14 text-base font-semibold border-2 border-gray-200 hover:border-gray-300 hover:bg-gray-50 rounded-xl shadow-sm transition-all duration-200 flex items-center justify-center gap-3"
+                      >
+                        <SiGoogle className="w-5 h-5 text-[#4285F4]" />
+                        Continue with Google
+                      </Button>
+                    </a>
+
+                    <a href="/api/auth/apple" data-testid="button-apple-auth">
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="lg"
+                        className="w-full h-14 text-base font-semibold border-2 border-gray-200 hover:border-gray-900 hover:bg-gray-900 hover:text-white rounded-xl shadow-sm transition-all duration-200 flex items-center justify-center gap-3 mt-3"
+                      >
+                        <SiApple className="w-5 h-5" />
+                        Continue with Apple
+                      </Button>
+                    </a>
+
+                    <div className="relative my-6">
+                      <div className="absolute inset-0 flex items-center">
+                        <div className="w-full border-t border-gray-200" />
+                      </div>
+                      <div className="relative flex justify-center text-sm">
+                        <span className="bg-white px-4 text-gray-400 font-medium">or</span>
+                      </div>
+                    </div>
+
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="lg"
+                      onClick={() => setAuthMethod("email")}
+                      className="w-full h-14 text-base font-semibold border-2 border-gray-200 hover:border-red-300 hover:bg-red-50 rounded-xl shadow-sm transition-all duration-200 flex items-center justify-center gap-3"
+                      data-testid="button-email-auth"
+                    >
+                      <Mail className="w-5 h-5 text-red-500" />
+                      Continue with Email
+                    </Button>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="email"
+                    initial={{ opacity: 0, x: 20 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -20 }}
+                    transition={{ duration: 0.3 }}
+                  >
                     <button
                       type="button"
-                      onClick={() => setShowPassword(!showPassword)}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
-                      data-testid="button-toggle-password"
+                      onClick={() => { setAuthMethod("choose"); setFormError(""); }}
+                      className="flex items-center gap-1 text-sm text-gray-500 hover:text-red-600 transition-colors mb-4"
+                      data-testid="button-back-to-options"
                     >
-                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      <ArrowLeft className="w-3 h-3" />
+                      All sign-in options
                     </button>
-                  </div>
-                </div>
 
-                {formError && (
-                  <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-sm text-red-600" data-testid="text-auth-error">
-                    {formError}
-                  </div>
+                    <form onSubmit={handleSubmit} className="space-y-4">
+                      {!isLoginMode && (
+                        <div className="grid grid-cols-2 gap-3">
+                          <div>
+                            <Label htmlFor="firstName" className="text-sm text-gray-600">First Name</Label>
+                            <Input
+                              id="firstName"
+                              type="text"
+                              placeholder="John"
+                              value={firstName}
+                              onChange={(e) => setFirstName(e.target.value)}
+                              className="mt-1 rounded-xl border-gray-200 focus:border-red-300 focus:ring-red-200"
+                              data-testid="input-first-name"
+                            />
+                          </div>
+                          <div>
+                            <Label htmlFor="lastName" className="text-sm text-gray-600">Last Name</Label>
+                            <Input
+                              id="lastName"
+                              type="text"
+                              placeholder="Doe"
+                              value={lastName}
+                              onChange={(e) => setLastName(e.target.value)}
+                              className="mt-1 rounded-xl border-gray-200 focus:border-red-300 focus:ring-red-200"
+                              data-testid="input-last-name"
+                            />
+                          </div>
+                        </div>
+                      )}
+
+                      <div>
+                        <Label htmlFor="email" className="text-sm text-gray-600">Email Address</Label>
+                        <div className="relative mt-1">
+                          <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                          <Input
+                            id="email"
+                            type="email"
+                            placeholder="you@example.com"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            required
+                            className="pl-10 rounded-xl border-gray-200 focus:border-red-300 focus:ring-red-200"
+                            data-testid="input-email"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <Label htmlFor="password" className="text-sm text-gray-600">Password</Label>
+                        <div className="relative mt-1">
+                          <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                          <Input
+                            id="password"
+                            type={showPassword ? "text" : "password"}
+                            placeholder={isLoginMode ? "Enter your password" : "At least 6 characters"}
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            required
+                            minLength={isLoginMode ? 1 : 6}
+                            className="pl-10 pr-10 rounded-xl border-gray-200 focus:border-red-300 focus:ring-red-200"
+                            data-testid="input-password"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowPassword(!showPassword)}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                            data-testid="button-toggle-password"
+                          >
+                            {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                          </button>
+                        </div>
+                      </div>
+
+                      <Button
+                        type="submit"
+                        size="lg"
+                        disabled={isLoggingIn || isRegistering}
+                        className="w-full h-14 text-lg font-bold bg-gradient-to-r from-red-500 to-red-600 text-white hover:from-red-600 hover:to-red-700 shadow-xl shadow-red-200/50 rounded-xl btn-3d shine-effect disabled:opacity-50"
+                        data-testid="button-auth-submit"
+                      >
+                        {isLoggingIn || isRegistering ? (
+                          <div className="flex items-center gap-2">
+                            <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                            {isLoginMode ? "Signing in..." : "Creating account..."}
+                          </div>
+                        ) : (
+                          <>
+                            {isLoginMode ? "Sign In" : "Create Account"}
+                            <ArrowRight className="ml-2 w-5 h-5" />
+                          </>
+                        )}
+                      </Button>
+                    </form>
+                  </motion.div>
                 )}
-
-                <Button
-                  type="submit"
-                  size="lg"
-                  disabled={isLoggingIn || isRegistering}
-                  className="w-full h-14 text-lg font-bold bg-gradient-to-r from-red-500 to-red-600 text-white hover:from-red-600 hover:to-red-700 shadow-xl shadow-red-200/50 rounded-xl btn-3d shine-effect disabled:opacity-50"
-                  data-testid="button-auth-submit"
-                >
-                  {isLoggingIn || isRegistering ? (
-                    <div className="flex items-center gap-2">
-                      <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                      {isLoginMode ? "Signing in..." : "Creating account..."}
-                    </div>
-                  ) : (
-                    <>
-                      {isLoginMode ? "Sign In" : "Create Account"}
-                      <ArrowRight className="ml-2 w-5 h-5" />
-                    </>
-                  )}
-                </Button>
-              </form>
+              </AnimatePresence>
 
               <div className="mt-6 text-center">
                 <button

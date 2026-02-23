@@ -2,6 +2,7 @@ import session from "express-session";
 import type { Express, RequestHandler } from "express";
 import connectPg from "connect-pg-simple";
 import bcrypt from "bcryptjs";
+import crypto from "crypto";
 import { authStorage } from "./storage";
 import { z } from "zod";
 
@@ -118,6 +119,246 @@ export async function setupAuth(app: Express) {
       res.clearCookie("__sid");
       res.redirect("/");
     });
+  });
+
+  function getBaseUrl(req: any): string {
+    const host = req.get("host");
+    const proto = req.get("x-forwarded-proto") || req.protocol;
+    return `${proto}://${host}`;
+  }
+
+  app.get("/api/auth/google", (req, res) => {
+    const clientId = process.env.GOOGLE_CLIENT_ID;
+    if (!clientId) {
+      return res.redirect("/login?error=google_not_configured");
+    }
+
+    const state = crypto.randomBytes(32).toString("hex");
+    (req.session as any).googleOauthState = state;
+    req.session.save(() => {
+      const redirectUri = `${getBaseUrl(req)}/api/auth/google/callback`;
+      const params = new URLSearchParams({
+        client_id: clientId,
+        redirect_uri: redirectUri,
+        response_type: "code",
+        scope: "openid email profile",
+        state,
+        access_type: "offline",
+        prompt: "select_account",
+      });
+      res.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`);
+    });
+  });
+
+  app.get("/api/auth/google/callback", async (req, res) => {
+    try {
+      const { code, state } = req.query;
+      const savedState = (req.session as any).googleOauthState;
+      delete (req.session as any).googleOauthState;
+
+      if (!code || !state || state !== savedState) {
+        return res.redirect("/login?error=invalid_state");
+      }
+
+      const clientId = process.env.GOOGLE_CLIENT_ID;
+      const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+      if (!clientId || !clientSecret) {
+        return res.redirect("/login?error=google_not_configured");
+      }
+
+      const redirectUri = `${getBaseUrl(req)}/api/auth/google/callback`;
+      const tokenRes = await fetch("https://oauth2.googleapis.com/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          code: code as string,
+          client_id: clientId,
+          client_secret: clientSecret,
+          redirect_uri: redirectUri,
+          grant_type: "authorization_code",
+        }),
+      });
+
+      if (!tokenRes.ok) {
+        return res.redirect("/login?error=google_token_failed");
+      }
+
+      const tokenData = await tokenRes.json();
+
+      if (!tokenData.access_token) {
+        return res.redirect("/login?error=google_token_failed");
+      }
+
+      const userInfoRes = await fetch("https://www.googleapis.com/oauth2/v2/userinfo", {
+        headers: { Authorization: `Bearer ${tokenData.access_token}` },
+      });
+
+      if (!userInfoRes.ok) {
+        return res.redirect("/login?error=google_userinfo_failed");
+      }
+
+      const googleUser = await userInfoRes.json();
+      const email = googleUser.email?.toLowerCase();
+      if (!email) {
+        return res.redirect("/login?error=google_no_email");
+      }
+
+      if (tokenData.id_token) {
+        try {
+          const idPayload = JSON.parse(
+            Buffer.from(tokenData.id_token.split(".")[1], "base64url").toString()
+          );
+          if (idPayload.aud !== clientId || idPayload.iss !== "https://accounts.google.com") {
+            return res.redirect("/login?error=google_token_failed");
+          }
+          if (idPayload.exp && idPayload.exp * 1000 < Date.now()) {
+            return res.redirect("/login?error=google_token_failed");
+          }
+        } catch {}
+      }
+
+      let user = await authStorage.getUserByEmail(email);
+      if (!user) {
+        user = await authStorage.upsertUser({
+          email,
+          firstName: googleUser.given_name || null,
+          lastName: googleUser.family_name || null,
+          profileImageUrl: googleUser.picture || null,
+          authProvider: "google",
+          emailVerified: true,
+        });
+      }
+
+      (req.session as any).userId = user.id;
+      req.session.save((err) => {
+        if (err) {
+          return res.redirect("/login?error=session_failed");
+        }
+        res.redirect("/dashboard");
+      });
+    } catch (e) {
+      res.redirect("/login?error=google_failed");
+    }
+  });
+
+  app.get("/api/auth/apple", (req, res) => {
+    const clientId = process.env.APPLE_CLIENT_ID;
+    if (!clientId) {
+      return res.redirect("/login?error=apple_not_configured");
+    }
+
+    const state = crypto.randomBytes(32).toString("hex");
+    const nonce = crypto.randomBytes(32).toString("hex");
+    (req.session as any).appleOauthState = state;
+    (req.session as any).appleNonce = nonce;
+    req.session.save(() => {
+      const redirectUri = `${getBaseUrl(req)}/api/auth/apple/callback`;
+      const params = new URLSearchParams({
+        client_id: clientId,
+        redirect_uri: redirectUri,
+        response_type: "code id_token",
+        scope: "name email",
+        response_mode: "form_post",
+        state,
+        nonce,
+      });
+      res.redirect(`https://appleid.apple.com/auth/authorize?${params.toString()}`);
+    });
+  });
+
+  app.post("/api/auth/apple/callback", async (req, res) => {
+    try {
+      const { code, state, id_token, user: appleUser } = req.body;
+      const savedState = (req.session as any).appleOauthState;
+      delete (req.session as any).appleOauthState;
+      delete (req.session as any).appleNonce;
+
+      if (!code || !state || state !== savedState) {
+        return res.redirect("/login?error=invalid_state");
+      }
+
+      const clientId = process.env.APPLE_CLIENT_ID;
+      const clientSecret = process.env.APPLE_CLIENT_SECRET;
+      if (!clientId || !clientSecret) {
+        return res.redirect("/login?error=apple_not_configured");
+      }
+
+      const redirectUri = `${getBaseUrl(req)}/api/auth/apple/callback`;
+      const tokenRes = await fetch("https://appleid.apple.com/auth/token", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({
+          code: code as string,
+          client_id: clientId,
+          client_secret: clientSecret,
+          redirect_uri: redirectUri,
+          grant_type: "authorization_code",
+        }),
+      });
+
+      if (!tokenRes.ok) {
+        return res.redirect("/login?error=apple_token_failed");
+      }
+
+      const tokenData = await tokenRes.json();
+      let email: string | null = null;
+      let firstName: string | null = null;
+      let lastName: string | null = null;
+
+      const tokenToVerify = tokenData.id_token || id_token;
+      if (tokenToVerify) {
+        try {
+          const payload = JSON.parse(
+            Buffer.from(tokenToVerify.split(".")[1], "base64url").toString()
+          );
+          if (payload.iss !== "https://appleid.apple.com") {
+            return res.redirect("/login?error=apple_token_failed");
+          }
+          if (payload.aud !== clientId) {
+            return res.redirect("/login?error=apple_token_failed");
+          }
+          if (payload.exp && payload.exp * 1000 < Date.now()) {
+            return res.redirect("/login?error=apple_token_failed");
+          }
+          email = payload.email?.toLowerCase() || null;
+        } catch {
+          return res.redirect("/login?error=apple_token_failed");
+        }
+      }
+
+      if (appleUser) {
+        try {
+          const parsed = typeof appleUser === "string" ? JSON.parse(appleUser) : appleUser;
+          firstName = parsed.name?.firstName || null;
+          lastName = parsed.name?.lastName || null;
+        } catch {}
+      }
+
+      if (!email) {
+        return res.redirect("/login?error=apple_no_email");
+      }
+
+      let user = await authStorage.getUserByEmail(email);
+      if (!user) {
+        user = await authStorage.upsertUser({
+          email,
+          firstName,
+          lastName,
+          authProvider: "apple",
+          emailVerified: true,
+        });
+      }
+
+      (req.session as any).userId = user.id;
+      req.session.save((err) => {
+        if (err) {
+          return res.redirect("/login?error=session_failed");
+        }
+        res.redirect("/dashboard");
+      });
+    } catch (e) {
+      res.redirect("/login?error=apple_failed");
+    }
   });
 }
 
