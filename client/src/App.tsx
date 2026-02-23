@@ -27,6 +27,7 @@ const AdminGadgets = () => <AdminPageLazy section="gadgets" />;
 const AdminWithdrawals = () => <AdminPageLazy section="withdrawals" />;
 const AdminUsers = () => <AdminPageLazy section="users" />;
 const AdminWallets = () => <AdminPageLazy section="wallets" />;
+const AdminSettings = () => <AdminPageLazy section="settings" />;
 
 function ProtectedRoute({ component: Component }: { component: React.ComponentType }) {
   const { isAuthenticated, isLoading } = useAuth();
@@ -170,6 +171,9 @@ function Router() {
       </Route>
       <Route path="/admin/wallets">
         <AdminProtectedRoute component={AdminWallets} />
+      </Route>
+      <Route path="/admin/settings">
+        <AdminProtectedRoute component={AdminSettings} />
       </Route>
 
       <Route component={NotFound} />

@@ -12,7 +12,8 @@ import {
   Coins,
   BadgeCheck,
   MessageSquare,
-  ShieldCheck
+  ShieldCheck,
+  Settings
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -30,6 +31,7 @@ export function AdminSidebar() {
     { href: "/admin/withdrawals", label: "Withdrawals", icon: Wallet },
     { href: "/admin/users", label: "Users", icon: Users },
     { href: "/admin/wallets", label: "Crypto Wallets", icon: Coins },
+    { href: "/admin/settings", label: "Settings", icon: Settings },
   ];
 
   const salesLinks = [

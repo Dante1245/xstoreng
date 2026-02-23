@@ -8,6 +8,7 @@ import multer from "multer";
 import path from "path";
 import fs from "fs";
 import crypto from "crypto";
+import bcrypt from "bcryptjs";
 import { generateVerificationCode, sendEmailVerificationCode, sendSMSVerificationCode } from "./email";
 
 const uploadDir = path.join(process.cwd(), "uploads");
@@ -100,23 +101,9 @@ export async function registerRoutes(
     res.json({ urls });
   });
 
-  const loadUserRole = async (req: any, res: any, next: any) => {
-    try {
-      const userId = req.user?.claims?.sub;
-      if (userId) {
-        const dbUser = await authStorage.getUser(userId);
-        req.user.role = dbUser?.role || 'customer';
-      }
-      next();
-    } catch (e) {
-      next();
-    }
-  };
-
   app.use("/api", (req: any, res, next) => {
-    if (req.path.startsWith("/login") || req.path.startsWith("/callback") || req.path.startsWith("/logout")) return next();
-    if (!req.user) return next();
-    loadUserRole(req, res, next);
+    if (req.path.startsWith("/login") || req.path.startsWith("/register") || req.path.startsWith("/logout") || req.path.startsWith("/callback")) return next();
+    next();
   });
 
   const checkRole = (roles: string[]) => {
@@ -698,6 +685,42 @@ export async function registerRoutes(
 
       res.json({ success: true, message: "Phone number verified successfully" });
     } catch (e: any) { res.status(400).json({ success: false, message: "Verification failed" }); }
+  });
+
+  app.put("/api/admin/settings/email", isAuthenticated, checkRole(['admin']), async (req: any, res) => {
+    try {
+      const schema = z.object({ email: z.string().email().max(255), currentPassword: z.string().min(1) });
+      const { email, currentPassword } = schema.parse(req.body);
+      
+      const user = await authStorage.getUser(req.user.claims.sub);
+      if (!user || !user.password) return res.status(400).json({ message: "User not found" });
+      
+      const valid = await bcrypt.compare(currentPassword, user.password);
+      if (!valid) return res.status(401).json({ message: "Current password is incorrect" });
+      
+      const existing = await authStorage.getUserByEmail(email.toLowerCase());
+      if (existing && existing.id !== user.id) return res.status(400).json({ message: "Email already in use" });
+      
+      await authStorage.updateEmail(user.id, email.toLowerCase());
+      res.json({ message: "Email updated successfully" });
+    } catch (e: any) { res.status(400).json({ message: "Invalid input" }); }
+  });
+
+  app.put("/api/admin/settings/password", isAuthenticated, checkRole(['admin']), async (req: any, res) => {
+    try {
+      const schema = z.object({ currentPassword: z.string().min(1), newPassword: z.string().min(6).max(128) });
+      const { currentPassword, newPassword } = schema.parse(req.body);
+      
+      const user = await authStorage.getUser(req.user.claims.sub);
+      if (!user || !user.password) return res.status(400).json({ message: "User not found" });
+      
+      const valid = await bcrypt.compare(currentPassword, user.password);
+      if (!valid) return res.status(401).json({ message: "Current password is incorrect" });
+      
+      const hashed = await bcrypt.hash(newPassword, 12);
+      await authStorage.updatePassword(user.id, hashed);
+      res.json({ message: "Password updated successfully" });
+    } catch (e: any) { res.status(400).json({ message: "Invalid input" }); }
   });
 
   return httpServer;

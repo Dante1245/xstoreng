@@ -20,7 +20,7 @@ import { format } from "date-fns";
 import {
   BarChart3, ShoppingBag, DollarSign, Users as UsersIcon,
   Clock, TrendingUp, Edit, Plus, Wallet, X, Upload,
-  CheckCircle, XCircle, Eye, CreditCard, Smartphone, Coins, Trash2, Copy, ToggleLeft, ToggleRight, BadgeCheck, Mail, Phone
+  CheckCircle, XCircle, Eye, CreditCard, Smartphone, Coins, Trash2, Copy, ToggleLeft, ToggleRight, BadgeCheck, Mail, Phone, Lock
 } from "lucide-react";
 import type { GadgetListing, Trade, PlatformWallet } from "@shared/schema";
 
@@ -45,6 +45,7 @@ export default function AdminPage({ section = "overview" }: { section?: string }
       case 'withdrawals': return isAdmin ? <WithdrawalsTab /> : <Redirect to="/admin" />;
       case 'users': return isAdmin ? <UsersTab /> : <Redirect to="/admin" />;
       case 'wallets': return isAdmin ? <CryptoWalletsTab /> : <Redirect to="/admin" />;
+      case 'settings': return isAdmin ? <SettingsTab /> : <Redirect to="/admin" />;
       default: return <OverviewTab />;
     }
   };
@@ -57,6 +58,7 @@ export default function AdminPage({ section = "overview" }: { section?: string }
     withdrawals: { title: 'Withdrawals', desc: 'Process and manage user withdrawal requests.' },
     users: { title: 'User Management', desc: 'View users, change roles, and credit wallets.' },
     wallets: { title: 'Crypto Wallets', desc: 'Manage platform crypto receive addresses.' },
+    settings: { title: 'Settings', desc: 'Change admin email and password.' },
   };
 
   const { title, desc } = sectionTitles[activeSection] || sectionTitles.overview;
@@ -970,6 +972,167 @@ function CryptoWalletsTab() {
       ) : (
         <Card><CardContent className="py-10 text-center text-muted-foreground">No crypto wallets added yet. Click "Add Wallet" to add your first receive address.</CardContent></Card>
       )}
+    </div>
+  );
+}
+
+function SettingsTab() {
+  const { toast } = useToast();
+  const { user } = useAuth();
+  const [emailForm, setEmailForm] = useState({ email: user?.email || '', currentPassword: '' });
+  const [passwordForm, setPasswordForm] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
+  const [emailLoading, setEmailLoading] = useState(false);
+  const [passwordLoading, setPasswordLoading] = useState(false);
+
+  const handleEmailUpdate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!emailForm.email || !emailForm.currentPassword) {
+      toast({ title: "Error", description: "Please fill all fields", variant: "destructive" });
+      return;
+    }
+    setEmailLoading(true);
+    try {
+      const res = await fetch("/api/admin/settings/email", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(emailForm),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message);
+      toast({ title: "Success", description: "Email updated successfully" });
+      setEmailForm(prev => ({ ...prev, currentPassword: '' }));
+    } catch (err: any) {
+      toast({ title: "Error", description: err.message || "Failed to update email", variant: "destructive" });
+    } finally {
+      setEmailLoading(false);
+    }
+  };
+
+  const handlePasswordUpdate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!passwordForm.currentPassword || !passwordForm.newPassword) {
+      toast({ title: "Error", description: "Please fill all fields", variant: "destructive" });
+      return;
+    }
+    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+      toast({ title: "Error", description: "New passwords don't match", variant: "destructive" });
+      return;
+    }
+    if (passwordForm.newPassword.length < 6) {
+      toast({ title: "Error", description: "New password must be at least 6 characters", variant: "destructive" });
+      return;
+    }
+    setPasswordLoading(true);
+    try {
+      const res = await fetch("/api/admin/settings/password", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ currentPassword: passwordForm.currentPassword, newPassword: passwordForm.newPassword }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message);
+      toast({ title: "Success", description: "Password updated successfully" });
+      setPasswordForm({ currentPassword: '', newPassword: '', confirmPassword: '' });
+    } catch (err: any) {
+      toast({ title: "Error", description: err.message || "Failed to update password", variant: "destructive" });
+    } finally {
+      setPasswordLoading(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6 max-w-2xl">
+      <Card className="bg-white border-gray-100 shadow-sm">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <Mail className="w-5 h-5 text-red-600" />
+            Change Email
+          </CardTitle>
+          <CardDescription>Update your admin login email address.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleEmailUpdate} className="space-y-4">
+            <div>
+              <label className="text-sm font-medium text-gray-700 block mb-1">New Email</label>
+              <Input
+                type="email"
+                value={emailForm.email}
+                onChange={(e) => setEmailForm(prev => ({ ...prev, email: e.target.value }))}
+                placeholder="new@email.com"
+                required
+                data-testid="input-settings-email"
+              />
+            </div>
+            <div>
+              <label className="text-sm font-medium text-gray-700 block mb-1">Current Password</label>
+              <Input
+                type="password"
+                value={emailForm.currentPassword}
+                onChange={(e) => setEmailForm(prev => ({ ...prev, currentPassword: e.target.value }))}
+                placeholder="Enter current password to confirm"
+                required
+                data-testid="input-settings-email-password"
+              />
+            </div>
+            <Button type="submit" disabled={emailLoading} className="bg-red-600 hover:bg-red-700" data-testid="button-update-email">
+              {emailLoading ? "Updating..." : "Update Email"}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+
+      <Card className="bg-white border-gray-100 shadow-sm">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-lg">
+            <Lock className="w-5 h-5 text-red-600" />
+            Change Password
+          </CardTitle>
+          <CardDescription>Update your admin login password.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handlePasswordUpdate} className="space-y-4">
+            <div>
+              <label className="text-sm font-medium text-gray-700 block mb-1">Current Password</label>
+              <Input
+                type="password"
+                value={passwordForm.currentPassword}
+                onChange={(e) => setPasswordForm(prev => ({ ...prev, currentPassword: e.target.value }))}
+                placeholder="Enter current password"
+                required
+                data-testid="input-settings-current-password"
+              />
+            </div>
+            <div>
+              <label className="text-sm font-medium text-gray-700 block mb-1">New Password</label>
+              <Input
+                type="password"
+                value={passwordForm.newPassword}
+                onChange={(e) => setPasswordForm(prev => ({ ...prev, newPassword: e.target.value }))}
+                placeholder="At least 6 characters"
+                required
+                minLength={6}
+                data-testid="input-settings-new-password"
+              />
+            </div>
+            <div>
+              <label className="text-sm font-medium text-gray-700 block mb-1">Confirm New Password</label>
+              <Input
+                type="password"
+                value={passwordForm.confirmPassword}
+                onChange={(e) => setPasswordForm(prev => ({ ...prev, confirmPassword: e.target.value }))}
+                placeholder="Repeat new password"
+                required
+                data-testid="input-settings-confirm-password"
+              />
+            </div>
+            <Button type="submit" disabled={passwordLoading} className="bg-red-600 hover:bg-red-700" data-testid="button-update-password">
+              {passwordLoading ? "Updating..." : "Update Password"}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
     </div>
   );
 }

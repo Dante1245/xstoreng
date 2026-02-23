@@ -1,22 +1,23 @@
 import * as React from "react";
-import { useEffect, useRef, useCallback } from "react";
+import { useEffect, useRef, useCallback, useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { TiltCard } from "@/components/ui/TiltCard";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { 
   ArrowRight, ShieldCheck, Wallet, Smartphone, 
   CreditCard, Zap, TrendingUp, CheckCircle2,
   ChevronDown, Star, Users, Clock, Lock, Mail,
-  Sparkles, Globe, ArrowUpRight
+  Sparkles, Globe, ArrowUpRight, Eye, EyeOff
 } from "lucide-react";
-import { SiGoogle, SiApple } from "react-icons/si";
 import { useRates } from "@/hooks/use-rates";
 import landingBg from "@assets/Screenshot_2026-02-24_135924_1771956156989.png";
 
 export default function AuthPage() {
-  const { isAuthenticated, isLoading } = useAuth();
+  const { isAuthenticated, isLoading, login, register, isLoggingIn, isRegistering, loginError, registerError } = useAuth();
   const [, setLocation] = useLocation();
   const authRef = useRef<HTMLDivElement>(null);
   const heroRef = useRef<HTMLDivElement>(null);
@@ -26,18 +27,37 @@ export default function AuthPage() {
   const heroScale = useTransform(scrollYProgress, [0, 0.3], [1, 0.95]);
   const heroOpacity = useTransform(scrollYProgress, [0, 0.25], [1, 0]);
 
+  const [isLoginMode, setIsLoginMode] = useState(true);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [formError, setFormError] = useState("");
+
   useEffect(() => {
     if (isAuthenticated) {
       setLocation("/dashboard");
     }
   }, [isAuthenticated, setLocation]);
 
-  const handleLogin = () => {
-    window.location.href = "/api/login";
-  };
-
   const scrollToAuth = () => {
     authRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFormError("");
+    
+    try {
+      if (isLoginMode) {
+        await login({ email, password });
+      } else {
+        await register({ email, password, firstName: firstName || undefined, lastName: lastName || undefined });
+      }
+    } catch (err: any) {
+      setFormError(err.message || "Something went wrong");
+    }
   };
 
   if (isLoading) return (
@@ -80,10 +100,10 @@ export default function AuthPage() {
             <a href="#rates" className="text-sm text-gray-500 hover:text-red-600 transition-colors">Rates</a>
           </div>
           <div className="flex items-center gap-3">
-            <Button variant="ghost" onClick={handleLogin} className="hidden sm:inline-flex text-sm text-gray-600 hover:text-red-600" data-testid="button-sign-in-nav">
+            <Button variant="ghost" onClick={scrollToAuth} className="hidden sm:inline-flex text-sm text-gray-600 hover:text-red-600" data-testid="button-sign-in-nav">
               Sign In
             </Button>
-            <Button onClick={handleLogin} className="bg-gradient-to-r from-red-500 to-red-600 text-white hover:from-red-600 hover:to-red-700 shadow-md shadow-red-200/50 text-xs sm:text-sm rounded-xl btn-3d" data-testid="button-get-started-nav">
+            <Button onClick={scrollToAuth} className="bg-gradient-to-r from-red-500 to-red-600 text-white hover:from-red-600 hover:to-red-700 shadow-md shadow-red-200/50 text-xs sm:text-sm rounded-xl btn-3d" data-testid="button-get-started-nav">
               Get Started
             </Button>
           </div>
@@ -143,7 +163,7 @@ export default function AuthPage() {
               className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-12"
             >
               <Button
-                onClick={handleLogin}
+                onClick={scrollToAuth}
                 size="lg"
                 className="h-12 sm:h-14 md:h-16 px-6 sm:px-8 md:px-10 text-base sm:text-lg font-bold bg-gradient-to-r from-red-600 to-red-700 text-white hover:from-red-700 hover:to-red-800 shadow-2xl shadow-red-300/60 rounded-2xl btn-3d shine-effect border-2 border-red-400/30 transform hover:scale-105 transition-all duration-300"
                 data-testid="button-get-started-hero"
@@ -280,7 +300,7 @@ export default function AuthPage() {
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-8 relative">
             <div className="hidden md:block absolute top-7 left-[12.5%] right-[12.5%] h-0.5 bg-gradient-to-r from-red-200 via-red-300 to-red-200 opacity-50" />
-            <StepCard number={1} title="Create Account" description="Sign up with Google, Apple, or your email. It takes less than a minute." icon={Users} />
+            <StepCard number={1} title="Create Account" description="Sign up with your email and password. It takes less than a minute." icon={Users} />
             <StepCard number={2} title="Choose Action" description="Select whether you want to sell gift cards, sell crypto, or shop for gadgets." icon={ArrowUpRight} />
             <StepCard number={3} title="Submit & Verify" description="Upload your gift card or crypto details. Our team verifies within minutes." icon={ShieldCheck} />
             <StepCard number={4} title="Get Paid" description="Receive Naira directly to your wallet. Withdraw to your bank anytime." icon={Wallet} />
@@ -369,66 +389,123 @@ export default function AuthPage() {
                     <Globe className="w-7 h-7 text-white" />
                   </div>
                   <h2 className="text-2xl font-bold font-display mb-2 text-gray-900" data-testid="text-auth-title">
-                    Get Started Today
+                    {isLoginMode ? "Welcome Back" : "Create Account"}
                   </h2>
                   <p className="text-gray-500 text-sm">
-                    Sign in or create an account to start selling and shopping.
+                    {isLoginMode ? "Sign in to your account to continue." : "Sign up to start selling and shopping."}
                   </p>
                 </div>
 
-                <div className="space-y-3 mb-6">
-                  <Button
-                    onClick={handleLogin}
-                    variant="outline"
-                    size="lg"
-                    className="w-full h-12 text-base border-gray-200 hover:bg-red-50 hover:border-red-200 rounded-xl justify-start px-4 gap-3 text-gray-700 btn-3d"
-                    data-testid="button-google-auth"
-                  >
-                    <SiGoogle className="w-5 h-5 text-[#4285F4]" />
-                    Continue with Google
-                  </Button>
+                <form onSubmit={handleSubmit} className="space-y-4">
+                  {!isLoginMode && (
+                    <div className="grid grid-cols-2 gap-3">
+                      <div>
+                        <Label htmlFor="firstName" className="text-sm text-gray-600">First Name</Label>
+                        <Input
+                          id="firstName"
+                          type="text"
+                          placeholder="John"
+                          value={firstName}
+                          onChange={(e) => setFirstName(e.target.value)}
+                          className="mt-1 rounded-xl border-gray-200 focus:border-red-300 focus:ring-red-200"
+                          data-testid="input-first-name"
+                        />
+                      </div>
+                      <div>
+                        <Label htmlFor="lastName" className="text-sm text-gray-600">Last Name</Label>
+                        <Input
+                          id="lastName"
+                          type="text"
+                          placeholder="Doe"
+                          value={lastName}
+                          onChange={(e) => setLastName(e.target.value)}
+                          className="mt-1 rounded-xl border-gray-200 focus:border-red-300 focus:ring-red-200"
+                          data-testid="input-last-name"
+                        />
+                      </div>
+                    </div>
+                  )}
 
-                  <Button
-                    onClick={handleLogin}
-                    variant="outline"
-                    size="lg"
-                    className="w-full h-12 text-base border-gray-200 hover:bg-red-50 hover:border-red-200 rounded-xl justify-start px-4 gap-3 text-gray-700 btn-3d"
-                    data-testid="button-apple-auth"
-                  >
-                    <SiApple className="w-5 h-5" />
-                    Continue with Apple
-                  </Button>
-
-                  <Button
-                    onClick={handleLogin}
-                    variant="outline"
-                    size="lg"
-                    className="w-full h-12 text-base border-gray-200 hover:bg-red-50 hover:border-red-200 rounded-xl justify-start px-4 gap-3 text-gray-700 btn-3d"
-                    data-testid="button-email-auth"
-                  >
-                    <Mail className="w-5 h-5 text-gray-400" />
-                    Continue with Email
-                  </Button>
-                </div>
-
-                <div className="relative mb-6">
-                  <div className="absolute inset-0 flex items-center">
-                    <div className="w-full border-t border-gray-100" />
+                  <div>
+                    <Label htmlFor="email" className="text-sm text-gray-600">Email Address</Label>
+                    <div className="relative mt-1">
+                      <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                      <Input
+                        id="email"
+                        type="email"
+                        placeholder="you@example.com"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        required
+                        className="pl-10 rounded-xl border-gray-200 focus:border-red-300 focus:ring-red-200"
+                        data-testid="input-email"
+                      />
+                    </div>
                   </div>
-                  <div className="relative flex justify-center">
-                    <span className="bg-white px-4 text-xs text-gray-400 uppercase tracking-wider">or</span>
-                  </div>
-                </div>
 
-                <Button
-                  onClick={handleLogin}
-                  size="lg"
-                  className="w-full h-14 text-lg font-bold bg-gradient-to-r from-red-500 to-red-600 text-white hover:from-red-600 hover:to-red-700 shadow-xl shadow-red-200/50 rounded-xl btn-3d shine-effect"
-                  data-testid="button-sign-in-main"
-                >
-                  Sign In / Sign Up
-                  <ArrowRight className="ml-2 w-5 h-5" />
-                </Button>
+                  <div>
+                    <Label htmlFor="password" className="text-sm text-gray-600">Password</Label>
+                    <div className="relative mt-1">
+                      <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                      <Input
+                        id="password"
+                        type={showPassword ? "text" : "password"}
+                        placeholder={isLoginMode ? "Enter your password" : "At least 6 characters"}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        required
+                        minLength={isLoginMode ? 1 : 6}
+                        className="pl-10 pr-10 rounded-xl border-gray-200 focus:border-red-300 focus:ring-red-200"
+                        data-testid="input-password"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPassword(!showPassword)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
+                        data-testid="button-toggle-password"
+                      >
+                        {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </div>
+                  </div>
+
+                  {formError && (
+                    <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-sm text-red-600" data-testid="text-auth-error">
+                      {formError}
+                    </div>
+                  )}
+
+                  <Button
+                    type="submit"
+                    size="lg"
+                    disabled={isLoggingIn || isRegistering}
+                    className="w-full h-14 text-lg font-bold bg-gradient-to-r from-red-500 to-red-600 text-white hover:from-red-600 hover:to-red-700 shadow-xl shadow-red-200/50 rounded-xl btn-3d shine-effect disabled:opacity-50"
+                    data-testid="button-auth-submit"
+                  >
+                    {isLoggingIn || isRegistering ? (
+                      <div className="flex items-center gap-2">
+                        <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                        {isLoginMode ? "Signing in..." : "Creating account..."}
+                      </div>
+                    ) : (
+                      <>
+                        {isLoginMode ? "Sign In" : "Create Account"}
+                        <ArrowRight className="ml-2 w-5 h-5" />
+                      </>
+                    )}
+                  </Button>
+                </form>
+
+                <div className="mt-6 text-center">
+                  <button
+                    onClick={() => { setIsLoginMode(!isLoginMode); setFormError(""); }}
+                    className="text-sm text-gray-500 hover:text-red-600 transition-colors"
+                    data-testid="button-toggle-auth-mode"
+                  >
+                    {isLoginMode ? "Don't have an account? " : "Already have an account? "}
+                    <span className="font-semibold text-red-600">{isLoginMode ? "Sign Up" : "Sign In"}</span>
+                  </button>
+                </div>
 
                 <p className="text-center text-xs text-gray-400 mt-6">
                   By continuing, you agree to our Terms of Service and Privacy Policy.
@@ -449,34 +526,36 @@ export default function AuthPage() {
               </p>
             </div>
             <div>
-              <h4 className="font-semibold mb-3 text-gray-800">Services</h4>
+              <h4 className="font-semibold text-gray-800 mb-3 text-sm">Services</h4>
               <ul className="space-y-2 text-sm text-gray-500">
                 <li>Sell Gift Cards</li>
                 <li>Sell Cryptocurrency</li>
                 <li>Buy Gadgets</li>
-                <li>Wallet & Withdrawals</li>
               </ul>
             </div>
             <div>
-              <h4 className="font-semibold mb-3 text-gray-800">Company</h4>
+              <h4 className="font-semibold text-gray-800 mb-3 text-sm">Support</h4>
               <ul className="space-y-2 text-sm text-gray-500">
-                <li>About Us</li>
-                <li>Contact</li>
-                <li>Careers</li>
-                <li>Blog</li>
+                <li>Help Center</li>
+                <li>Contact Us</li>
+                <li>Live Chat</li>
               </ul>
             </div>
             <div>
-              <h4 className="font-semibold mb-3 text-gray-800">Legal</h4>
+              <h4 className="font-semibold text-gray-800 mb-3 text-sm">Legal</h4>
               <ul className="space-y-2 text-sm text-gray-500">
-                <li>Terms of Service</li>
                 <li>Privacy Policy</li>
-                <li>AML Policy</li>
+                <li>Terms of Service</li>
+                <li>Cookie Policy</li>
               </ul>
             </div>
           </div>
-          <div className="border-t border-gray-200 pt-8 text-center text-sm text-gray-400">
-            <p>&copy; {new Date().getFullYear()} XspaceNG. All rights reserved.</p>
+          <div className="border-t border-red-100/50 pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p className="text-sm text-gray-400">&copy; {new Date().getFullYear()} XspaceNG. All rights reserved.</p>
+            <div className="flex items-center gap-2 text-sm text-gray-400">
+              <ShieldCheck className="w-4 h-4 text-green-500" />
+              Secured with SSL encryption
+            </div>
           </div>
         </div>
       </footer>
@@ -489,43 +568,39 @@ function FeatureCard({ icon: Icon, title, description, gradient, iconColor, icon
 }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 30 }}
+      initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
-      transition={{ duration: 0.6, delay }}
-      data-testid={testId}
+      transition={{ duration: 0.5, delay }}
     >
-      <TiltCard className="h-full rounded-2xl" tiltAmount={8} scale={1.03}>
-        <div className="h-full p-5 sm:p-8 rounded-2xl bg-white border border-gray-100 shadow-sm hover:shadow-xl transition-shadow duration-300 depth-shadow">
-          <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${iconBg} flex items-center justify-center mb-6 shadow-lg shine-effect`}>
-            <Icon className="w-7 h-7 text-white" />
+      <TiltCard className="rounded-2xl" tiltAmount={8} scale={1.02}>
+        <div className={`bg-gradient-to-br ${gradient} p-8 rounded-2xl border border-gray-100 shadow-lg depth-shadow h-full`} data-testid={testId}>
+          <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${iconBg} flex items-center justify-center mb-5 shadow-lg`}>
+            <Icon className="w-6 h-6 text-white" />
           </div>
-          <h3 className="text-xl font-bold font-display mb-3 text-gray-900">{title}</h3>
-          <p className="text-gray-500 leading-relaxed">{description}</p>
+          <h3 className="text-lg font-bold font-display mb-3 text-gray-900">{title}</h3>
+          <p className="text-gray-600 text-sm leading-relaxed">{description}</p>
         </div>
       </TiltCard>
     </motion.div>
   );
 }
 
-function StepCard({ number, title, description, icon: Icon }: { number: number; title: string; description: string; icon: any }) {
+function StepCard({ number, title, description, icon: Icon }: { number: number; title: string; description: string; icon: any; }) {
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
-      transition={{ duration: 0.5, delay: number * 0.12 }}
-      className="text-center relative z-10"
-      data-testid={`card-step-${number}`}
+      transition={{ duration: 0.5, delay: number * 0.1 }}
+      className="text-center relative"
     >
-      <TiltCard className="inline-block rounded-xl sm:rounded-2xl mb-3 sm:mb-4" tiltAmount={15} glareEnabled={false}>
-        <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-xl sm:rounded-2xl bg-gradient-to-br from-red-500 to-red-600 text-white flex items-center justify-center shadow-lg shadow-red-200/40 shine-effect">
-          <Icon className="w-4 h-4 sm:w-6 sm:h-6" />
-        </div>
-      </TiltCard>
-      <div className="text-xs font-bold text-red-500 mb-1 sm:mb-2">Step {number}</div>
-      <h3 className="text-sm sm:text-lg font-bold mb-1 sm:mb-2 text-gray-800">{title}</h3>
-      <p className="text-xs sm:text-sm text-gray-500 leading-relaxed">{description}</p>
+      <div className="w-10 h-10 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br from-red-500 to-red-600 flex items-center justify-center mx-auto mb-4 shadow-lg shadow-red-200/40 relative z-10">
+        <Icon className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+      </div>
+      <div className="text-xl sm:text-2xl font-bold text-red-600 mb-1 font-display">0{number}</div>
+      <h3 className="font-bold text-gray-900 text-xs sm:text-sm mb-1">{title}</h3>
+      <p className="text-gray-500 text-xs leading-relaxed hidden sm:block">{description}</p>
     </motion.div>
   );
 }
@@ -533,20 +608,16 @@ function StepCard({ number, title, description, icon: Icon }: { number: number; 
 function RatePreviewCard({ asset, buyRate, delay }: { asset: string; buyRate: string; delay: number }) {
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.9 }}
+      initial={{ opacity: 0, scale: 0.95 }}
       whileInView={{ opacity: 1, scale: 1 }}
       viewport={{ once: true }}
       transition={{ duration: 0.4, delay }}
+      data-testid={`card-rate-${asset}`}
     >
-      <TiltCard className="rounded-2xl" tiltAmount={12}>
-        <div className="p-4 rounded-2xl bg-white border border-gray-100 text-center shadow-sm hover:shadow-lg transition-shadow duration-300 depth-shadow" data-testid={`card-rate-${asset}`}>
-          <div className="w-10 h-10 rounded-xl bg-red-50 flex items-center justify-center mx-auto mb-3">
-            <span className="text-xs font-bold text-red-600">{asset.substring(0, 3)}</span>
-          </div>
-          <p className="font-bold text-sm text-gray-800">{asset}</p>
-          <p className="text-xs text-green-600 mt-1 font-mono font-semibold">{buyRate}/$</p>
-        </div>
-      </TiltCard>
+      <div className="bg-white/90 backdrop-blur-sm border border-gray-100 p-4 rounded-2xl shadow-md hover:shadow-lg transition-all duration-300 text-center depth-shadow">
+        <div className="text-sm font-bold text-gray-800 mb-1">{asset}</div>
+        <div className="text-xs text-red-600 font-semibold">{buyRate}</div>
+      </div>
     </motion.div>
   );
 }
@@ -554,20 +625,18 @@ function RatePreviewCard({ asset, buyRate, delay }: { asset: string; buyRate: st
 function TrustCard({ icon: Icon, title, description, delay }: { icon: any; title: string; description: string; delay: number }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 15 }}
+      initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true }}
       transition={{ duration: 0.5, delay }}
     >
-      <TiltCard className="rounded-2xl" tiltAmount={8}>
-        <div className="p-6 rounded-2xl bg-white border border-gray-100 text-center shadow-sm depth-shadow">
-          <div className="w-12 h-12 rounded-xl bg-red-50 flex items-center justify-center mx-auto mb-4">
-            <Icon className="w-6 h-6 text-red-500" />
-          </div>
-          <h4 className="font-bold mb-2 text-gray-800">{title}</h4>
-          <p className="text-sm text-gray-500">{description}</p>
+      <div className="bg-white/90 backdrop-blur-sm border border-gray-100 p-6 rounded-2xl shadow-md text-center depth-shadow">
+        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-red-100 to-red-50 flex items-center justify-center mx-auto mb-3">
+          <Icon className="w-5 h-5 text-red-600" />
         </div>
-      </TiltCard>
+        <h3 className="font-bold text-gray-900 text-sm mb-2">{title}</h3>
+        <p className="text-gray-500 text-xs leading-relaxed">{description}</p>
+      </div>
     </motion.div>
   );
 }

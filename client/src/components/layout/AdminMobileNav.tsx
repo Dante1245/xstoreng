@@ -13,7 +13,8 @@ import {
   ArrowLeft,
   Coins,
   MessageSquare,
-  ShieldCheck
+  ShieldCheck,
+  Settings
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -34,6 +35,7 @@ export function AdminMobileNav() {
     { href: "/admin/withdrawals", label: "Withdrawals", icon: Wallet },
     { href: "/admin/users", label: "Users", icon: Users },
     { href: "/admin/wallets", label: "Crypto Wallets", icon: Coins },
+    { href: "/admin/settings", label: "Settings", icon: Settings },
   ];
 
   const salesLinks = [
