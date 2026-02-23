@@ -23,6 +23,7 @@ export const users = pgTable("users", {
   phoneNumber: varchar("phone_number", { length: 20 }),
   nationality: varchar("nationality", { length: 100 }),
   profilePhoto: varchar("profile_photo"),
+  authProvider: varchar("auth_provider", { length: 20 }).default("email").notNull(),
   emailVerified: boolean("email_verified").default(false).notNull(),
   phoneVerified: boolean("phone_verified").default(false).notNull(),
   createdAt: timestamp("created_at").defaultNow(),
