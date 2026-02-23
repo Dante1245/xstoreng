@@ -108,6 +108,29 @@ export const platformWallets = pgTable("platform_wallets", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+export const ORDER_STATUSES = ["pending", "processing", "shipped", "delivered", "cancelled"] as const;
+export const PAYMENT_STATUSES = ["pending", "paid", "failed", "refunded"] as const;
+export const PAYMENT_METHODS = ["wallet", "paystack_card", "paystack_transfer"] as const;
+
+export const orders = pgTable("orders", {
+  id: serial("id").primaryKey(),
+  userId: varchar("user_id").notNull(),
+  items: jsonb("items").notNull(),
+  totalAmount: numeric("total_amount").notNull(),
+  paymentMethod: varchar("payment_method", { length: 30 }),
+  paymentStatus: varchar("payment_status", { length: 20 }).notNull().default("pending"),
+  paystackReference: varchar("paystack_reference"),
+  status: varchar("status", { length: 20 }).notNull().default("pending"),
+  deliveryFullName: varchar("delivery_full_name", { length: 200 }).notNull(),
+  deliveryPhone: varchar("delivery_phone", { length: 30 }).notNull(),
+  deliveryAddress: text("delivery_address").notNull(),
+  deliveryCity: varchar("delivery_city", { length: 100 }).notNull(),
+  deliveryState: varchar("delivery_state", { length: 100 }).notNull(),
+  deliveryNotes: text("delivery_notes"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 export const verificationCodes = pgTable("verification_codes", {
   id: serial("id").primaryKey(),
   userId: varchar("user_id").notNull(),
@@ -153,6 +176,10 @@ export type InsertChatMessage = z.infer<typeof insertChatMessageSchema>;
 export const insertGadgetListingSchema = createInsertSchema(gadgetListings).omit({ id: true, createdAt: true, updatedAt: true, status: true });
 export type GadgetListing = typeof gadgetListings.$inferSelect;
 export type InsertGadgetListing = z.infer<typeof insertGadgetListingSchema>;
+
+export const insertOrderSchema = createInsertSchema(orders).omit({ id: true, createdAt: true, updatedAt: true, status: true, paymentStatus: true, paystackReference: true });
+export type Order = typeof orders.$inferSelect;
+export type InsertOrder = z.infer<typeof insertOrderSchema>;
 
 export type WalletTransaction = typeof walletTransactions.$inferSelect;
 export type PlatformRate = typeof platformRates.$inferSelect;

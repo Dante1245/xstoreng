@@ -5,6 +5,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useAuth } from "@/hooks/use-auth";
+import { CartProvider } from "@/hooks/use-cart";
 
 import AuthPage from "@/pages/Auth";
 import NotFound from "@/pages/not-found";
@@ -20,6 +21,9 @@ const GadgetDetailPage = React.lazy(() => import("@/pages/GadgetDetail"));
 const NotificationsPage = React.lazy(() => import("@/pages/Notifications"));
 const HistoryPage = React.lazy(() => import("@/pages/History"));
 const ProfilePage = React.lazy(() => import("@/pages/Profile"));
+const CartPage = React.lazy(() => import("@/pages/Cart"));
+const CheckoutPage = React.lazy(() => import("@/pages/Checkout"));
+const OrdersPage = React.lazy(() => import("@/pages/Orders"));
 
 const AdminOverview = () => <AdminPageLazy section="overview" />;
 const AdminSales = () => <AdminPageLazy section="sales" />;
@@ -150,6 +154,15 @@ function Router() {
       <Route path="/profile">
         <ProtectedRoute component={ProfilePage} />
       </Route>
+      <Route path="/cart">
+        <ProtectedRoute component={CartPage} />
+      </Route>
+      <Route path="/checkout">
+        <ProtectedRoute component={CheckoutPage} />
+      </Route>
+      <Route path="/orders">
+        <ProtectedRoute component={OrdersPage} />
+      </Route>
       <Route path="/notifications">
         <ProtectedRoute component={NotificationsPage} />
       </Route>
@@ -189,10 +202,12 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Router />
-        <Toaster />
-      </TooltipProvider>
+      <CartProvider>
+        <TooltipProvider>
+          <Router />
+          <Toaster />
+        </TooltipProvider>
+      </CartProvider>
     </QueryClientProvider>
   );
 }

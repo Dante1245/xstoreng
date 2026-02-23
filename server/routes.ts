@@ -748,5 +748,155 @@ export async function registerRoutes(
     } catch (e: any) { res.status(400).json({ message: "Invalid input" }); }
   });
 
+  // ─── Orders ──────────────────────────────────────────────────────────
+  app.post("/api/orders", isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const parsed = api.orders.create.input.parse(req.body);
+      const cartItems = parsed.items as any[];
+      if (!Array.isArray(cartItems) || cartItems.length === 0) {
+        return res.status(400).json({ message: "Cart is empty" });
+      }
+
+      let serverTotal = 0;
+      const verifiedItems = [];
+      for (const item of cartItems) {
+        const gadget = await storage.getGadgetListing(item.gadgetId);
+        if (!gadget || gadget.status !== "active") {
+          return res.status(400).json({ message: `Gadget "${item.title}" is no longer available` });
+        }
+        const qty = Math.max(1, parseInt(item.quantity) || 1);
+        serverTotal += parseFloat(gadget.price) * qty;
+        verifiedItems.push({ gadgetId: gadget.id, title: gadget.title, price: gadget.price, image: item.image, quantity: qty });
+      }
+
+      const order = await storage.createOrder({
+        ...parsed,
+        items: verifiedItems,
+        totalAmount: serverTotal.toString(),
+        userId,
+      });
+      res.status(201).json(order);
+    } catch (e: any) { res.status(400).json({ message: e.message || "Invalid order data" }); }
+  });
+
+  app.get("/api/orders", isAuthenticated, async (req: any, res) => {
+    const userId = req.user.claims.sub;
+    const orders = await storage.getOrders(userId);
+    res.json(orders);
+  });
+
+  app.get("/api/orders/:id", isAuthenticated, async (req: any, res) => {
+    const id = parseInt(req.params.id);
+    if (isNaN(id) || id < 1) return res.status(400).json({ message: "Invalid order ID" });
+    const order = await storage.getOrder(id);
+    if (!order) return res.status(404).json({ message: "Order not found" });
+    const userId = req.user.claims.sub;
+    const user = await storage.getUserProfile(userId);
+    if (order.userId !== userId && user?.role !== "admin" && user?.role !== "sales_rep") {
+      return res.status(403).json({ message: "Not authorized" });
+    }
+    res.json(order);
+  });
+
+  app.post("/api/orders/:id/pay/wallet", isAuthenticated, async (req: any, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id) || id < 1) return res.status(400).json({ message: "Invalid order ID" });
+      const order = await storage.getOrder(id);
+      if (!order) return res.status(404).json({ message: "Order not found" });
+      const userId = req.user.claims.sub;
+      if (order.userId !== userId) return res.status(403).json({ message: "Not authorized" });
+      if (order.paymentStatus === "paid") return res.status(400).json({ message: "Order already paid" });
+
+      const balance = await storage.getWalletBalance(userId);
+      const totalAmount = parseFloat(order.totalAmount);
+      if (balance < totalAmount) return res.status(400).json({ message: "Insufficient wallet balance" });
+
+      await storage.adminCreditWallet(userId, (-totalAmount).toString(), `Gadget purchase - Order #${order.id}`, "system");
+      const updated = await storage.updateOrderPayment(id, { paymentMethod: "wallet", paymentStatus: "paid", status: "processing" });
+      res.json(updated);
+    } catch (e: any) { res.status(400).json({ message: e.message || "Payment failed" }); }
+  });
+
+  app.post("/api/orders/:id/pay/paystack", isAuthenticated, async (req: any, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id) || id < 1) return res.status(400).json({ message: "Invalid order ID" });
+      const order = await storage.getOrder(id);
+      if (!order) return res.status(404).json({ message: "Order not found" });
+      const userId = req.user.claims.sub;
+      if (order.userId !== userId) return res.status(403).json({ message: "Not authorized" });
+      if (order.paymentStatus === "paid") return res.status(400).json({ message: "Order already paid" });
+
+      const { callbackUrl } = api.orders.initPaystack.input.parse(req.body);
+      const user = await storage.getUserProfile(userId);
+      const email = user?.email || "customer@xspaceng.store";
+
+      const paystackKey = process.env.PAYSTACK_SECRET_KEY;
+      if (!paystackKey) return res.status(500).json({ message: "Payment gateway not configured" });
+
+      const reference = `xng_${Date.now()}_${crypto.randomBytes(4).toString("hex")}`;
+      const response = await fetch("https://api.paystack.co/transaction/initialize", {
+        method: "POST",
+        headers: { Authorization: `Bearer ${paystackKey}`, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email,
+          amount: Math.round(parseFloat(order.totalAmount) * 100),
+          reference,
+          callback_url: callbackUrl,
+          metadata: { orderId: order.id, userId }
+        })
+      });
+      const data = await response.json() as any;
+      if (!data.status) return res.status(400).json({ message: data.message || "Failed to initialize payment" });
+
+      await storage.updateOrderPayment(id, { paystackReference: reference, paymentMethod: "paystack_card" });
+      res.json({ authorization_url: data.data.authorization_url, reference });
+    } catch (e: any) { res.status(400).json({ message: e.message || "Payment initialization failed" }); }
+  });
+
+  app.get("/api/orders/:id/pay/paystack/verify", isAuthenticated, async (req: any, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id) || id < 1) return res.status(400).json({ message: "Invalid order ID" });
+      const order = await storage.getOrder(id);
+      if (!order) return res.status(404).json({ message: "Order not found" });
+      const userId = req.user.claims.sub;
+      if (order.userId !== userId) return res.status(403).json({ message: "Not authorized" });
+      if (!order.paystackReference) return res.status(400).json({ message: "No payment reference found" });
+
+      const paystackKey = process.env.PAYSTACK_SECRET_KEY;
+      if (!paystackKey) return res.status(500).json({ message: "Payment gateway not configured" });
+
+      const response = await fetch(`https://api.paystack.co/transaction/verify/${order.paystackReference}`, {
+        headers: { Authorization: `Bearer ${paystackKey}` }
+      });
+      const data = await response.json() as any;
+
+      if (data.status && data.data.status === "success") {
+        const updated = await storage.updateOrderPayment(id, { paymentStatus: "paid", status: "processing" });
+        return res.json(updated);
+      }
+      res.status(400).json({ message: "Payment not confirmed" });
+    } catch (e: any) { res.status(400).json({ message: e.message || "Payment verification failed" }); }
+  });
+
+  // Admin orders
+  app.get("/api/admin/orders", isAuthenticated, checkRole(['admin', 'sales_rep']), async (req: any, res) => {
+    const allOrders = await storage.getOrders();
+    res.json(allOrders);
+  });
+
+  app.patch("/api/admin/orders/:id", isAuthenticated, checkRole(['admin']), async (req: any, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id) || id < 1) return res.status(400).json({ message: "Invalid order ID" });
+      const { status } = api.orders.adminUpdate.input.parse(req.body);
+      const updated = await storage.updateOrderPayment(id, { status });
+      res.json(updated);
+    } catch (e: any) { res.status(400).json({ message: e.message || "Update failed" }); }
+  });
+
   return httpServer;
 }

@@ -1,8 +1,8 @@
 import { z } from 'zod';
 import { 
   insertTradeSchema, insertWithdrawalSchema, insertChatMessageSchema, updatePlatformRateSchema,
-  insertGadgetListingSchema, insertPlatformWalletSchema,
-  Trade, Withdrawal, ChatMessage, WalletTransaction, PlatformRate, GadgetListing, PlatformWallet
+  insertGadgetListingSchema, insertPlatformWalletSchema, insertOrderSchema,
+  Trade, Withdrawal, ChatMessage, WalletTransaction, PlatformRate, GadgetListing, PlatformWallet, Order
 } from './schema';
 import { User } from './models/auth';
 
@@ -168,6 +168,51 @@ export const api = {
       path: '/api/gadgets/:id/status' as const,
       input: z.object({ status: z.string() }),
       responses: { 200: z.custom<GadgetListing>() }
+    }
+  },
+  orders: {
+    create: {
+      method: 'POST' as const,
+      path: '/api/orders' as const,
+      input: insertOrderSchema,
+      responses: { 201: z.custom<Order>(), 400: errorSchemas.validation }
+    },
+    list: {
+      method: 'GET' as const,
+      path: '/api/orders' as const,
+      responses: { 200: z.array(z.custom<Order>()) }
+    },
+    get: {
+      method: 'GET' as const,
+      path: '/api/orders/:id' as const,
+      responses: { 200: z.custom<Order>(), 404: errorSchemas.notFound }
+    },
+    initPaystack: {
+      method: 'POST' as const,
+      path: '/api/orders/:id/pay/paystack' as const,
+      input: z.object({ callbackUrl: z.string() }),
+      responses: { 200: z.object({ authorization_url: z.string(), reference: z.string() }) }
+    },
+    verifyPaystack: {
+      method: 'GET' as const,
+      path: '/api/orders/:id/pay/paystack/verify' as const,
+      responses: { 200: z.custom<Order>() }
+    },
+    payWithWallet: {
+      method: 'POST' as const,
+      path: '/api/orders/:id/pay/wallet' as const,
+      responses: { 200: z.custom<Order>() }
+    },
+    adminList: {
+      method: 'GET' as const,
+      path: '/api/admin/orders' as const,
+      responses: { 200: z.array(z.custom<Order>()) }
+    },
+    adminUpdate: {
+      method: 'PATCH' as const,
+      path: '/api/admin/orders/:id' as const,
+      input: z.object({ status: z.string() }),
+      responses: { 200: z.custom<Order>() }
     }
   },
   profile: {

@@ -1,8 +1,8 @@
 import { db } from "./db";
 import {
-  users, trades, walletTransactions, withdrawals, chatMessages, auditLogs, platformRates, gadgetListings, platformWallets, verificationCodes,
+  users, trades, walletTransactions, withdrawals, chatMessages, auditLogs, platformRates, gadgetListings, platformWallets, verificationCodes, orders,
   Trade, InsertTrade, Withdrawal, InsertWithdrawal, ChatMessage, InsertChatMessage,
-  WalletTransaction, PlatformRate, GadgetListing, InsertGadgetListing, PlatformWallet, InsertPlatformWallet, VerificationCode
+  WalletTransaction, PlatformRate, GadgetListing, InsertGadgetListing, PlatformWallet, InsertPlatformWallet, VerificationCode, Order, InsertOrder
 } from "@shared/schema";
 import { User } from "@shared/models/auth";
 import { eq, desc, and, isNull, gt, sql } from "drizzle-orm";
@@ -45,6 +45,10 @@ export interface IStorage {
   setEmailVerified(userId: string): Promise<void>;
   setPhoneVerified(userId: string): Promise<void>;
   isUsernameTaken(username: string, excludeUserId?: string): Promise<boolean>;
+  createOrder(order: InsertOrder & { userId: string }): Promise<Order>;
+  getOrders(userId?: string): Promise<Order[]>;
+  getOrder(id: number): Promise<Order | undefined>;
+  updateOrderPayment(id: number, data: { paymentMethod?: string; paymentStatus?: string; paystackReference?: string; status?: string }): Promise<Order>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -339,6 +343,28 @@ export class DatabaseStorage implements IStorage {
       return results.some(u => u.id !== excludeUserId);
     }
     return results.length > 0;
+  }
+
+  async createOrder(order: InsertOrder & { userId: string }) {
+    const [newOrder] = await db.insert(orders).values(order).returning();
+    return newOrder;
+  }
+
+  async getOrders(userId?: string) {
+    if (userId) {
+      return await db.select().from(orders).where(eq(orders.userId, userId)).orderBy(desc(orders.createdAt));
+    }
+    return await db.select().from(orders).orderBy(desc(orders.createdAt));
+  }
+
+  async getOrder(id: number) {
+    const [order] = await db.select().from(orders).where(eq(orders.id, id));
+    return order;
+  }
+
+  async updateOrderPayment(id: number, data: { paymentMethod?: string; paymentStatus?: string; paystackReference?: string; status?: string }) {
+    const [updated] = await db.update(orders).set({ ...data, updatedAt: new Date() }).where(eq(orders.id, id)).returning();
+    return updated;
   }
 }
 

@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { useGadgetListing } from "@/hooks/use-gadgets";
 import { useAuth } from "@/hooks/use-auth";
+import { useCart } from "@/hooks/use-cart";
 import { DashboardLayout } from "@/components/layout/DashboardLayout";
 import { TiltCard } from "@/components/ui/TiltCard";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, ShoppingCart, Check, Smartphone, ChevronLeft, ChevronRight } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import { ArrowLeft, ShoppingCart, Check, Smartphone, ChevronLeft, ChevronRight, CheckCircle2 } from "lucide-react";
 import { Link, useParams } from "wouter";
 import { motion } from "framer-motion";
 
@@ -28,7 +30,10 @@ export default function GadgetDetailPage() {
   const params = useParams<{ id: string }>();
   const { data: listing, isLoading } = useGadgetListing(Number(params.id));
   const { user } = useAuth();
+  const { addItem, items } = useCart();
+  const { toast } = useToast();
   const [currentImage, setCurrentImage] = useState(0);
+  const [justAdded, setJustAdded] = useState(false);
 
   if (isLoading) {
     return (
@@ -206,9 +211,39 @@ export default function GadgetDetailPage() {
               </div>
             )}
 
-            <Button className="w-full h-12 text-lg font-bold bg-gradient-to-r from-red-500 to-red-600 text-white hover:from-red-600 hover:to-red-700 shadow-lg shadow-red-200/50 rounded-xl btn-3d shine-effect" data-testid="button-add-to-cart">
-              <ShoppingCart className="w-5 h-5 mr-2" /> Add to Cart
+            <Button
+              className={`w-full h-12 text-lg font-bold rounded-xl btn-3d shine-effect ${
+                justAdded
+                  ? "bg-green-500 hover:bg-green-600 text-white shadow-lg shadow-green-200/50"
+                  : "bg-gradient-to-r from-red-500 to-red-600 text-white hover:from-red-600 hover:to-red-700 shadow-lg shadow-red-200/50"
+              }`}
+              data-testid="button-add-to-cart"
+              onClick={() => {
+                const images = listing.images as string[] | null;
+                addItem({
+                  gadgetId: listing.id,
+                  title: listing.title,
+                  price: listing.price,
+                  image: images?.[0],
+                });
+                setJustAdded(true);
+                toast({ title: "Added to cart", description: `${listing.title} added to your cart` });
+                setTimeout(() => setJustAdded(false), 2000);
+              }}
+            >
+              {justAdded ? (
+                <><CheckCircle2 className="w-5 h-5 mr-2" /> Added!</>
+              ) : (
+                <><ShoppingCart className="w-5 h-5 mr-2" /> Add to Cart</>
+              )}
             </Button>
+            {items.some(i => i.gadgetId === listing.id) && !justAdded && (
+              <Link href="/cart">
+                <Button variant="outline" className="w-full mt-2 border-red-200 text-red-600 hover:bg-red-50" data-testid="go-to-cart-btn">
+                  <ShoppingCart className="w-4 h-4 mr-2" /> View Cart ({items.find(i => i.gadgetId === listing.id)?.quantity})
+                </Button>
+              </Link>
+            )}
           </motion.div>
         </div>
       </div>

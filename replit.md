@@ -62,6 +62,7 @@ client/src/
 - platform_rates (with category: crypto/gift_card)
 - gadget_listings (marketplace items with images, specs, features)
 - platform_wallets (crypto wallet addresses for receiving trader payments)
+- orders (gadget purchases with delivery info, payment status, Paystack integration)
 
 ## Platform Terminology
 - "Sell" — users sell their gift cards and crypto (not "trade")
@@ -113,6 +114,14 @@ client/src/
 - Permissions-Policy header restricts camera, microphone, geolocation
 
 ## Recent Changes
+- 2026-02-23: Shopping cart system — Cart context (localStorage), Cart page, Checkout page with delivery form
+- 2026-02-23: Three payment methods: wallet balance, Paystack card, Paystack bank transfer
+- 2026-02-23: Orders table with server-side price verification (prevents client-side price manipulation)
+- 2026-02-23: Orders page with status tracking and Paystack payment verification on redirect
+- 2026-02-23: Cart badge in sidebar/MobileNav showing item count
+- 2026-02-23: Add to Cart on GadgetDetail with quantity tracking and "View Cart" shortcut
+- 2026-02-23: Authorization checks on all order payment endpoints (ownership validation)
+- 2026-02-23: Admin order management endpoints (list all, update status)
 - 2026-02-22: Admin panel separated into standalone site — own layout, dark sidebar, route-based navigation, removed from user app
 - 2026-02-22: Production-ready polish — compression, static caching, 3D cube loader, verification rate limiting, lazy loading, session cleanup
 - 2026-02-22: Auth flow hardened — 8s timeout, AbortController, graceful error handling, faster loading
