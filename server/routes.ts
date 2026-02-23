@@ -118,6 +118,23 @@ export async function registerRoutes(
 
   setTimeout(async () => {
     try {
+      const adminEmail = 'managementsafee@gmail.com';
+      const existingAdmin = await authStorage.getUserByEmail(adminEmail);
+      if (!existingAdmin) {
+        const hashedPw = await bcrypt.hash('1234567890', 12);
+        await authStorage.upsertUser({
+          email: adminEmail,
+          password: hashedPw,
+          firstName: 'XSPACENG',
+          lastName: 'STORE',
+        });
+        const newAdmin = await authStorage.getUserByEmail(adminEmail);
+        if (newAdmin) {
+          await storage.updateUserRole(newAdmin.id, 'admin');
+        }
+        console.log("Seeded admin user: managementsafee@gmail.com");
+      }
+
       const rates = await storage.getRates();
       if (rates.length === 0) {
         await storage.updateRate('BTC', '1500', '1550', 'crypto');
