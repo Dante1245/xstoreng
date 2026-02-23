@@ -5,7 +5,7 @@ import {
   WalletTransaction, PlatformRate, GadgetListing, InsertGadgetListing, PlatformWallet, InsertPlatformWallet, VerificationCode
 } from "@shared/schema";
 import { User } from "@shared/models/auth";
-import { eq, desc, and, isNull, gt } from "drizzle-orm";
+import { eq, desc, and, isNull, gt, sql } from "drizzle-orm";
 
 export interface IStorage {
   getUsers(): Promise<(User & { role?: string })[]>;
@@ -124,6 +124,18 @@ export class DatabaseStorage implements IStorage {
 
   async createWithdrawal(withdrawal: InsertWithdrawal & { userId: string }) {
     return await db.transaction(async (tx) => {
+      const balanceResult = await tx.execute(sql`
+        SELECT COALESCE(SUM(CASE WHEN type = 'credit' THEN CAST(amount AS NUMERIC) ELSE -CAST(amount AS NUMERIC) END), 0) as balance
+        FROM wallet_transactions
+        WHERE user_id = ${withdrawal.userId}
+        FOR UPDATE
+      `);
+      const balance = parseFloat(String(balanceResult.rows?.[0]?.balance ?? "0"));
+      const reqAmount = parseFloat(withdrawal.amount.toString());
+      if (balance < reqAmount) {
+        throw new Error("Insufficient balance");
+      }
+
       const [newWithdrawal] = await tx.insert(withdrawals).values(withdrawal).returning();
       
       await tx.insert(walletTransactions).values({

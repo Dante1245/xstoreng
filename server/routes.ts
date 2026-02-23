@@ -199,6 +199,10 @@ export async function registerRoutes(
   app.patch(api.users.updateRole.path, isAuthenticated, checkRole(['admin']), async (req: any, res) => {
     try {
       const { role } = api.users.updateRole.input.parse(req.body);
+      const validRoles = ["customer", "sales_rep", "admin"];
+      if (!validRoles.includes(role)) {
+        return res.status(400).json({ message: "Invalid role" });
+      }
       const targetUserId = req.params.id as string;
       if (targetUserId === req.user.claims.sub) {
         return res.status(400).json({ message: "Cannot change your own role" });
@@ -274,9 +278,15 @@ export async function registerRoutes(
     try {
       const tradeId = validateId(req.params.id);
       const { status } = api.trades.updateStatus.input.parse(req.body);
+      
+      const validStatuses = ["pending", "reviewing", "verified", "approved", "rejected", "completed"];
+      if (!validStatuses.includes(status)) {
+        return res.status(400).json({ message: "Invalid status" });
+      }
+      
       const trade = await storage.updateTradeStatus(tradeId, status, req.user.claims.sub);
       res.json(trade);
-    } catch(e: any) { console.error("Trade status update error:", e.message); res.status(400).json({ message: "Invalid input" }); }
+    } catch(e: any) { res.status(400).json({ message: "Invalid input" }); }
   });
 
   app.get(api.withdrawals.list.path, isAuthenticated, async (req: any, res) => {
@@ -330,9 +340,15 @@ export async function registerRoutes(
     try {
       const withdrawalId = validateId(req.params.id);
       const { status, rejectionReason } = api.withdrawals.updateStatus.input.parse(req.body);
+      
+      const validStatuses = ["pending", "approved", "paid", "rejected"];
+      if (!validStatuses.includes(status)) {
+        return res.status(400).json({ message: "Invalid status" });
+      }
+      
       const withdrawal = await storage.updateWithdrawalStatus(withdrawalId, status, rejectionReason, req.user.claims.sub);
       res.json(withdrawal);
-    } catch(e: any) { res.status(400).json({ message: "Invalid input" }); }
+    } catch(e: any) { res.status(400).json({ message: e.message || "Invalid input" }); }
   });
 
   app.get(api.chat.list.path, isAuthenticated, async (req: any, res) => {
@@ -383,6 +399,7 @@ export async function registerRoutes(
 
   app.get(api.rates.list.path, async (req, res) => {
     try {
+      res.setHeader("Cache-Control", "public, max-age=30, s-maxage=60");
       const rates = await storage.getRates();
       res.json(rates);
     } catch (e) { res.status(500).json({ message: "Failed to fetch rates" }); }
@@ -414,6 +431,7 @@ export async function registerRoutes(
 
   app.get(api.gadgets.list.path, async (req, res) => {
     try {
+      res.setHeader("Cache-Control", "public, max-age=30, s-maxage=60");
       const listings = await storage.getGadgetListings();
       res.json(listings.filter(l => l.status === 'active'));
     } catch (e) { res.status(500).json({ message: "Failed to fetch gadgets" }); }

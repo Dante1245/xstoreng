@@ -151,7 +151,8 @@
     height: 48px;
     position: relative;
     transform-style: preserve-3d;
-    animation: cubeRotate 2s ease-in-out infinite;
+    animation: cubeRotate 1.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+    filter: drop-shadow(0 0 12px rgba(220, 38, 38, 0.3));
   }
 
   .loader-3d-cube .face {
@@ -194,6 +195,7 @@
     border-radius: 50%;
     background: linear-gradient(135deg, #dc2626, #ef4444);
     animation: dotBounce3d 1.4s ease-in-out infinite;
+    box-shadow: 0 0 8px rgba(220, 38, 38, 0.3);
   }
 
   .loader-3d-dots span:nth-child(2) {
@@ -388,16 +390,20 @@
 }
 
 @keyframes cubeRotate {
-  0% { transform: rotateX(0deg) rotateY(0deg); }
-  25% { transform: rotateX(90deg) rotateY(0deg); }
-  50% { transform: rotateX(90deg) rotateY(90deg); }
-  75% { transform: rotateX(0deg) rotateY(90deg); }
-  100% { transform: rotateX(0deg) rotateY(0deg); }
+  0% { transform: rotateX(0deg) rotateY(0deg) scale(1); }
+  12.5% { transform: rotateX(45deg) rotateY(0deg) scale(1.05); }
+  25% { transform: rotateX(90deg) rotateY(0deg) scale(1); }
+  37.5% { transform: rotateX(90deg) rotateY(45deg) scale(1.05); }
+  50% { transform: rotateX(90deg) rotateY(90deg) scale(1); }
+  62.5% { transform: rotateX(45deg) rotateY(90deg) scale(1.05); }
+  75% { transform: rotateX(0deg) rotateY(90deg) scale(1); }
+  87.5% { transform: rotateX(0deg) rotateY(45deg) scale(1.05); }
+  100% { transform: rotateX(0deg) rotateY(0deg) scale(1); }
 }
 
 @keyframes dotBounce3d {
-  0%, 80%, 100% { transform: scale(0.6) translateY(0); opacity: 0.4; }
-  40% { transform: scale(1.2) translateY(-12px); opacity: 1; }
+  0%, 80%, 100% { transform: scale(0.6) translateY(0); opacity: 0.3; box-shadow: 0 0 4px rgba(220, 38, 38, 0.1); }
+  40% { transform: scale(1.3) translateY(-14px); opacity: 1; box-shadow: 0 0 16px rgba(220, 38, 38, 0.5); }
 }
 
 @keyframes pageEnter {
