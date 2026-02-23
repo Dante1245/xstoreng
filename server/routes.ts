@@ -179,7 +179,8 @@ export async function registerRoutes(
   app.get(api.users.list.path, isAuthenticated, checkRole(['admin']), async (req, res) => {
     try {
       const allUsers = await storage.getUsers();
-      res.json(allUsers);
+      const safeUsers = allUsers.map(({ password, ...u }) => u);
+      res.json(safeUsers);
     } catch (e) { res.status(500).json({ message: "Failed to fetch users" }); }
   });
   
@@ -195,7 +196,8 @@ export async function registerRoutes(
         return res.status(400).json({ message: "Cannot change your own role" });
       }
       const user = await storage.updateUserRole(targetUserId, role);
-      res.json(user);
+      const { password, ...safeUser } = user;
+      res.json(safeUser);
     } catch(e) { res.status(400).json({ message: "Invalid input" }); }
   });
 
@@ -559,7 +561,8 @@ export async function registerRoutes(
     try {
       const user = await storage.getUserProfile(req.user.claims.sub);
       if (!user) return res.status(404).json({ message: "User not found" });
-      res.json(user);
+      const { password, ...safeUser } = user;
+      res.json(safeUser);
     } catch (e: any) { res.status(500).json({ message: "Failed to fetch profile" }); }
   });
 
@@ -581,6 +584,10 @@ export async function registerRoutes(
         if (currentUser?.email !== input.email) {
           await storage.updateUserProfile(userId, { ...input } as any);
           const updated = await storage.getUserProfile(userId);
+          if (updated) {
+            const { password, ...safeUser } = updated;
+            return res.json(safeUser);
+          }
           return res.json(updated);
         }
       }
@@ -595,7 +602,8 @@ export async function registerRoutes(
       if (input.profilePhoto) sanitizedInput.profilePhoto = input.profilePhoto;
 
       const updated = await storage.updateUserProfile(userId, sanitizedInput);
-      res.json(updated);
+      const { password, ...safeUser } = updated;
+      res.json(safeUser);
     } catch (e: any) { res.status(400).json({ message: "Invalid profile data" }); }
   });
 

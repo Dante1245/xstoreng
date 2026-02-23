@@ -29,11 +29,11 @@ app.use(
         styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
         fontSrc: ["'self'", "https://fonts.gstatic.com"],
         imgSrc: ["'self'", "data:", "blob:", "https:"],
-        connectSrc: ["'self'", "https://replit.com", "wss:", "ws:"],
+        connectSrc: ["'self'", "https://replit.com", "https://accounts.google.com", "https://oauth2.googleapis.com", "https://appleid.apple.com", "wss:", "ws:"],
         frameSrc: ["'none'"],
         objectSrc: ["'none'"],
         baseUri: ["'self'"],
-        formAction: ["'self'"],
+        formAction: ["'self'", "https://appleid.apple.com"],
         upgradeInsecureRequests: [],
       },
     },
@@ -100,8 +100,11 @@ const verificationLimiter = rateLimit({
 app.use("/api/login", authLimiter);
 app.use("/api/register", authLimiter);
 app.use("/api/callback", authLimiter);
+app.use("/api/auth/google", authLimiter);
+app.use("/api/auth/apple", authLimiter);
 app.use("/api/upload", uploadLimiter);
 app.use("/api/verification", verificationLimiter);
+app.use("/api/admin/settings", authLimiter);
 app.use("/api/admin", adminLimiter);
 app.use("/api/users", adminLimiter);
 app.use("/api/rates", adminLimiter);
