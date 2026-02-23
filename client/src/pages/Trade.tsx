@@ -14,7 +14,8 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Upload, Calculator, ArrowRight, Loader2, Copy, Coins, Sparkles, X, CheckCircle } from "lucide-react";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Upload, Calculator, ArrowRight, Loader2, Copy, Coins, Sparkles, X, CheckCircle, CreditCard, Smartphone, Search } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
 import { usePlatformWallets } from "@/hooks/use-admin";
@@ -23,6 +24,7 @@ import { motion } from "framer-motion";
 const tradeFormSchema = z.object({
   assetName: z.string().min(1, "Select an asset"),
   assetType: z.string().min(1, "Select asset type"),
+  cardFormat: z.string().optional(),
   amount: z.string().min(1, "Amount is required"),
 });
 
@@ -40,23 +42,32 @@ export default function TradePage() {
   const [proofPreview, setProofPreview] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   
+  const [cardSearch, setCardSearch] = useState("");
+
   const form = useForm<z.infer<typeof tradeFormSchema>>({
     resolver: zodResolver(tradeFormSchema),
     defaultValues: {
       assetName: "",
       assetType: "crypto",
+      cardFormat: "",
       amount: "",
     },
   });
 
   const selectedAsset = form.watch("assetName");
   const assetType = form.watch("assetType");
+  const cardFormat = form.watch("cardFormat");
   const amount = form.watch("amount");
 
   const filteredRates = rates?.filter(r => (r as any).category === assetType) || [];
+  const searchedRates = assetType === "gift_card" && cardSearch
+    ? filteredRates.filter(r => r.assetName.toLowerCase().includes(cardSearch.toLowerCase()))
+    : filteredRates;
 
   useEffect(() => {
     form.setValue("assetName", "");
+    form.setValue("cardFormat", "");
+    setCardSearch("");
     setCalculatedAmount(0);
   }, [assetType]);
 
@@ -104,12 +115,18 @@ export default function TradePage() {
       return;
     }
 
+    if (values.assetType === "gift_card" && !values.cardFormat) {
+      toast({ title: "Card Format Required", description: "Please select whether your card is an e-code or physical card.", variant: "destructive" });
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       const { urls } = await uploadImages.mutateAsync([proofFile]);
       
       await createTrade.mutateAsync({
         ...values,
+        cardFormat: values.assetType === "gift_card" ? values.cardFormat : undefined,
         ngnAmount: calculatedAmount.toString(),
         amount: values.amount.toString(),
         proofUrl: urls[0],
@@ -183,19 +200,38 @@ export default function TradePage() {
                         name="assetName"
                         render={({ field }) => (
                           <FormItem>
-                            <FormLabel>Asset</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormLabel>{assetType === "gift_card" ? "Gift Card" : "Asset"}</FormLabel>
+                            <Select onValueChange={field.onChange} value={field.value}>
                               <FormControl>
                                 <SelectTrigger data-testid="select-asset-name">
-                                  <SelectValue placeholder="Select asset" />
+                                  <SelectValue placeholder={assetType === "gift_card" ? "Search & select card" : "Select asset"} />
                                 </SelectTrigger>
                               </FormControl>
                               <SelectContent>
-                                {filteredRates.map((rate) => (
-                                  <SelectItem key={rate.id} value={rate.assetName}>
-                                    {rate.assetName} (Rate: {rate.buyRate}/$)
+                                {assetType === "gift_card" && (
+                                  <div className="px-2 pb-2 sticky top-0 bg-white z-10">
+                                    <div className="relative">
+                                      <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-gray-400" />
+                                      <Input
+                                        placeholder="Search gift cards..."
+                                        value={cardSearch}
+                                        onChange={(e) => setCardSearch(e.target.value)}
+                                        className="pl-8 h-9 text-sm"
+                                        data-testid="input-card-search"
+                                        onClick={(e) => e.stopPropagation()}
+                                        onKeyDown={(e) => e.stopPropagation()}
+                                      />
+                                    </div>
+                                  </div>
+                                )}
+                                {searchedRates.map((rate) => (
+                                  <SelectItem key={rate.id} value={rate.assetName} data-testid={`option-asset-${rate.assetName.toLowerCase().replace(/\s+/g, '-')}`}>
+                                    {rate.assetName} (₦{rate.buyRate}/$)
                                   </SelectItem>
                                 ))}
+                                {searchedRates.length === 0 && (
+                                  <div className="py-4 text-center text-sm text-gray-400">No cards found</div>
+                                )}
                               </SelectContent>
                             </Select>
                             <FormMessage />
@@ -203,6 +239,66 @@ export default function TradePage() {
                         )}
                       />
                     </div>
+
+                    {assetType === "gift_card" && (
+                      <FormField
+                        control={form.control}
+                        name="cardFormat"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Card Format</FormLabel>
+                            <FormControl>
+                              <RadioGroup
+                                onValueChange={field.onChange}
+                                value={field.value}
+                                className="grid grid-cols-2 gap-3"
+                                data-testid="radio-card-format"
+                              >
+                                <label
+                                  className={`flex items-center gap-3 p-4 rounded-xl border-2 cursor-pointer transition-all duration-200 ${
+                                    field.value === "ecode"
+                                      ? "border-red-500 bg-red-50/50 shadow-sm"
+                                      : "border-gray-200 hover:border-red-200 bg-white"
+                                  }`}
+                                  data-testid="label-card-format-ecode"
+                                >
+                                  <RadioGroupItem value="ecode" className="sr-only" />
+                                  <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${
+                                    field.value === "ecode" ? "bg-red-500 text-white" : "bg-gray-100 text-gray-500"
+                                  }`}>
+                                    <Smartphone className="w-5 h-5" />
+                                  </div>
+                                  <div className="min-w-0">
+                                    <p className={`text-sm font-semibold ${field.value === "ecode" ? "text-red-700" : "text-gray-700"}`}>E-Code</p>
+                                    <p className="text-xs text-gray-400 truncate">Digital / Online code</p>
+                                  </div>
+                                </label>
+                                <label
+                                  className={`flex items-center gap-3 p-4 rounded-xl border-2 cursor-pointer transition-all duration-200 ${
+                                    field.value === "physical"
+                                      ? "border-red-500 bg-red-50/50 shadow-sm"
+                                      : "border-gray-200 hover:border-red-200 bg-white"
+                                  }`}
+                                  data-testid="label-card-format-physical"
+                                >
+                                  <RadioGroupItem value="physical" className="sr-only" />
+                                  <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 ${
+                                    field.value === "physical" ? "bg-red-500 text-white" : "bg-gray-100 text-gray-500"
+                                  }`}>
+                                    <CreditCard className="w-5 h-5" />
+                                  </div>
+                                  <div className="min-w-0">
+                                    <p className={`text-sm font-semibold ${field.value === "physical" ? "text-red-700" : "text-gray-700"}`}>Physical</p>
+                                    <p className="text-xs text-gray-400 truncate">Printed card</p>
+                                  </div>
+                                </label>
+                              </RadioGroup>
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    )}
 
                     <FormField
                       control={form.control}

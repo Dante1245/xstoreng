@@ -193,7 +193,10 @@ function SalesTab() {
                   <div className="space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="font-bold text-lg">{trade.assetName}</span>
-                      <Badge variant="outline" className="text-xs">{trade.assetType}</Badge>
+                      <Badge variant="outline" className="text-xs">{trade.assetType === 'gift_card' ? 'Gift Card' : trade.assetType}</Badge>
+                      {(trade as any).cardFormat && (
+                        <Badge variant="secondary" className="text-xs">{(trade as any).cardFormat === 'ecode' ? 'E-Code' : 'Physical'}</Badge>
+                      )}
                       <StatusBadge status={trade.status} />
                     </div>
                     <div className="grid grid-cols-2 gap-x-6 gap-y-1 text-sm">

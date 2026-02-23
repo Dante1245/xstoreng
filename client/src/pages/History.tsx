@@ -104,7 +104,10 @@ export default function HistoryPage() {
                         <div className="space-y-1 min-w-0 flex-1">
                           <div className="flex items-center gap-2 flex-wrap">
                             <h3 className="font-bold text-gray-900 text-sm sm:text-base">{trade.assetName}</h3>
-                            <Badge variant="outline" className="text-xs capitalize">{trade.assetType}</Badge>
+                            <Badge variant="outline" className="text-xs capitalize">{trade.assetType === 'gift_card' ? 'Gift Card' : trade.assetType}</Badge>
+                            {(trade as any).cardFormat && (
+                              <Badge variant="secondary" className="text-xs capitalize">{(trade as any).cardFormat === 'ecode' ? 'E-Code' : 'Physical'}</Badge>
+                            )}
                           </div>
                           <p className="text-xs sm:text-sm text-gray-500">
                             ${Number(trade.amount).toLocaleString()} → <span className="font-semibold text-red-600">₦{Number(trade.ngnAmount).toLocaleString()}</span>
