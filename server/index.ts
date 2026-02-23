@@ -98,6 +98,7 @@ const verificationLimiter = rateLimit({
 });
 
 app.use("/api/login", authLimiter);
+app.use("/api/register", authLimiter);
 app.use("/api/callback", authLimiter);
 app.use("/api/upload", uploadLimiter);
 app.use("/api/verification", verificationLimiter);
