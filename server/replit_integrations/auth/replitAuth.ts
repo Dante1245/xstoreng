@@ -122,8 +122,17 @@ export async function setupAuth(app: Express) {
   });
 
   function getBaseUrl(req: any): string {
-    const proto = req.get("x-forwarded-proto") || req.protocol;
-    const host = req.get("x-forwarded-host") || req.get("host");
+    const forwardedHost = req.get("x-forwarded-host");
+    const forwardedProto = req.get("x-forwarded-proto");
+    if (forwardedHost) {
+      return `${forwardedProto || "https"}://${forwardedHost}`;
+    }
+    const replitDomain = process.env.REPLIT_DOMAINS?.split(",")[0];
+    if (replitDomain) {
+      return `https://${replitDomain}`;
+    }
+    const host = req.get("host");
+    const proto = req.protocol;
     return `${proto}://${host}`;
   }
 
@@ -136,7 +145,13 @@ export async function setupAuth(app: Express) {
     const state = crypto.randomBytes(32).toString("hex");
     (req.session as any).googleOauthState = state;
     req.session.save(() => {
-      const redirectUri = `${getBaseUrl(req)}/api/auth/google/callback`;
+      const baseUrl = getBaseUrl(req);
+      const redirectUri = `${baseUrl}/api/auth/google/callback`;
+      console.log("[Google OAuth] Base URL:", baseUrl);
+      console.log("[Google OAuth] Redirect URI:", redirectUri);
+      console.log("[Google OAuth] Host header:", req.get("host"));
+      console.log("[Google OAuth] X-Forwarded-Host:", req.get("x-forwarded-host"));
+      console.log("[Google OAuth] X-Forwarded-Proto:", req.get("x-forwarded-proto"));
       const params = new URLSearchParams({
         client_id: clientId,
         redirect_uri: redirectUri,
@@ -151,6 +166,7 @@ export async function setupAuth(app: Express) {
   });
 
   app.get("/api/auth/google/callback", async (req, res) => {
+    console.log("[Google OAuth Callback] Hit! Query params:", Object.keys(req.query));
     try {
       const { code, state } = req.query;
       const savedState = (req.session as any).googleOauthState;
