@@ -31,6 +31,7 @@ export interface IStorage {
   updateGadgetListingStatus(id: number, status: string): Promise<GadgetListing>;
   updateGadgetListing(id: number, data: Partial<InsertGadgetListing> & { status?: string }): Promise<GadgetListing>;
   adminCreditWallet(userId: string, amount: string, description: string, adminId: string): Promise<WalletTransaction>;
+  debitWallet(userId: string, amount: string, description: string): Promise<WalletTransaction>;
   getPlatformWallets(): Promise<PlatformWallet[]>;
   createPlatformWallet(wallet: InsertPlatformWallet): Promise<PlatformWallet>;
   updatePlatformWallet(id: number, data: Partial<InsertPlatformWallet>): Promise<PlatformWallet>;
@@ -279,6 +280,32 @@ export class DatabaseStorage implements IStorage {
       return walletTx;
     });
   }
+  async debitWallet(userId: string, amount: string, description: string) {
+    return await db.transaction(async (tx) => {
+      const balanceResult = await tx.execute(sql`
+        SELECT COALESCE(SUM(CASE WHEN type = 'credit' THEN CAST(amount AS NUMERIC) ELSE -CAST(amount AS NUMERIC) END), 0) as balance
+        FROM wallet_transactions
+        WHERE user_id = ${userId}
+        FOR UPDATE
+      `);
+      const balance = parseFloat(String(balanceResult.rows?.[0]?.balance ?? "0"));
+      const reqAmount = parseFloat(amount);
+      if (balance < reqAmount) {
+        throw new Error("Insufficient balance");
+      }
+
+      const [walletTx] = await tx.insert(walletTransactions).values({
+        userId,
+        type: 'debit',
+        amount,
+        referenceId: `purchase_${Date.now()}`,
+        description,
+        status: 'completed'
+      }).returning();
+      return walletTx;
+    });
+  }
+
   async getPlatformWallets() {
     return await db.select().from(platformWallets).orderBy(desc(platformWallets.createdAt));
   }

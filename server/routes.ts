@@ -805,9 +805,11 @@ export async function registerRoutes(
   });
 
   app.get("/api/orders", isAuthenticated, async (req: any, res) => {
-    const userId = req.user.claims.sub;
-    const orders = await storage.getOrders(userId);
-    res.json(orders);
+    try {
+      const userId = req.user.claims.sub;
+      const orders = await storage.getOrders(userId);
+      res.json(orders);
+    } catch (e) { res.status(500).json({ message: "Failed to fetch orders" }); }
   });
 
   app.get("/api/orders/:id", isAuthenticated, async (req: any, res) => {
@@ -837,7 +839,7 @@ export async function registerRoutes(
       const totalAmount = parseFloat(order.totalAmount);
       if (balance < totalAmount) return res.status(400).json({ message: "Insufficient wallet balance" });
 
-      await storage.adminCreditWallet(userId, (-totalAmount).toString(), `Gadget purchase - Order #${order.id}`, "system");
+      await storage.debitWallet(userId, totalAmount.toString(), `Gadget purchase - Order #${order.id}`);
       const updated = await storage.updateOrderPayment(id, { paymentMethod: "wallet", paymentStatus: "paid", status: "processing" });
       res.json(updated);
     } catch (e: any) { res.status(400).json({ message: e.message || "Payment failed" }); }
