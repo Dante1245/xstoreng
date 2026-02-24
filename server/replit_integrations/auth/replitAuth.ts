@@ -122,8 +122,8 @@ export async function setupAuth(app: Express) {
   });
 
   function getBaseUrl(req: any): string {
-    const host = req.get("host");
     const proto = req.get("x-forwarded-proto") || req.protocol;
+    const host = req.get("x-forwarded-host") || req.get("host");
     return `${proto}://${host}`;
   }
 
