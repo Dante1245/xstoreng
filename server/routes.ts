@@ -785,7 +785,11 @@ export async function registerRoutes(
       let serverTotal = 0;
       const verifiedItems = [];
       for (const item of cartItems) {
-        const gadget = gadgetMap.get(parseInt(item.gadgetId));
+        const gid = parseInt(item.gadgetId);
+        if (isNaN(gid) || gid < 1) {
+          return res.status(400).json({ message: `Invalid gadget ID` });
+        }
+        const gadget = gadgetMap.get(gid);
         if (!gadget || gadget.status !== "active") {
           return res.status(400).json({ message: `Gadget "${item.title}" is no longer available` });
         }

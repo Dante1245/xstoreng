@@ -71,7 +71,7 @@ function CartContent() {
                 <div className="flex items-center gap-4">
                   {item.image ? (
                     <img
-                      src={item.image.startsWith("/") ? item.image : `/${item.image}`}
+                      src={item.image.startsWith("http") ? item.image : item.image.startsWith("/") ? item.image : `/${item.image}`}
                       alt={item.title}
                       loading="lazy"
                       decoding="async"

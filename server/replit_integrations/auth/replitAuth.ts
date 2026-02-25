@@ -147,11 +147,6 @@ export async function setupAuth(app: Express) {
     req.session.save(() => {
       const baseUrl = getBaseUrl(req);
       const redirectUri = `${baseUrl}/api/auth/google/callback`;
-      console.log("[Google OAuth] Base URL:", baseUrl);
-      console.log("[Google OAuth] Redirect URI:", redirectUri);
-      console.log("[Google OAuth] Host header:", req.get("host"));
-      console.log("[Google OAuth] X-Forwarded-Host:", req.get("x-forwarded-host"));
-      console.log("[Google OAuth] X-Forwarded-Proto:", req.get("x-forwarded-proto"));
       const params = new URLSearchParams({
         client_id: clientId,
         redirect_uri: redirectUri,
@@ -166,11 +161,15 @@ export async function setupAuth(app: Express) {
   });
 
   app.get("/api/auth/google/callback", async (req, res) => {
-    console.log("[Google OAuth Callback] Hit! Query params:", Object.keys(req.query));
     try {
-      const { code, state } = req.query;
+      const { code, state, error: googleError, error_description } = req.query;
       const savedState = (req.session as any).googleOauthState;
       delete (req.session as any).googleOauthState;
+
+      if (googleError) {
+        console.error("[Google OAuth] Error from Google:", googleError, error_description);
+        return res.redirect(`/login?error=google_failed`);
+      }
 
       if (!code || !state || state !== savedState) {
         return res.redirect("/login?error=invalid_state");
@@ -195,13 +194,10 @@ export async function setupAuth(app: Express) {
         }),
       });
 
-      if (!tokenRes.ok) {
-        return res.redirect("/login?error=google_token_failed");
-      }
-
       const tokenData = await tokenRes.json();
 
-      if (!tokenData.access_token) {
+      if (!tokenRes.ok || !tokenData.access_token) {
+        console.error("[Google OAuth] Token exchange failed:", JSON.stringify(tokenData));
         return res.redirect("/login?error=google_token_failed");
       }
 

@@ -23,7 +23,7 @@ export function Sidebar() {
   
   const role = user?.role || "customer";
 
-  const links = [
+  const links: { href: string; label: string; icon: any; badge?: number }[] = [
     { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
     { href: "/trade", label: "Sell Cards/Crypto", icon: ArrowLeftRight },
     { href: "/gadgets", label: "Buy Gadgets", icon: Smartphone },
@@ -66,9 +66,9 @@ export function Sidebar() {
                 )}
                 <Icon className={cn("w-5 h-5 transition-all duration-200", isActive ? "text-primary" : "text-gray-400 group-hover:text-gray-700 group-hover:scale-110")} />
                 <span className="text-sm flex-1">{link.label}</span>
-                {(link as any).badge > 0 && (
+                {link.badge && link.badge > 0 && (
                   <span className="bg-red-500 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center" data-testid="cart-badge">
-                    {(link as any).badge}
+                    {link.badge}
                   </span>
                 )}
               </div>

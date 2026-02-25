@@ -123,6 +123,7 @@ client/src/
 - Permissions-Policy header restricts camera, microphone, geolocation
 
 ## Recent Changes
+- 2026-02-25: Full app repolish — fixed wallet cache invalidation keys, ErrorBoundary wrapping, queryClient URL generation, image URL handling, type-safe sidebar badges, Google OAuth error logging, server-side gadget ID validation, removed debug logging
 - 2026-02-23: Shopping cart system — Cart context (localStorage), Cart page, Checkout page with delivery form
 - 2026-02-23: Three payment methods: wallet balance, Paystack card, Paystack bank transfer
 - 2026-02-23: Orders table with server-side price verification (prevents client-side price manipulation)

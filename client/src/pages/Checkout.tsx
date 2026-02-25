@@ -61,7 +61,8 @@ function CheckoutContent() {
           const payRes = await apiRequest("POST", `/api/orders/${order.id}/pay/wallet`);
           const paidOrder = await payRes.json();
           clearCart();
-          queryClient.invalidateQueries({ queryKey: ["/api/wallet"] });
+          queryClient.invalidateQueries({ queryKey: ["/api/wallet/balance"] });
+          queryClient.invalidateQueries({ queryKey: ["/api/wallet/transactions"] });
           queryClient.invalidateQueries({ queryKey: ["/api/orders"] });
           setOrderCreated(true);
           toast({ title: "Order placed!", description: "Payment successful. Your order is being processed." });
